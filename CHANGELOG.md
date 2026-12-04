@@ -1,6 +1,7 @@
 # CHANGELOG
 ## [UNRELEASED]
 ### ADDED
+- GUICLD初期案を作成(#31)
 - CUI用CLD初期案を作成(#9) 
 - ACD図初期案を作成(#13)
 - 画面遷移図・画面一覧を作成(#11)
