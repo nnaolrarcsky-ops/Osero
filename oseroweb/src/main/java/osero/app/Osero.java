@@ -13,5 +13,7 @@ public interface Osero {
     public boolean checkPass();
 
     public boolean checkPutableArea();
+    
+    public void view ();
 
 }
