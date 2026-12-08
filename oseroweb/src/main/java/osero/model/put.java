@@ -1,4 +1,4 @@
-package osero.app;
+package osero.web.model;
 
 public class put {
 	public void put(int[][] osero, View v,int x,int y,int stone) {
