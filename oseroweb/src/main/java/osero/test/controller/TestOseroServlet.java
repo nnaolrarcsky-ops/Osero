@@ -7,6 +7,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 /**
  * Servlet implementation class TestOseroServlet
@@ -29,7 +30,10 @@ public class TestOseroServlet extends HttpServlet {
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		// TODO Auto-generated method stub
 		int[][] testBoard = new int[8][8];
-		request.setAttribute("testBoard", testBoard);
+		int stone = 1;
+		request.setAttribute("stone", stone);
+		HttpSession session = request.getSession();
+		session.setAttribute("board", testBoard);
 		request.getRequestDispatcher("WEB-INF/test/testView.jsp").forward(request, response);
 	}
 
@@ -38,7 +42,18 @@ public class TestOseroServlet extends HttpServlet {
 	 */
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		// TODO Auto-generated method stub
-		doGet(request, response);
+		HttpSession session = request.getSession();
+		
+		int x = Integer.parseInt(request.getParameter("x"));
+		int y = Integer.parseInt(request.getParameter("y"));
+		int stone = Integer.parseInt(request.getParameter("turn"));
+		int[][] testBoard = (int[][])session.getAttribute("board");
+		
+		testBoard[x][y] = stone;
+		stone *= -1;
+		request.setAttribute("stone", stone);
+		session.setAttribute("board", testBoard);
+		request.getRequestDispatcher("WEB-INF/test/testView.jsp").forward(request, response);
 	}
 
 }

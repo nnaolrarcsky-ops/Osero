@@ -8,19 +8,24 @@
 </head>
 <body>
 <%
-	int[][] board = (int[][])request.getAttribute("testBoard"); 
+	int[][] board = (int[][])session.getAttribute("board"); 
+	//request.setAttribute("testBoard", board);
 %>
 
 <%
 	for(int i = 0; i < 8; i++){
 		for(int j = 0; j < 8; j++){
 %>
-<form action="${pageContext.request.contextPath}/TestOseroServlet" method="post">
+<form action="${pageContext.request.contextPath}/TestOseroServlet" method="post" style="display: inline">
 <input type="hidden" name="x" value="<%=i %>">
 <input type="hidden" name="y" value="<%=j %>">
+<input type="hidden" name="turn" value="${stone }">
+<input type="hidden" name="board[][]" value="<%=board %>">
 <input type="submit" value="<%=board[i][j] %>">
+<!-- classにif文を挿入してCSSで盤面変化を表すか、valueにif文を挿入し、img srcで直接盤面画像を変更させるパターンを試す -->
+</form>
 <%} %>
 <br>
 <%} %>
-</form>
+
 </body>
