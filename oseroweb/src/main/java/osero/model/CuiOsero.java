@@ -34,13 +34,14 @@ public class CuiOsero implements Osero {
 	}
 
 	@Override
-	public boolean checkPutableArea() {
-		// TODO 自動生成されたメソッド・スタブ
-		return false;
-	}
-	@Override
 	public void view() {
 		// TODO 自動生成されたメソッド・スタブ
+	}
+
+	@Override
+	public boolean[][] checkPutableArea(int stone) {
+		// TODO 自動生成されたメソッド・スタブ
+		return null;
 	}
 
 }

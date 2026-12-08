@@ -1,0 +1,60 @@
+package osero.model;
+
+public class ShouldNotOpenOsero implements Osero {
+	
+	private int board[][] = new int[8][8];
+	
+	public ShouldNotOpenOsero() {
+		board = new int[8][8];
+		board[3][3] = -1;
+		board[3][4] = 1;
+		board[4][3] = 1;
+		board[4][4] = -1;
+	}
+	
+	@Override
+	public int showAreaStatus(int x, int y) {
+		// TODO 自動生成されたメソッド・スタブ
+		return 0;
+	}
+
+	@Override
+	public void put(int x, int y, int stone) {
+		// TODO 自動生成されたメソッド・スタブ
+		put p = new put();
+		p.put(this.board, null, x, y, stone);
+	}
+
+	@Override
+	public void reverse(int x, int y) {
+		// TODO 自動生成されたメソッド・スタブ
+		
+	}
+
+	@Override
+	public boolean checkSandwiched(int x, int y) {
+		// TODO 自動生成されたメソッド・スタブ
+		return false;
+	}
+
+	@Override
+	public boolean checkPass() {
+		// TODO 自動生成されたメソッド・スタブ
+		return false;
+	}
+
+	@Override
+	public boolean[][] checkPutableArea(int stone) {
+		// TODO 自動生成されたメソッド・スタブ
+		checkSandwiched cs = new checkSandwiched();
+		return cs.checkSandwiched(this.board, stone);
+	}
+
+	@Override
+	public void view() {
+		// TODO 自動生成されたメソッド・スタブ
+		View v = new View();
+		v.view(this.board);
+	}
+
+}
