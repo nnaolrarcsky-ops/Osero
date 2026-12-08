@@ -1,6 +1,7 @@
 # CHANGELOG
 ## [UNRELEASED]
 ### ADDED
+- 仮画面と仮盤面生成機能を追加(#56)
 - GUICLD初期案を作成(#31)
 - CUI用CLD初期案を作成(#9) 
 - ACD図初期案を作成(#13)
