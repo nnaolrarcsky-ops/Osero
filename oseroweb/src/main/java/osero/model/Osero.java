@@ -12,7 +12,7 @@ public interface Osero {
 
     public boolean checkPass();
 
-    public boolean checkPutableArea();
+    public boolean[][] checkPutableArea(int stone);
     
     public void view();
 
