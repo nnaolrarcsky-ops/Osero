@@ -1,4 +1,4 @@
-package osero.app;
+package osero.controller;
 
 public class checkSandwiched {
 
