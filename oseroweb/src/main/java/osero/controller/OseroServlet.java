@@ -1,4 +1,4 @@
-package osero.test.controller;
+package osero.controller;
 
 import java.io.IOException;
 
@@ -12,23 +12,17 @@ import jakarta.servlet.http.HttpSession;
 /**
  * Servlet implementation class TestOseroServlet
  */
-@WebServlet("/TestOseroServlet")
-public class TestOseroServlet extends HttpServlet {
+@WebServlet("/Osero")
+public class OseroServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
        
-    /**
-     * @see HttpServlet#HttpServlet()
-     */
-    public TestOseroServlet() {
-        super();
-        // TODO Auto-generated constructor stub
-    }
+  
 
 	/**
 	 * @see HttpServlet#doGet(HttpServletRequest request, HttpServletResponse response)
 	 */
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		// TODO Auto-generated method stub
+		// リンクを直接たたくと初期盤面が作成される
 		int[][] testBoard = new int[8][8];
 		int stone = 1;
 		request.setAttribute("stone", stone);
@@ -41,7 +35,7 @@ public class TestOseroServlet extends HttpServlet {
 	 * @see HttpServlet#doPost(HttpServletRequest request, HttpServletResponse response)
 	 */
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-		// TODO Auto-generated method stub
+		// 石を置く動作（後々追加予定）
 		HttpSession session = request.getSession();
 		
 		int x = Integer.parseInt(request.getParameter("x"));
