@@ -1,4 +1,4 @@
-package osero.app;
+package osero.model;
 
 public class CuiOsero implements Osero {
 	
