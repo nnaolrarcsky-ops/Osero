@@ -1,4 +1,4 @@
-package osero.app;
+package osero.web.controller;
 
 import java.util.Scanner;
 
