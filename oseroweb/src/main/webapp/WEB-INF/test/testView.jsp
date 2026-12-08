@@ -10,10 +10,17 @@
 <%
 	int[][] board = (int[][])request.getAttribute("testBoard"); 
 %>
+
+<%
+	for(int i = 0; i < 8; i++){
+		for(int j = 0; j < 8; j++){
+%>
 <form action="${pageContext.request.contextPath}/TestOseroServlet" method="post">
-<input type="hidden" name="x" value="<%=0 %>">
-<input type="hidden" name="y" value="<%=0 %>">
-<input type="submit" value="<%=board[0][0] %>">
+<input type="hidden" name="x" value="<%=i %>">
+<input type="hidden" name="y" value="<%=j %>">
+<input type="submit" value="<%=board[i][j] %>">
+<%} %>
+<br>
+<%} %>
 </form>
 </body>
-</html>
