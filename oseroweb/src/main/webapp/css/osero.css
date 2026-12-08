@@ -1,0 +1,52 @@
+@charset "UTF-8";
+
+.board {
+  border-collapse: collapse;
+  background-color: #2e8b57; /* オセロ盤の緑色 */
+}
+
+.board td {
+  width: 50px;
+  height: 50px;
+  border: 2px solid #000;
+  padding: 0;
+}
+
+.cell-form {
+  margin: 0;
+  height: 100%;
+}
+
+.cell-btn {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* すでに石があるマスはクリック不可のカーソルにする */
+.cell-btn:disabled {
+  cursor: default;
+}
+
+/* 石の共通デザイン */
+.stone {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: inline-block;
+  box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5); /* 少し立体感を出す影 */
+}
+
+.black {
+  background-color: #111;
+}
+
+.white {
+  background-color: #fff;
+}

@@ -4,7 +4,8 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>Insert title here</title>
+<title>OseroWeb(仮)</title>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/osero.css">
 </head>
 <body>
 <%
@@ -16,6 +17,7 @@
 	for(int i = 0; i < 8; i++){
 		for(int j = 0; j < 8; j++){
 %>
+<table>
 <form action="${pageContext.request.contextPath}/TestOseroServlet" method="post" style="display: inline">
 <input type="hidden" name="x" value="<%=i %>">
 <input type="hidden" name="y" value="<%=j %>">
@@ -23,6 +25,7 @@
 <input type="submit" value="<%=board[i][j] %>">
 <!-- classにif文を挿入してCSSで盤面変化を表すか、valueにif文を挿入し、img srcで直接盤面画像を変更させるパターンを試す -->
 </form>
+</table>
 <%} %>
 <br>
 <%} %>
