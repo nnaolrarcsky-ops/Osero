@@ -14,6 +14,6 @@ public interface Osero {
 
     public boolean checkPutableArea();
     
-    public void view ();
+    public void view();
 
 }
