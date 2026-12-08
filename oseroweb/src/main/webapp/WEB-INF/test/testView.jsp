@@ -20,7 +20,6 @@
 <input type="hidden" name="x" value="<%=i %>">
 <input type="hidden" name="y" value="<%=j %>">
 <input type="hidden" name="turn" value="${stone }">
-<input type="hidden" name="board[][]" value="<%=board %>">
 <input type="submit" value="<%=board[i][j] %>">
 <!-- classにif文を挿入してCSSで盤面変化を表すか、valueにif文を挿入し、img srcで直接盤面画像を変更させるパターンを試す -->
 </form>
