@@ -37,7 +37,7 @@ public class ShouldNotOpenOseroMain {
 				}
 				if(osero.checkPutableArea(stone)[x - 1][y - 1]) {
 					osero.put(x, y, stone);
-					osero.reverse(x, y);
+					osero.setBoard(osero.reverse(x, y, stone));
 					stone *= -1;
 				}else {
 					System.out.println("ここには配置できません");

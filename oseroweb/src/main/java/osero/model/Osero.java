@@ -6,9 +6,9 @@ public interface Osero {
 
     public void put(int x, int y, int stone);
 
-    public void reverse(int x, int y);
+    public int[][] reverse(int x, int y, int stone);
 
-    public boolean checkSandwiched(int x, int y);
+    public boolean[][] checkSandwiched(int x, int y, int stone);
 
     public boolean checkPass();
 
