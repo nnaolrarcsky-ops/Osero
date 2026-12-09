@@ -1,5 +1,7 @@
 package osero.model.Mtest;
 
+import osero.model.Osero;
+
 public class ShouldNotOpenOsero implements Osero {
 	
 	private int board[][] = new int[8][8];

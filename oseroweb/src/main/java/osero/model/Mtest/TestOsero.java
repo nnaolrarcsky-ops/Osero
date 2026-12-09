@@ -1,4 +1,4 @@
-package osero.controller;
+package osero.model.Mtest;
 
 import java.util.Scanner;
 
@@ -19,11 +19,11 @@ public class TestOsero {
 		 * put()を使用して任意の場所に駒をおきたい
 		 * 
 		 */
-		put P = new put();
-		int stone = 1;
-		
+		int turn = 1;
+
 		for (;;) {
-			System.out.println("現在は" + stone + "の番です\n");
+
+			System.out.println("現在は" + turn + "の番です\n");
 
 			System.out.print("配置する駒の位置を入力してください\n(1~8の数値を入力 0入力で終了)\nx: ");
 			int x = sc.nextInt();
@@ -37,10 +37,18 @@ public class TestOsero {
 				System.out.println("終了します");
 				break;
 			}
-		 P.put(osero, v, x, y, stone);
-			stone= -stone;
-			v.view(osero);
-		}
-	}
-}
 
+			osero[x - 1][y - 1] = turn; // 現在の番の駒を座標に代入
+			v.view(osero); // 盤面の再表示
+			
+			turn = - turn;
+//			if (turn == 2) {
+//				turn--;
+//			} else if (turn == 1) {
+//				turn++;
+//			}
+		}
+
+	}
+
+}

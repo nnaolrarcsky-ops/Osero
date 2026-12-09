@@ -1,4 +1,4 @@
-package osero.model;
+package osero.model.Mtest;
 
 public class View {
 	void view(int[][] osero) {
