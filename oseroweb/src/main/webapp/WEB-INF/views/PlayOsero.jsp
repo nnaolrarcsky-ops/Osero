@@ -1,4 +1,6 @@
-<!-- オセロのプレイ画面・UI周り -->
+<!-- サーブレットから受け取った盤面や手番のデータをもとに
+オセロの画面をHTMLで組み立て、プレイヤーの操作
+をサーブレットへ送り返す「View（表示担当）」のJSP -->
 
 <%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"%>
@@ -11,7 +13,7 @@
 	href="${pageContext.request.contextPath}/css/osero.css">
 </head>
 <body>
-<!-- サーブレットから -->
+<!-- サーブレットから渡されたデータを表示 -->
 	<%
 	int[][] board = (int[][]) session.getAttribute("board");
 	%>
