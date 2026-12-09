@@ -1,11 +1,11 @@
-package osero.controller;
+package osero.controller.Ctest;
 
 import java.util.Scanner;
 
-import osero.model.View;
-import osero.model.checkPass;
-import osero.model.checkSandwiched;
-import osero.model.put;
+import osero.model.Mtest.View;
+import osero.model.Mtest.checkPass;
+import osero.model.Mtest.checkSandwiched;
+import osero.model.Mtest.put;
 
 public class TestOsero {
 
