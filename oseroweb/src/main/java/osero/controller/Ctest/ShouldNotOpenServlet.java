@@ -84,7 +84,7 @@ public class ShouldNotOpenServlet extends HttpServlet {
 		
 		String passlog = "";
 		
-		while(snosero.checkPass()) {
+		while(snosero.checkPass(stone)) {
 			stone *= -1;
 			passCounter++;
 			passlog = "パスされました";

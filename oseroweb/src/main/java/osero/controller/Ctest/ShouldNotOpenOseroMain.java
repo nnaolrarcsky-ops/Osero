@@ -17,7 +17,7 @@ public class ShouldNotOpenOseroMain {
 		
 		while(passCounter < 2) {
 			osero.view();
-			if(!osero.checkPass()) {
+			if(!osero.checkPass(stone)) {
 				System.out.println("現在は" + stone + "の番です\n");
 				
 				try {

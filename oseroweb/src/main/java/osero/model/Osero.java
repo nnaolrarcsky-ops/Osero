@@ -10,7 +10,7 @@ public interface Osero {
 
     public boolean[][] checkSandwiched(int x, int y, int stone);
 
-    public boolean checkPass();
+    public boolean checkPass(int stone);
 
     public boolean[][] checkPutableArea(int stone);
     
