@@ -1,4 +1,4 @@
-package osero.controller;
+package osero.controller.Ctest;
 
 import java.util.InputMismatchException;
 import java.util.Scanner;
