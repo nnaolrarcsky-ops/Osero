@@ -12,6 +12,14 @@ public class ShouldNotOpenOsero implements Osero {
 		board[4][4] = -1;
 	}
 	
+	public int[][] getBoard() {
+		return board;
+	}
+	
+	public void setBoard(int[][] board) {
+		this.board = board;
+	}
+
 	@Override
 	public int showAreaStatus(int x, int y) {
 		// TODO 自動生成されたメソッド・スタブ

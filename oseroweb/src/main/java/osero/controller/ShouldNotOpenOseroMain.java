@@ -54,7 +54,7 @@ public class ShouldNotOpenOseroMain {
 			}
 			System.out.println();
 		}
-		
+		System.out.println("ゲーム終了");
 		sc.close();
 	}
 
