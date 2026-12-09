@@ -1,4 +1,12 @@
 package osero.model.Mtest;
+/*
+ * 盤面配列osero[8][8]と手番stone 1or-1を入力すると
+ * 配置できる場所parea[8][8]をbooleanで返すメソッド
+ * 
+ * 例
+ * checkPutableArea c = new checkPutableArea();
+　*　boolean[8][8] parea = c.checkPutableArea(osero, stone);
+ */
 
 public class checkPutableArea {
 

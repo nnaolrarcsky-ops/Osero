@@ -1,5 +1,10 @@
 package osero.model.Mtest;
 
+/*
+ * put()の後に配置する
+ * put と同じものを入力すると、その位置からひっくり返して盤面osero[8][8]をかえす
+ */
+
 public class reverse {
 	public int[][] reverse(int osero[][], int x, int y, int stone) {
 
