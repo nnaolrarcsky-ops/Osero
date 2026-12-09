@@ -50,9 +50,10 @@ public class ShouldNotOpenOsero implements Osero {
 	}
 
 	@Override
-	public boolean checkPass() {
+	public boolean checkPass(int stone) {
 		// TODO 自動生成されたメソッド・スタブ
-		return false;
+		checkPass cp = new checkPass();
+		return cp.checkPass(this.board, stone);
 	}
 
 	@Override
