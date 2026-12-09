@@ -36,15 +36,17 @@ public class ShouldNotOpenOsero implements Osero {
 	}
 
 	@Override
-	public void reverse(int x, int y) {
+	public int[][] reverse(int x, int y, int stone) {
 		// TODO 自動生成されたメソッド・スタブ
-		
+		reverse rb = new reverse();
+		return rb.reverse(board, x, y, stone);
 	}
 
 	@Override
-	public boolean checkSandwiched(int x, int y) {
+	public boolean[][] checkSandwiched(int x, int y, int stone) {
 		// TODO 自動生成されたメソッド・スタブ
-		return false;
+		checkSandwiched cs = new checkSandwiched();
+		return cs.checkSandwiched(this.board, stone);
 	}
 
 	@Override

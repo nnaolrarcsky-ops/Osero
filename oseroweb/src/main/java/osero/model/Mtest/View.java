@@ -8,7 +8,7 @@ public class View {
 			if(i==0) {
 				System.out.print("|");
 			}
-			System.out.print(osero[j][i] + "|");
+			System.out.print(osero[i][j] + "|");
 			
 		}
 		System.out.print("\n");

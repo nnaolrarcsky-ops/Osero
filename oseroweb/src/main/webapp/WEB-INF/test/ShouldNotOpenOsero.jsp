@@ -29,18 +29,18 @@
 			<td>
 				<form action="${pageContext.request.contextPath}/SNOsero"
 					method="post" class="cell-form">
-					<input type="hidden" name="x" value="<%=i%>">
-					<input type="hidden" name="y" value="<%=j%>"> 
+					<input type="hidden" name="x" value="<%=j%>">
+					<input type="hidden" name="y" value="<%=i%>"> 
 					<input type="hidden" name="turn" value="${stone }">
 
 					<button type="submit" class="cell-btn"
-						<%=(board[i][j] != 0) ? "disabled" : ""%>>
+						<%=(board[j][i] != 0) ? "disabled" : ""%>>
 						<%
-						if (board[i][j] == 1) {
+						if (board[j][i] == 1) {
 						%>
 						<span class="stone black"></span>
 						<%
-						} else if (board[i][j] == -1) {
+						} else if (board[j][i] == -1) {
 						%>
 						<span class="stone white"></span>
 						<%

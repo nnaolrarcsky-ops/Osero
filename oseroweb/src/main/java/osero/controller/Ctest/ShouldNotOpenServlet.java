@@ -72,7 +72,7 @@ public class ShouldNotOpenServlet extends HttpServlet {
 		if(snosero.checkPutableArea(stone)[x][y]) {
 		//配置、反転プロセス
 			snosero.put(x + 1, y + 1, stone);
-			snosero.reverse(x, y);
+			snosero.setBoard(snosero.reverse(x, y, stone));
 			stone *= -1;
 			//ログを設定、送信
 			String testlog = "配置しました";
