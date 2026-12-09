@@ -1,14 +1,14 @@
 package osero.model;
 
 public class View {
-	void view(int[][] osero) {
+	public void view(int[][] osero) {
 	System.out.print("+-+-+-+-+-+-+-+-+\n");
-	for (int j = 0; j < osero.length; j++) {	
-		for (int i = 0; i < osero.length; i++) {
-			if(i==0) {
+	for (int i = 0; i < osero.length; i++) {	
+		for (int j = 0; j < osero[i].length; j++) {
+			if(j==0) {
 				System.out.print("|");
 			}
-			System.out.print(osero[j][i] + "|");
+			System.out.print(osero[i][j] + "|");
 			
 		}
 		System.out.print("\n");
