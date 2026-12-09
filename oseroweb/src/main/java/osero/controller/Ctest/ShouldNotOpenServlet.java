@@ -7,6 +7,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 import osero.model.Mtest.ShouldNotOpenOsero;
 
@@ -47,10 +48,10 @@ public class ShouldNotOpenServlet extends HttpServlet {
 		
 		int stone = 1;
 		request.setAttribute("stone", stone);
-		request.setAttribute("board", snosero.getBoard());
+		//request.setAttribute("board", snosero.getBoard());
 		request.setAttribute("putableArea", snosero.checkPutableArea(stone));
-		//HttpSession session = request.getSession();
-		//session.setAttribute("board", snosero.getBoard());
+		HttpSession session = request.getSession();
+		session.setAttribute("board", snosero.getBoard());
 
 		request.getRequestDispatcher("/WEB-INF/test/ShouldNotOpenOsero.jsp").forward(request, response);
 	}
@@ -60,8 +61,8 @@ public class ShouldNotOpenServlet extends HttpServlet {
 	 */
 	protected void doPost(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
-		//HttpSession session = request.getSession();
-		//snosero.setBoard((int[][]) session.getAttribute("board"));
+		HttpSession session = request.getSession();
+		snosero.setBoard((int[][]) session.getAttribute("board"));
 		int x = Integer.parseInt(request.getParameter("x"));
 		int y = Integer.parseInt(request.getParameter("y"));
 		int stone = Integer.parseInt(request.getParameter("turn"));
@@ -72,7 +73,7 @@ public class ShouldNotOpenServlet extends HttpServlet {
 		if(snosero.checkPutableArea(stone)[x][y]) {
 		//配置、反転プロセス
 			snosero.put(x + 1, y + 1, stone);
-			snosero.setBoard(snosero.reverse(x, y, stone));
+			snosero.setBoard(snosero.reverse(x + 1, y + 1, stone));
 			stone *= -1;
 			//ログを設定、送信
 			String testlog = "配置しました";
@@ -96,14 +97,14 @@ public class ShouldNotOpenServlet extends HttpServlet {
 		
 		request.setAttribute("stone", stone);
 		//盤面情報をjspにリクエストする
-		request.setAttribute("board", snosero.getBoard());
+		//request.setAttribute("board", snosero.getBoard());
 		//jspに配置可能マスを表示させるための配列
 		request.setAttribute("putableArea", snosero.checkPutableArea(stone));
 		//jspにパス判定をリクエストする
 		request.setAttribute("pass", passlog);
 		
 		//オブジェクトを使う場合、セッションは不要か
-		//session.setAttribute("board", snosero.getBoard());
+		session.setAttribute("board", snosero.getBoard());
 
 		request.getRequestDispatcher("/WEB-INF/test/ShouldNotOpenOsero.jsp").forward(request, response);
 	}

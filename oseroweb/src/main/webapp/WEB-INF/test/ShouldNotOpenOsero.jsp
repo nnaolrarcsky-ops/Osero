@@ -10,8 +10,8 @@
 </head>
 <body>
 	<%
-	//int[][] board = (int[][]) session.getAttribute("board");
-	int[][] board = (int[][]) request.getAttribute("board");
+	int[][] board = (int[][]) session.getAttribute("board");
+	//int[][] board = (int[][]) request.getAttribute("board");
 	%>
 
 	<p>
@@ -20,27 +20,27 @@
 
 	<table class="board">
 		<%
-		for (int i = 0; i < 8; i++) {
+		for (int j = 0; j < 8; j++) {
 		%>
 		<tr>
 			<%
-			for (int j = 0; j < 8; j++) {
+			for (int i = 0; i < 8; i++) {
 			%>
 			<td>
 				<form action="${pageContext.request.contextPath}/SNOsero"
 					method="post" class="cell-form">
-					<input type="hidden" name="x" value="<%=j%>">
-					<input type="hidden" name="y" value="<%=i%>"> 
+					<input type="hidden" name="x" value="<%=i%>">
+					<input type="hidden" name="y" value="<%=j%>"> 
 					<input type="hidden" name="turn" value="${stone }">
 
 					<button type="submit" class="cell-btn"
-						<%=(board[j][i] != 0) ? "disabled" : ""%>>
+						<%=(board[i][j] != 0) ? "disabled" : ""%>>
 						<%
-						if (board[j][i] == 1) {
+						if (board[i][j] == 1) {
 						%>
 						<span class="stone black"></span>
 						<%
-						} else if (board[j][i] == -1) {
+						} else if (board[i][j] == -1) {
 						%>
 						<span class="stone white"></span>
 						<%
