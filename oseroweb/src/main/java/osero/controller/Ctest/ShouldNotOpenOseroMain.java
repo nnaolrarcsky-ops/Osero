@@ -1,9 +1,9 @@
-package osero.controller;
+package osero.controller.Ctest;
 
 import java.util.InputMismatchException;
 import java.util.Scanner;
 
-import osero.model.ShouldNotOpenOsero;
+import osero.model.Mtest.ShouldNotOpenOsero;
 
 public class ShouldNotOpenOseroMain {
 
@@ -37,7 +37,7 @@ public class ShouldNotOpenOseroMain {
 				}
 				if(osero.checkPutableArea(stone)[x - 1][y - 1]) {
 					osero.put(x, y, stone);
-					osero.reverse(x, y);
+					osero.setBoard(osero.reverse(x, y, stone));
 					stone *= -1;
 				}else {
 					System.out.println("ここには配置できません");
@@ -54,6 +54,7 @@ public class ShouldNotOpenOseroMain {
 			}
 			System.out.println();
 		}
+		System.out.println("ゲーム終了");
 		
 		sc.close();
 	}

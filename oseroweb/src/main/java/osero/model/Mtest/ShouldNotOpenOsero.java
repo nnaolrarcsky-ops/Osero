@@ -1,4 +1,6 @@
-package osero.model;
+package osero.model.Mtest;
+
+import osero.model.Osero;
 
 public class ShouldNotOpenOsero implements Osero {
 	
@@ -12,6 +14,14 @@ public class ShouldNotOpenOsero implements Osero {
 		board[4][4] = -1;
 	}
 	
+	public int[][] getBoard() {
+		return board;
+	}
+	
+	public void setBoard(int[][] board) {
+		this.board = board;
+	}
+
 	@Override
 	public int showAreaStatus(int x, int y) {
 		// TODO 自動生成されたメソッド・スタブ
@@ -26,15 +36,17 @@ public class ShouldNotOpenOsero implements Osero {
 	}
 
 	@Override
-	public void reverse(int x, int y) {
+	public int[][] reverse(int x, int y, int stone) {
 		// TODO 自動生成されたメソッド・スタブ
-		
+		reverse rb = new reverse();
+		return rb.reverse(board, x, y, stone);
 	}
 
 	@Override
-	public boolean checkSandwiched(int x, int y) {
+	public boolean[][] checkSandwiched(int x, int y, int stone) {
 		// TODO 自動生成されたメソッド・スタブ
-		return false;
+		checkSandwiched cs = new checkSandwiched();
+		return cs.checkSandwiched(this.board, stone);
 	}
 
 	@Override

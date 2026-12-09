@@ -1,0 +1,52 @@
+package osero.model.Mtest;
+
+public class checkSandwiched {
+
+	public boolean[][] checkSandwiched(int osero[][], int stone) {
+
+		boolean[][] parea = new boolean[8][8];
+
+		int row = 0; // 横方向
+		int col = 0; // 縦方向
+
+		for (int j = 0; j < 8; j++) {
+			col = j; // 縦方向
+			for (int k = 0; k < 8; k++) {
+				row = k; // 横方向
+
+				int[] dx = { -1, -1, -1, 0, 0, 1, 1, 1 };
+				int[] dy = { -1, 0, 1, -1, 1, -1, 0, 1 };
+
+				for (int d = 0; d < 8; d++) {
+
+					for (int i = 1; i < 8; i++) {
+
+						int nx = row + dx[d] * i;
+						int ny = col + dy[d] * i;
+
+						// 盤面の外なら終了
+						if (nx < 0 || nx >= 8 || ny < 0 || ny >= 8) {
+							break;
+						}
+
+						if (osero[nx][ny] == -stone) { // 相手の石の場合もう1回
+							continue;
+
+						} else if (osero[nx][ny] == stone) { // 自分の石の場合
+							// 2回目以降なら（間に相手の石がある trueを返せる
+							if (i > 1) {
+								parea[row][col] = true; // こんな感じで無限ループしたい
+								break;
+							} else
+								break;
+						}
+						break;
+					}
+
+					// ここに石の判定処理を書く
+				}
+			}
+		}
+		return parea;
+	}
+}

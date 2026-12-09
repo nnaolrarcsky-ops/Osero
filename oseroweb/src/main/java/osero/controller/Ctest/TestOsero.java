@@ -44,6 +44,25 @@ public class TestOsero {
 			System.out.print("配置する駒の位置を入力してください\n(1~8の数値を入力 0入力で終了)\nx: ");
 			
 			
+
+		int[][] osero = new int[8][8];
+
+		v.view(osero);
+
+		// putを実装したい
+		/*
+		 * スキャナーを使用し、座標を入力する
+		 * 
+		 * put()を使用して任意の場所に駒をおきたい
+		 * 
+		 */
+		put P = new put();
+		int stone = 1;
+		
+		for (;;) {
+			System.out.println("現在は" + stone + "の番です\n");
+
+			System.out.print("配置する駒の位置を入力してください\n(1~8の数値を入力 0入力で終了)\nx: ");
 			int x = sc.nextInt();
 			if (x == 0) {//xに0を入れたら終了7
 				System.out.println("終了します");
