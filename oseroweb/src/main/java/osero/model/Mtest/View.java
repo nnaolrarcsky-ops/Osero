@@ -1,7 +1,7 @@
 package osero.model.Mtest;
 
 public class View {
-	void view(int[][] osero) {
+	public void view(int[][] osero) {
 	System.out.print("+-+-+-+-+-+-+-+-+\n");
 	for (int j = 0; j < osero.length; j++) {	
 		for (int i = 0; i < osero.length; i++) {

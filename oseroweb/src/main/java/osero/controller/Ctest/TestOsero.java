@@ -2,11 +2,48 @@ package osero.controller.Ctest;
 
 import java.util.Scanner;
 
+import osero.model.Mtest.View;
+import osero.model.Mtest.checkPass;
+import osero.model.Mtest.checkSandwiched;
+import osero.model.Mtest.put;
+
 public class TestOsero {
 
 	public static void main(String[] args) {
 		Scanner sc = new Scanner(System.in);
 		View v = new View();
+		put P = new put();
+		checkSandwiched c = new checkSandwiched();
+		checkPass cp = new checkPass();
+		
+		int[][] osero = new int[8][8];
+		osero[1][1] = -1;
+		osero[1][4] = 1;
+		osero[4][3] = 1;
+		osero[4][4] = -1;	
+		v.view(osero);
+
+		int stone = 1;
+		
+		for (;;) {
+			if (cp.checkPass(osero, stone)) {
+				System.out.println(stone + "は置ける場所がないためパスします");
+				stone = -stone;
+				continue;
+			}
+			System.out.println("現在は" + stone + "の番です\n");
+			boolean carea[][] = c.checkSandwiched(osero, stone);
+			System.out.println("【置ける場所（true）】");
+			for (int i = 0; i < carea.length; i++) {
+				for (int j = 0; j < carea[i].length; j++) {
+					System.out.print((carea[i][j] ? "○" : "・") + " "); // 見やすく表示
+				}
+				System.out.println();
+			}
+
+			System.out.print("配置する駒の位置を入力してください\n(1~8の数値を入力 0入力で終了)\nx: ");
+			
+			
 
 		int[][] osero = new int[8][8];
 
@@ -37,6 +74,15 @@ public class TestOsero {
 				System.out.println("終了します");
 				break;
 			}
+			
+			for (int i = 0; i < carea.length; i++) {
+			    for (int j = 0; j < carea[i].length; j++) {
+			        System.out.print(carea[i][j] + " ");
+			    }
+			    System.out.println(); 
+			}
+			
+			
 		 P.put(osero, v, x, y, stone);
 			stone= -stone;
 			v.view(osero);
