@@ -1,4 +1,4 @@
-package osero.model;
+package osero.model.Mtest;
 
 public class put {
 	public void put(int[][] osero, View v,int x,int y,int stone) {
