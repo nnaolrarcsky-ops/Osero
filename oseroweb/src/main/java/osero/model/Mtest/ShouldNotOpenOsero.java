@@ -1,4 +1,4 @@
-package osero.model;
+package osero.model.Mtest;
 
 public class ShouldNotOpenOsero implements Osero {
 	
