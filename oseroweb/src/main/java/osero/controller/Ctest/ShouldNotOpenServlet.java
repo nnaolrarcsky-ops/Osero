@@ -65,10 +65,10 @@ public class ShouldNotOpenServlet extends HttpServlet {
 		int x = Integer.parseInt(request.getParameter("x"));
 		int y = Integer.parseInt(request.getParameter("y"));
 		int stone = Integer.parseInt(request.getParameter("turn"));
+		int passCounter = 0;
 		
 		
-		
-		//指定したマスに配置できる?
+		//指定したマスに配置できる?(jsp側のボタン不可視と2重)
 		if(snosero.checkPutableArea(stone)[x][y]) {
 		//配置、反転プロセス
 			snosero.put(x + 1, y + 1, stone);
@@ -81,6 +81,18 @@ public class ShouldNotOpenServlet extends HttpServlet {
 			String testlog = "ここには配置できません";
 		}
 		
+		String passlog = "";
+		
+		while(snosero.checkPass()) {
+			stone *= -1;
+			passCounter++;
+			passlog = "パスされました";
+			if(passCounter >= 2) {
+				//ゲーム終了処理
+				passlog = "ゲーム終了";
+				break;
+			}
+		}
 		
 		request.setAttribute("stone", stone);
 		//盤面情報をjspにリクエストする
@@ -88,7 +100,7 @@ public class ShouldNotOpenServlet extends HttpServlet {
 		//jspに配置可能マスを表示させるための配列
 		request.setAttribute("putableArea", snosero.checkPutableArea(stone));
 		//jspにパス判定をリクエストする
-		request.setAttribute("pass", snosero.checkPass());
+		request.setAttribute("pass", passlog);
 		
 		//オブジェクトを使う場合、セッションは不要か
 		//session.setAttribute("board", snosero.getBoard());
