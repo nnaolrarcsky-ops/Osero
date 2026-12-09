@@ -8,7 +8,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import osero.model.ShouldNotOpenOsero;
+import osero.model.Mtest.ShouldNotOpenOsero;
 
 /**
  * Servlet implementation class ShouldNotOpenServlet
