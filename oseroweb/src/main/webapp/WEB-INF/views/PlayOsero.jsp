@@ -1,3 +1,5 @@
+<!-- オセロのプレイ画面・UI周り -->
+
 <%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"%>
 <!DOCTYPE html>
@@ -9,6 +11,7 @@
 	href="${pageContext.request.contextPath}/css/osero.css">
 </head>
 <body>
+<!-- サーブレットから -->
 	<%
 	int[][] board = (int[][]) session.getAttribute("board");
 	%>
