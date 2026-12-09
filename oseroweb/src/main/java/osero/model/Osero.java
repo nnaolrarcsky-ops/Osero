@@ -17,7 +17,7 @@ public interface Osero {
     public int[][] reverse(int x, int y, int stone);
 
     //置石{x,y}からどの方向に挟めているかT/Fで返すメソッド
-    public boolean[][] checkSandwiched(int x, int y, int stone);
+    public boolean[][] checkSandwiched(int stone);
 
     //手番(stone)がどこにも置けずにパスになるかT/Fで返すメソッド
     public boolean checkPass(int stone);

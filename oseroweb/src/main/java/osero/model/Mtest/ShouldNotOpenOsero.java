@@ -43,7 +43,7 @@ public class ShouldNotOpenOsero implements Osero {
 	}
 
 	@Override
-	public boolean[][] checkSandwiched(int x, int y, int stone) {
+	public boolean[][] checkSandwiched(int stone) {
 		// TODO 自動生成されたメソッド・スタブ
 		checkSandwiched cs = new checkSandwiched();
 		return cs.checkSandwiched(this.board, stone);
