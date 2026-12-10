@@ -50,7 +50,7 @@
 							<input type="hidden" name="x" value="<%=i%>">
 							<input type="hidden" name="y" value="<%=j%>">
 							<input type="hidden" name="turn" value="${stone }">
-
+							
 							<button type="submit" class="cell-btn" <%= (!canPut) ? "disabled" : "" %>>
 								<%
 								if (board[i][j] == 1) {
@@ -84,7 +84,11 @@
 
 			<!-- ボード下部：左に投了ボタン、右に白ボックスのパスコメント -->
 			<div class="bottom-bar">
-				<button type="button" class="resign-btn">投了 する</button>
+				<form action="${pageContext.request.contextPath}/OseroToTester3" method="POST">
+				<input type="hidden" name="surrender" value="surrender">
+				<input type="hidden" name="turn" value="${stone }">
+				<button type="submit" class="resign-btn">投了 する</button>
+				</form>
 
 				<div class="pass-message-area">
 					<% if (passLog != null && !passLog.isEmpty()) { %>
