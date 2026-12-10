@@ -43,7 +43,7 @@ public class CuiOsero implements Osero {
 	public boolean checkPass(int stone) {
 		// TODO 自動生成されたメソッド・スタブ
 		osero.model.Mtest.checkPass cp = new osero.model.Mtest.checkPass();
-		return cp.checkPass(osero, 0);
+		return cp.checkPass(osero, stone);
 
 	}
 
