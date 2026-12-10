@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import osero.model.CuiOsero;
 
 /**
  * オセロのゲーム画面の制御を行うサーブレット
@@ -29,7 +30,9 @@ public class OseroServlet extends HttpServlet {
 		//8*8のボードの設置（int型の8個入りの箱を8セット用意する）
 		//初期値は0(=空)
 		int[][] Board = new int[8][8];
-
+		boolean[][] area = new boolean[8][8];
+		
+		CuiOsero cui = new CuiOsero(Board); // CUIを実装する。CUI内のメソッドを実行するにはcui.を付ける
 		// 初期配置（中央の4石を箱を指定していれる。）
 		Board[3][3] = -1; // 白
 		Board[3][4] = 1; // 黒
@@ -44,6 +47,8 @@ public class OseroServlet extends HttpServlet {
 		 * 初期盤面における先手が置ける場所・置けない場所の処理
 		 * [v0.4.0] で実装予定
 		 */
+		
+		area = cui.checkPutableArea(stone);
 		
 		//手番の設定をリクエストに（画面変わるまで）保存（切り替わっても残るのはJSP側にある）
 		request.setAttribute("stone", stone);
@@ -85,24 +90,30 @@ public class OseroServlet extends HttpServlet {
 		//JSP側で置かれた石の座標を受け取る
 		int x = Integer.parseInt(request.getParameter("x"));
 		int y = Integer.parseInt(request.getParameter("y"));
-		
+		x++;
+		y++;
 		
 		//セッションに保存された盤面設定を取り出す
 		int[][] Board = (int[][]) session.getAttribute("board");
-
-		
+		CuiOsero cui = new CuiOsero(Board);
+		boolean[][] area = new boolean[8][8];
+		area = cui.checkPutableArea(stone);
+		if(area[x-1][y-1]==true) {
 		//8*8のボード上に石を置く	
-		Board[x][y] = stone;
+		// Board[x][y] = stone;
+		//setBoard
+		cui.put(x, y, stone);
 		
 		/*
 		 * TODO
 		 * タテ、ヨコ、ナナメで挟んだ石をひっくり返す処理
 		 * [v0.3.0] で実装予定
 		 */
+		cui.reverse(x, y, stone);
 		
 		//手番を相手に渡す
 		stone *= -1;
-		
+		}
 		/*
 		 * TODO
 		 * 次の手番で置ける場所の判定

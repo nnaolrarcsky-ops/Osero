@@ -3,7 +3,11 @@ package osero.model;
 import osero.model.Mtest.View;
 
 public class CuiOsero implements Osero {
-	 int[][] osero = new int[8][8];
+	int[][] osero;
+
+	public CuiOsero(int[][] board) {
+	    this.osero = board;
+	}
 	
 
 	@Override
