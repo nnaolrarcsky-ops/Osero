@@ -59,8 +59,8 @@ public class ShouldNotOpenOsero implements Osero {
 	@Override
 	public boolean[][] checkPutableArea(int stone) {
 		// TODO 自動生成されたメソッド・スタブ
-		checkSandwiched cs = new checkSandwiched();
-		return cs.checkSandwiched(this.board, stone);
+		checkPutableArea cp = new checkPutableArea();
+		return cp.checkPutableArea(this.board, stone);
 	}
 
 	@Override
@@ -68,6 +68,23 @@ public class ShouldNotOpenOsero implements Osero {
 		// TODO 自動生成されたメソッド・スタブ
 		View v = new View();
 		v.view(this.board);
+	}
+	
+	public String result() {
+		int result = 0;
+		for(int i = 0; i < 8; i++) {
+			for(int j = 0; j < 8; j++) {
+				result += board[i][j];
+			}
+		}
+		
+		if(result > 0) {
+			return "黒の勝利";
+		}else if(result < 0) {
+			return "白の勝利";
+		}else {
+			return "引き分け";
+		}
 	}
 
 }

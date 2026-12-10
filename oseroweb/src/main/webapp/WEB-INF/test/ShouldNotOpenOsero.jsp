@@ -4,7 +4,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>PlayOsero(仮)</title>
+<title>PlayOsero(みちゃだめ)</title>
 <link rel="stylesheet"
 	href="${pageContext.request.contextPath}/css/osero.css">
 </head>
@@ -12,6 +12,7 @@
 	<%
 	int[][] board = (int[][]) session.getAttribute("board");
 	//int[][] board = (int[][]) request.getAttribute("board");
+	boolean[][] putableArea = (boolean[][])request.getAttribute("putableArea");
 	%>
 
 	<p>
@@ -34,7 +35,7 @@
 					<input type="hidden" name="turn" value="${stone }">
 
 					<button type="submit" class="cell-btn"
-						<%=(board[i][j] != 0) ? "disabled" : ""%>>
+						<%=(board[i][j] != 0 || !putableArea[i][j]) ? "disabled=\"disabled\"" : ""%>>
 						<%
 						if (board[i][j] == 1) {
 						%>
@@ -44,7 +45,11 @@
 						%>
 						<span class="stone white"></span>
 						<%
-						}
+						} else if(putableArea[i][j]){
+						%>
+						★
+						<%
+						} 
 						%>
 					</button>
 				</form>
@@ -57,6 +62,10 @@
 		}
 		%>
 	</table>
+	
+	<p>${passlog }</p>
+	<p>${testlog }</p>
+	<p>${result }
 
 </body>
 </html>
