@@ -27,11 +27,33 @@
 	// 1つ前の相手の手番で置かれた石の座標（強調表示用）
 	Integer lastX = (Integer) request.getAttribute("lastX");
 	Integer lastY = (Integer) request.getAttribute("lastY");
+	
+	//終了判定文字列を取得
+	String result =(String) request.getAttribute("result");
 	%>
-
+	
+		<!--  終了判定のポップオーバー -->
+	<div id="mypopover" popover >
+	<h2>ゲーム終了</h2>
+	<h3><%=result %></h3>
+	</div>
+	<script type="text/javascript" defer="defer">
+	window.addEventListener("DOMContentLoaded", () => {
+		const el = document.getElementById("mypopover");
+		const result = "${result }";
+		if (el && !el.matches(":popover-open")) {
+			if(result !== ""){
+				el.showPopover();
+			}
+		}
+	});
+	</script>
+	
 	<div class="wireframe-wrapper">
+		
 		<!-- 左側：8x8 盤面 ＋ ボードの下部（左：投了ボタン、右：白ボックスのパスコメント） -->
 		<div class="left-column">
+								
 			<table class="board">
 				<%
 				for (int j = 0; j < 8; j++) {

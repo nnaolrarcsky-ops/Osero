@@ -72,14 +72,15 @@ public class ShouldNotOpenServletToTester3 extends HttpServlet {
 		if(request.getParameter("surrender") != null) {
 			//snosero.Surrender(stone);
 			passLog = (-stone == 1 ? "黒" : "白") + "の勝利(サレンダー)";
+			result = (-stone == 1 ? "黒" : "白") + "の勝利(サレンダー)";
 		}else {
 			int x = Integer.parseInt(request.getParameter("x"));
 			int y = Integer.parseInt(request.getParameter("y"));
 			//指定したマスに配置できる?(jsp側のボタン不可視と2重)
 			if(snosero.checkPutableArea(stone)[x][y]) {
 			//配置、反転プロセス
-				snosero.put(x + 1, y + 1, stone);
-				snosero.setBoard(snosero.reverse(x + 1, y + 1, stone));
+				snosero.put(x, y, stone);
+				snosero.setBoard(snosero.reverse(x, y, stone));
 				stone *= -1;
 				//ログを設定、送信
 				testlog = "(" + (x + 1) +", " + (y + 1) + ")に配置しました";
