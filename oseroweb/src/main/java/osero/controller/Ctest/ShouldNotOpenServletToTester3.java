@@ -63,30 +63,35 @@ public class ShouldNotOpenServletToTester3 extends HttpServlet {
 			throws ServletException, IOException {
 		/*		HttpSession session = request.getSession();
 				snosero.setBoard((int[][]) session.getAttribute("board"));*/
-		int x = Integer.parseInt(request.getParameter("x"));
-		int y = Integer.parseInt(request.getParameter("y"));
-		int stone = Integer.parseInt(request.getParameter("turn"));
 		int passCounter = 0;
-		String testlog;
+		String testlog = "";
 		String result = "";
+		String passLog = "";
+		int stone = Integer.parseInt(request.getParameter("turn"));
 		
-		
-		//指定したマスに配置できる?(jsp側のボタン不可視と2重)
-		if(snosero.checkPutableArea(stone)[x][y]) {
-		//配置、反転プロセス
-			snosero.put(x + 1, y + 1, stone);
-			snosero.setBoard(snosero.reverse(x + 1, y + 1, stone));
-			stone *= -1;
-			//ログを設定、送信
-			testlog = "(" + (x + 1) +", " + (y + 1) + ")に配置しました";
+		if(request.getParameter("surrender") != null) {
+			//snosero.Surrender(stone);
+			passLog = (-stone == 1 ? "黒" : "白") + "の勝利(サレンダー)";
 		}else {
-			//ログを設定、送信
-			testlog = "ここには配置できません";
+			int x = Integer.parseInt(request.getParameter("x"));
+			int y = Integer.parseInt(request.getParameter("y"));
+			//指定したマスに配置できる?(jsp側のボタン不可視と2重)
+			if(snosero.checkPutableArea(stone)[x][y]) {
+			//配置、反転プロセス
+				snosero.put(x + 1, y + 1, stone);
+				snosero.setBoard(snosero.reverse(x + 1, y + 1, stone));
+				stone *= -1;
+				//ログを設定、送信
+				testlog = "(" + (x + 1) +", " + (y + 1) + ")に配置しました";
+			}else {
+				//ログを設定、送信
+				testlog = "ここには配置できません";
+			}
 		}
 		
 		System.out.println(testlog);
 		
-		String passLog = "パスされてません";
+
 		
 		System.out.println(stone == 1 ? "黒のパス確認" : "白のパス確認");
 		System.out.println(snosero.checkPass(stone));
@@ -104,7 +109,8 @@ public class ShouldNotOpenServletToTester3 extends HttpServlet {
 			//System.out.println(passlog);
 			if(passCounter >= 2) {
 				//ゲーム終了処理
-				passLog = "ゲーム終了";
+				passLog = "ゲーム終了 ";
+				passLog += snosero.result();
 				result = snosero.result();
 				//System.out.println(passlog);
 				break;
