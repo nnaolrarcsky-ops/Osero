@@ -15,7 +15,7 @@ import jakarta.servlet.http.HttpSession;
 @WebServlet("/Osero")
 public class OseroServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
-	// TODO 追加処理のクラスをここにインポートしていく
+	// TODO 追加処理のクラスのインスタンス化
 
 	
 	/**

@@ -1,19 +1,57 @@
 @charset "UTF-8";
 
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Meiryo", "Hiragino Kaku Gothic ProN", sans-serif;
+  margin: 0;
+  padding: 40px 20px;
+  background-color: #e6eff7; /* 目に優しい淡い青系背景 */
+  color: #1a2634;
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+/* 画面全体のレイアウト（左：ボード＋下部バー、右：手番表示） */
+.wireframe-wrapper {
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+}
+
+/* 左側エリア */
+.left-column {
+  display: flex;
+  flex-direction: column;
+  width: 416px; /* 52px × 8マス */
+}
+
+/* 8x8 ボード */
 .board {
+  width: 416px;
+  height: 416px;
   border-collapse: collapse;
   background-color: #2e8b57; /* オセロ盤の緑色 */
+  border: 2px solid #1b362d;
+  table-layout: fixed;
+  box-shadow: 0 4px 10px rgba(27, 54, 93, 0.15);
 }
 
 .board td {
-  width: 50px;
-  height: 50px;
-  border: 2px solid #000;
+  width: 52px;
+  height: 52px;
+  border: 1px solid #1b362d;
   padding: 0;
+  text-align: center;
+  vertical-align: middle;
 }
 
 .cell-form {
   margin: 0;
+  width: 100%;
   height: 100%;
 }
 
@@ -29,24 +67,144 @@
   align-items: center;
 }
 
-/* すでに石があるマスはクリック不可のカーソルにする */
 .cell-btn:disabled {
   cursor: default;
 }
 
-/* 石の共通デザイン */
+/* 盤面上の石（黒・白） */
 .stone {
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   display: inline-block;
-  box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5); /* 少し立体感を出す影 */
+  border: 1px solid #000000;
 }
 
 .black {
-  background-color: #111;
+  background-color: #111111;
 }
 
 .white {
-  background-color: #fff;
+  background-color: #ffffff;
+}
+
+/* 1つ前の手番で置かれた石の強調表示 */
+.stone.last-placed {
+  outline: 3px solid #ff5252;
+  box-shadow: 0 0 10px rgba(255, 82, 82, 0.9);
+}
+
+/* 置ける場所のボタン：黄色系の半透明（透明度35%）の角丸四角 */
+.putable-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  background-color: rgba(255, 235, 59, 0.35);
+  border: 1px solid rgba(255, 235, 59, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: background-color 0.15s;
+}
+
+.cell-btn:not(:disabled):hover .putable-btn {
+  background-color: rgba(255, 235, 59, 0.55);
+}
+
+/* 角丸四角の中央に表示する今の手番と同じ色のポッチ */
+.putable-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.putable-dot.black {
+  background-color: #111111;
+}
+
+.putable-dot.white {
+  background-color: #ffffff;
+  border: 1px solid #555555;
+}
+
+/* ボード下部エリア（左：投了ボタン、右：パスコメント） */
+.bottom-bar {
+  width: 100%;
+  margin-top: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+/* 投了ボタン（パスコメントの左に配置） */
+.resign-btn {
+  padding: 8px 16px;
+  background-color: #5c7692;
+  color: #ffffff;
+  border: 1px solid #435a73;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.resign-btn:hover {
+  background-color: #4a627c;
+}
+
+/* ボードの右下：パス時のコメント（白いボックス） */
+.pass-message-area {
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+  min-height: 36px;
+}
+
+.pass-box {
+  background-color: #ffffff;
+  border: 1px solid #b8cce0;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: bold;
+  color: #1a2634;
+  box-shadow: 0 2px 4px rgba(27, 54, 93, 0.08);
+  text-align: right;
+}
+
+/* 右側エリア（右上：手番表示） */
+.right-column {
+  display: flex;
+  flex-direction: column;
+  padding-top: 2px;
+}
+
+/* 右上の手番表示（背景より色の濃い青系ボックス） */
+.turn-display {
+  background-color: #2b547e;
+  color: #ffffff;
+  border: 1px solid #1d3c5c;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 16px;
+  font-weight: bold;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 3px 6px rgba(27, 54, 93, 0.18);
+}
+
+.turn-color {
+  display: inline-block;
+  padding: 2px 10px;
+  border: 1px solid #1d3c5c;
+  border-radius: 4px;
+  background-color: #ffffff;
+  color: #1a2634;
+  font-size: 16px;
 }
