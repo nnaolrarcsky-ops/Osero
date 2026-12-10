@@ -5,7 +5,7 @@ public class put {
 		
 
 
-			osero[x - 1][y - 1] = stone; // 現在の番の駒を座標に代入
+			osero[x][y] = stone; // 現在の番の駒を座標に代入
 
 		
 			//		if (turn == 2) {
