@@ -78,7 +78,7 @@ public class ShouldNotOpenServlet extends HttpServlet {
 			snosero.setBoard(snosero.reverse(x + 1, y + 1, stone));
 			stone *= -1;
 			//ログを設定、送信
-			testlog = "配置しました";
+			testlog = "(" + (x + 1) +", " + (y + 1) + ")に配置しました";
 		}else {
 			//ログを設定、送信
 			testlog = "ここには配置できません";
@@ -86,7 +86,7 @@ public class ShouldNotOpenServlet extends HttpServlet {
 		
 		System.out.println(testlog);
 		
-		String passlog = "パスされてません";
+		String passLog = "パスされていません";
 		
 		System.out.println(stone == 1 ? "黒のパス確認" : "白のパス確認");
 		System.out.println(snosero.checkPass(stone));
@@ -100,11 +100,11 @@ public class ShouldNotOpenServlet extends HttpServlet {
 		while(snosero.checkPass(stone)) {
 			stone *= -1;
 			passCounter++;
-			passlog = "パスされました";
+			passLog = "パスされました";
 			//System.out.println(passlog);
 			if(passCounter >= 2) {
 				//ゲーム終了処理
-				passlog = "ゲーム終了";
+				passLog = "ゲーム終了";
 				result = snosero.result();
 				//System.out.println(passlog);
 				break;
@@ -118,7 +118,7 @@ public class ShouldNotOpenServlet extends HttpServlet {
 		//jspに配置可能マスを表示させるための配列
 		request.setAttribute("putableArea", snosero.checkPutableArea(stone));
 		//jspにパス判定をリクエストする
-		request.setAttribute("passlog", passlog);
+		request.setAttribute("passLog", passLog);
 		request.setAttribute("testlog", testlog);
 		request.setAttribute("result", result);
 		//オブジェクトを使う場合、セッションは不要か
