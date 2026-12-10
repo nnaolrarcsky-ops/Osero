@@ -61,12 +61,14 @@ public class ShouldNotOpenServlet extends HttpServlet {
 	 */
 	protected void doPost(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
-		HttpSession session = request.getSession();
-		snosero.setBoard((int[][]) session.getAttribute("board"));
+		/*		HttpSession session = request.getSession();
+				snosero.setBoard((int[][]) session.getAttribute("board"));*/
 		int x = Integer.parseInt(request.getParameter("x"));
 		int y = Integer.parseInt(request.getParameter("y"));
 		int stone = Integer.parseInt(request.getParameter("turn"));
 		int passCounter = 0;
+		String testlog;
+		String result = "";
 		
 		
 		//指定したマスに配置できる?(jsp側のボタン不可視と2重)
@@ -76,35 +78,51 @@ public class ShouldNotOpenServlet extends HttpServlet {
 			snosero.setBoard(snosero.reverse(x + 1, y + 1, stone));
 			stone *= -1;
 			//ログを設定、送信
-			String testlog = "配置しました";
+			testlog = "配置しました";
 		}else {
 			//ログを設定、送信
-			String testlog = "ここには配置できません";
+			testlog = "ここには配置できません";
 		}
 		
-		String passlog = "";
+		System.out.println(testlog);
+		
+		String passlog = "パスされてません";
+		
+		System.out.println(stone == 1 ? "黒のパス確認" : "白のパス確認");
+		System.out.println(snosero.checkPass(stone));
+		
+		passCounter = 0;
+		
+		if(snosero.checkPass(stone)) {
+			System.out.println("パス");
+		}
 		
 		while(snosero.checkPass(stone)) {
 			stone *= -1;
 			passCounter++;
 			passlog = "パスされました";
+			//System.out.println(passlog);
 			if(passCounter >= 2) {
 				//ゲーム終了処理
 				passlog = "ゲーム終了";
+				result = snosero.result();
+				//System.out.println(passlog);
 				break;
 			}
 		}
 		
+		
 		request.setAttribute("stone", stone);
 		//盤面情報をjspにリクエストする
-		//request.setAttribute("board", snosero.getBoard());
+		request.setAttribute("board", snosero.getBoard());
 		//jspに配置可能マスを表示させるための配列
 		request.setAttribute("putableArea", snosero.checkPutableArea(stone));
 		//jspにパス判定をリクエストする
-		request.setAttribute("pass", passlog);
-		
+		request.setAttribute("passlog", passlog);
+		request.setAttribute("testlog", testlog);
+		request.setAttribute("result", result);
 		//オブジェクトを使う場合、セッションは不要か
-		session.setAttribute("board", snosero.getBoard());
+		//session.setAttribute("board", snosero.getBoard());
 
 		request.getRequestDispatcher("/WEB-INF/test/ShouldNotOpenOsero.jsp").forward(request, response);
 	}
