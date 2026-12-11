@@ -32,19 +32,18 @@
 	String result =(String) request.getAttribute("result");
 	%>
 	
-		<!--  終了判定のポップオーバー -->
-	<div id="mypopover" popover >
-	<h2>ゲーム終了</h2>
-	<h3><%=result %></h3>
-	</div>
+		<!--  終了判定のダイアログ -->
+	<dialog id="mydialog">
+		<h2>ゲーム終了</h2>
+		<h3><%=result %></h3>
+		<button onclick="location.href='${pageContext.request.contextPath }/OseroToTester3'">再戦する</button>
+	</dialog>
 	<script type="text/javascript" defer="defer">
 	window.addEventListener("DOMContentLoaded", () => {
-		const el = document.getElementById("mypopover");
+		const dialog = document.getElementById("mydialog");
 		const result = "${result }";
-		if (el && !el.matches(":popover-open")) {
-			if(result !== ""){
-				el.showPopover();
-			}
+		if(result !== ""){
+			dialog.showModal();
 		}
 	});
 	</script>
