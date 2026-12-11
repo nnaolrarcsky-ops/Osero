@@ -75,7 +75,7 @@
                 </java.beans.PropertyChangeSupport>
               </listeners>
               <constraint>
-                <height>257</height>
+                <height>432</height>
                 <width>354</width>
                 <x>148</x>
                 <y>70</y>
@@ -84,9 +84,35 @@
               <targetConnections/>
               <children>
                 <net.java.amateras.uml.usecasediagram.model.UsecaseModel reference="../../.."/>
+                <net.java.amateras.uml.usecasediagram.model.UsecaseModel>
+                  <backgroundColor reference="../../../../../../../../../backgroundColor"/>
+                  <foregroundColor reference="../../../../../../../../../foregroundColor"/>
+                  <showIcon>true</showIcon>
+                  <parent class="net.java.amateras.uml.usecasediagram.model.SystemModel" reference="../../.."/>
+                  <listeners serialization="custom">
+                    <java.beans.PropertyChangeSupport>
+                      <default>
+                        <source class="net.java.amateras.uml.usecasediagram.model.UsecaseModel" reference="../../../.."/>
+                        <propertyChangeSupportSerializedDataVersion>2</propertyChangeSupportSerializedDataVersion>
+                      </default>
+                      <null/>
+                    </java.beans.PropertyChangeSupport>
+                  </listeners>
+                  <constraint>
+                    <height>74</height>
+                    <width>160</width>
+                    <x>88</x>
+                    <y>108</y>
+                  </constraint>
+                  <sourceConnections/>
+                  <targetConnections/>
+                  <children/>
+                  <filterProperty/>
+                  <name></name>
+                </net.java.amateras.uml.usecasediagram.model.UsecaseModel>
               </children>
               <filterProperty/>
-              <name>オセロアプリ</name>
+              <name>オセロアプリ/DB</name>
             </parent>
             <listeners serialization="custom">
               <java.beans.PropertyChangeSupport>
@@ -143,7 +169,7 @@
                   <targetConnections/>
                   <children/>
                   <filterProperty/>
-                  <name>a2</name>
+                  <name>cpu</name>
                 </source>
                 <target class="net.java.amateras.uml.usecasediagram.model.UsecaseModel" reference="../../.."/>
                 <bendpoints/>
