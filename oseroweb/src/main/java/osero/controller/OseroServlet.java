@@ -38,7 +38,7 @@ public class OseroServlet extends HttpServlet {
 
 		// 黒が先手と設定(最初に置かれる石の値を1と設定）
 		int stone = 1;
-
+		int pass = 0;
 		/*
 		 * TODO 初期盤面における先手が置ける場所・置けない場所の処理 [v0.4.0] で実装予定
 		 */
@@ -47,6 +47,8 @@ public class OseroServlet extends HttpServlet {
 
 		// 手番の設定をリクエストに（画面変わるまで）保存（切り替わっても残るのはJSP側にある）
 		request.setAttribute("stone", stone);
+		request.setAttribute("pass", pass);
+		request.setAttribute("putableArea", area);
 		HttpSession session = request.getSession();
 
 		/*
@@ -69,7 +71,7 @@ public class OseroServlet extends HttpServlet {
 
 		// JSP側から手番の情報を受け取る
 		int stone = Integer.parseInt(request.getParameter("turn"));
-
+		int pass = Integer.parseInt(request.getParameter("pass"));
 		/*
 		 * TODO 投了ボタンが押された時に 投了した側ではない方を勝利とする処理 [ｖ0.7.0] で実装予定
 		 */
@@ -78,7 +80,6 @@ public class OseroServlet extends HttpServlet {
 		int x = Integer.parseInt(request.getParameter("x"));
 		int y = Integer.parseInt(request.getParameter("y"));
 
-		int pass = 0;
 		// セッションに保存された盤面設定を取り出す
 		int[][] Board = (int[][]) session.getAttribute("board");
 		CuiOsero cui = new CuiOsero(Board);
@@ -102,11 +103,11 @@ public class OseroServlet extends HttpServlet {
 
 			// 手番を相手に渡す
 			stone *= -1;
+
 		} else {
 			System.out.println("そこにはおけません");// テスト用に配置
 		}
 
-		
 		/*
 		 * TODO 次の手番で置ける場所の判定 [v0.4.0] で実装予定
 		 */
@@ -114,20 +115,22 @@ public class OseroServlet extends HttpServlet {
 		/*
 		 * TODO パスの判定・処理 （置けなければ手番を渡してメッセージ設定） [v0.4.0] で実装予定
 		 */
-
+		for(int i= 0; i<=1 ; i++) {
 		if (pass >= 1) {
 			if (cui.checkPass(stone) == true) { // passチェック
 				System.out.println("勝敗判定");// テスト用に配置
 			}
-			
+
 		} else {
 			if (cui.checkPass(stone) == true) { // passチェック
+				// 手番を相手に渡す
+				stone *= -1;
 				pass = 1;
 				System.out.println("パスです");// テスト用に配置
 			}
-		}
+		}}
 		
-		
+		area = cui.checkPutableArea(stone);
 		/*
 		 * TODO 終了の判定・処理 (2回連続でパスした場合の終了処理とメッセージ設定) [v0.6.0] で実装予定
 		 */
@@ -135,6 +138,9 @@ public class OseroServlet extends HttpServlet {
 		// 手番の設定をリクエストに盤面の設定をセッションに保存する
 		request.setAttribute("stone", stone);
 		session.setAttribute("board", Board);
+		request.setAttribute("putableArea", area);
+
+		request.setAttribute("pass", pass);
 
 		/*
 		 * TODO dogetで設定してあるJSP表示用のデータ （パス時のメッセージやゲーム終了のフラグなど） を更新してリクエストに保存する
