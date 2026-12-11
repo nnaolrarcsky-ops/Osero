@@ -14,13 +14,13 @@ public class checkPutableArea {
 
 		boolean[][] parea = new boolean[8][8];
 
-		int row = 0; // 横方向
-		int col = 0; // 縦方向
+		int row = 0; // 横方向(x)
+		int col = 0; // 縦方向(y)
 
 		for (int j = 0; j < 8; j++) {
-			col = j; // 縦方向
+			col = j; // 縦方向(y)
 			for (int k = 0; k < 8; k++) {
-				row = k; // 横方向
+				row = k; // 横方向(x)
 
 				int[] dx = { -1, -1, -1, 0, 0, 1, 1, 1 };
 				int[] dy = { -1, 0, 1, -1, 1, -1, 0, 1 };
