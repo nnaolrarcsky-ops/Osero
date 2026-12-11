@@ -8,8 +8,8 @@ package osero.model.Mtest;
 public class reverse {
 	public int[][] reverse(int osero[][], int x, int y, int stone) {
 
-		int row = x - 1;
-		int col = y - 1;
+		int row = x;
+		int col = y;
 
 		// boolean[][] rarea = new boolean[8][8]; // ひっくり返すエリア
 

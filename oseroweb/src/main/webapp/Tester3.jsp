@@ -27,11 +27,33 @@
 	// 1つ前の相手の手番で置かれた石の座標（強調表示用）
 	Integer lastX = (Integer) request.getAttribute("lastX");
 	Integer lastY = (Integer) request.getAttribute("lastY");
+	
+	//終了判定文字列を取得
+	String result =(String) request.getAttribute("result");
 	%>
-
+	
+		<!--  終了判定のポップオーバー -->
+	<div id="mypopover" popover >
+	<h2>ゲーム終了</h2>
+	<h3><%=result %></h3>
+	</div>
+	<script type="text/javascript" defer="defer">
+	window.addEventListener("DOMContentLoaded", () => {
+		const el = document.getElementById("mypopover");
+		const result = "${result }";
+		if (el && !el.matches(":popover-open")) {
+			if(result !== ""){
+				el.showPopover();
+			}
+		}
+	});
+	</script>
+	
 	<div class="wireframe-wrapper">
+		
 		<!-- 左側：8x8 盤面 ＋ ボードの下部（左：投了ボタン、右：白ボックスのパスコメント） -->
 		<div class="left-column">
+								
 			<table class="board">
 				<%
 				for (int j = 0; j < 8; j++) {
@@ -50,7 +72,7 @@
 							<input type="hidden" name="x" value="<%=i%>">
 							<input type="hidden" name="y" value="<%=j%>">
 							<input type="hidden" name="turn" value="${stone }">
-
+							
 							<button type="submit" class="cell-btn" <%= (!canPut) ? "disabled" : "" %>>
 								<%
 								if (board[i][j] == 1) {
@@ -84,7 +106,11 @@
 
 			<!-- ボード下部：左に投了ボタン、右に白ボックスのパスコメント -->
 			<div class="bottom-bar">
-				<button type="button" class="resign-btn">投了 する</button>
+				<form action="${pageContext.request.contextPath}/OseroToTester3" method="POST">
+				<input type="hidden" name="surrender" value="surrender">
+				<input type="hidden" name="turn" value="${stone }">
+				<button type="submit" class="resign-btn">投了 する</button>
+				</form>
 
 				<div class="pass-message-area">
 					<% if (passLog != null && !passLog.isEmpty()) { %>

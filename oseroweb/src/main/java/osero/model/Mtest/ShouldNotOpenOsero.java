@@ -86,5 +86,15 @@ public class ShouldNotOpenOsero implements Osero {
 			return "引き分け";
 		}
 	}
+	
+	public int[][] Surrender(int stone) {
+		for(int i = 0; i < 8; i++) {
+			for(int j = 0; j < 8; j++) {
+				this.board[i][j] = -stone;
+			}
+		}
+		
+		return this.board;
+	}
 
 }
