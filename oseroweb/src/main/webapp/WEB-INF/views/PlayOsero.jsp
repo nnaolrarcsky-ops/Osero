@@ -15,6 +15,10 @@
 
 	Integer stoneObj = (Integer) request.getAttribute("stone");
 	int stone = (stoneObj != null) ? stoneObj : 1;
+	
+	Integer passObj = (Integer) request.getAttribute("pass");
+	int pass = (passObj != null) ? passObj : 0;
+
 
 	// パス時のコメント（変数名：passLog）
 	String passLog = (String) request.getAttribute("passLog");
@@ -48,6 +52,7 @@
 							<input type="hidden" name="x" value="<%=i%>">
 							<input type="hidden" name="y" value="<%=j%>">
 							<input type="hidden" name="turn" value="<%=stone%>">
+							<input type="hidden" name="pass" value="<%=pass%>">
 
 							<button type="submit" class="cell-btn" <%= (!canPut) ? "disabled" : "" %>>
 								<%
