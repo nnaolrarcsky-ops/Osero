@@ -209,82 +209,168 @@ body {
   font-size: 16px;
 }
 
-/* ダイアログ全体のスタイル */
-#mydialog {
-    border: none;
-    border-radius: 16px;
-    padding: 32px 40px;
-    background-color: #ffffff;
-    color: #222222;
-    text-align: center;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-    min-width: 280px;
-    max-width: 90%;
-    font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
-    /* ポップアップ表示時のアニメーション */
-    animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+/* =================================================================
+   SCR-03：終了ポップアップ ＆ 投了確認ポップアップ
+   ================================================================= */
+#mydialog,
+#resign-dialog {
+  /* 画面のど真ん中に確実に固定配置する設定 */
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+
+  padding: 0;
+  border: 3px solid #1d3c5c;
+  border-radius: 12px;
+  background-color: #ffffff;
+  color: #1a2634;
+  min-width: 380px;
+  max-width: 92%;
+  box-shadow: 0 14px 36px rgba(27, 54, 93, 0.45);
+  overflow: hidden;
+  font-family: "Meiryo", "Hiragino Kaku Gothic ProN", sans-serif;
+  animation: popIn 0.2s ease-out;
 }
 
-/* ダイアログ表示時の背景（薄暗いオーバーレイ） */
-#mydialog::backdrop {
-    background-color: rgba(0, 0, 0, 0.65);
-    backdrop-filter: blur(3px); /* 背景を少しぼかす */
+/* ポップアップ表示中は背後を暗くして操作不可にする */
+#mydialog::backdrop,
+#resign-dialog::backdrop {
+  background-color: rgba(26, 38, 52, 0.65);
+  backdrop-filter: blur(3px);
 }
 
-/* 「ゲーム終了」の見出し */
-#mydialog h2 {
-    margin: 0 0 12px 0;
-    font-size: 1.25rem;
-    color: #555555;
-    letter-spacing: 0.08em;
+/* 上部タイトルバー（「終　了」「投　了」） */
+.dialog-header {
+  background-color: #2b547e;
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: bold;
+  letter-spacing: 0.25em;
+  text-align: center;
+  padding: 16px 24px;
+  border-bottom: 2px solid #1d3c5c;
 }
 
-/* 勝敗結果（<%=result %>）の強調表示 */
-#mydialog h3 {
-    margin: 0 0 28px 0;
-    font-size: 1.9rem;
-    font-weight: bold;
-    color: #1b5e20; /* オセロ盤をイメージした濃い緑 */
-    padding: 12px 20px;
-    background-color: #e8f5e9; /* 薄い緑の背景帯 */
-    border-radius: 8px;
+/* コンテンツエリア */
+.dialog-body {
+  padding: 36px 40px;
+  text-align: center;
+  background-color: #f7fafd;
 }
 
-/* 「再戦する」ボタン */
-#mydialog button {
-    background-color: #2e7d32; /* オセロ盤の緑 */
-    color: #ffffff;
-    border: none;
-    border-radius: 8px;
-    padding: 12px 32px;
-    font-size: 1.1rem;
-    font-weight: bold;
-    cursor: pointer;
-    box-shadow: 0 4px 0 #1b5e20; /* 立体感を出す下の影 */
-    transition: all 0.15s ease;
+/* 勝敗メッセージ（「黒　の勝利です」など）を大きく強調 */
+.result-message {
+  margin: 0 0 32px 0;
+  font-size: 28px;
+  font-weight: bold;
+  line-height: 1.5;
+  color: #1a2634;
+  background-color: #ffffff;
+  border: 2px solid #b8cce0;
+  border-radius: 8px;
+  padding: 20px 24px;
 }
 
-/* ボタンにマウスを乗せたとき */
-#mydialog button:hover {
-    background-color: #388e3c;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 0 #1b5e20;
+/* 投了確認メッセージ */
+.confirm-message {
+  margin: 0 0 30px 0;
+  font-size: 22px;
+  font-weight: bold;
+  line-height: 1.7;
+  color: #1a2634;
 }
 
-/* ボタンを押したとき（沈み込む動き） */
-#mydialog button:active {
-    transform: translateY(2px);
-    box-shadow: 0 2px 0 #1b5e20;
+.turn-badge {
+  display: inline-block;
+  padding: 2px 14px;
+  border: 2px solid #1d3c5c;
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: #1a2634;
+  font-size: 24px;
 }
 
-/* ポップアップのアニメーション定義 */
+.sub-note {
+  font-size: 16px;
+  font-weight: normal;
+  color: #4a627c;
+}
+
+/* ポップアップ内のボタン並び */
+.dialog-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+/* 共通アクションボタン（「再戦　する」：視認性の高い黄色背景） */
+.dialog-action-btn {
+  padding: 14px 36px;
+  background-color: #ffca28;
+  color: #1a2634;
+  border: 2px solid #d4a017;
+  border-radius: 8px;
+  font-size: 20px;
+  font-weight: bold;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #b8860b;
+  transition: all 0.15s ease;
+}
+
+.dialog-action-btn:hover {
+  background-color: #ffd54f;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #b8860b;
+}
+
+.dialog-action-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #b8860b;
+}
+
+/* 投了確定ボタン（警告の赤色・白文字） */
+.btn-resign-confirm {
+  background-color: #c62828;
+  color: #ffffff;
+  border-color: #8e0000;
+  box-shadow: 0 4px 0 #8e0000;
+}
+
+.btn-resign-confirm:hover {
+  background-color: #d32f2f;
+  box-shadow: 0 6px 0 #8e0000;
+}
+
+.btn-resign-confirm:active {
+  box-shadow: 0 2px 0 #8e0000;
+}
+
+/* キャンセルボタン（落ち着いたグレー・白文字） */
+.btn-cancel {
+  background-color: #6c7f93;
+  color: #ffffff;
+  border-color: #4a5a6b;
+  box-shadow: 0 4px 0 #4a5a6b;
+}
+
+.btn-cancel:hover {
+  background-color: #7d91a6;
+  box-shadow: 0 6px 0 #4a5a6b;
+}
+
+.btn-cancel:active {
+  box-shadow: 0 2px 0 #4a5a6b;
+}
+
 @keyframes popIn {
-    from {
-        opacity: 0;
-        transform: scale(0.85);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
