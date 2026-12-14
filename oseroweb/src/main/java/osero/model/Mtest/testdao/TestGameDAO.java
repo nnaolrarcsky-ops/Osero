@@ -1,13 +1,35 @@
 package osero.model.Mtest.testdao;
 
+import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+import osero.dao.DB.DbConnection;
+import osero.model.Mtest.testdto.GameLogTest;
 
 public class TestGameDAO {
-	public void newGame(int user1_id, int user2_id) {
-		PreparedStatement statement = "INSERT INTO gameLog(user1_id, user2_id) VALUES(?, ?)";
+	public GameLogTest newGame(int user1_id, int user2_id) throws SQLException {
+		Connection connection = DbConnection.open();
+		PreparedStatement statement = connection.prepareStatement("INSERT INTO gamelog(user1_id, user2_id) VALUES(?, ?)");
 		statement.setInt(1, user1_id);
 		statement.setInt(2, user2_id);
 		statement.executeUpdate();
 		
+		statement = connection.prepareStatement("SELECT * FROM gamelog WHERE user1_id = ? AND user2_id = ? ORDER BY game_id DESC LIMIT 1");
+		statement.setInt(1, user1_id);
+		statement.setInt(2, user2_id);
+		ResultSet rs = statement.executeQuery();
+		GameLogTest glt = new GameLogTest();
+		while(rs.next()) {
+			glt.setGame_id(rs.getInt("game_id"));
+			glt.setTime(rs.getTimestamp("date"));
+			glt.setUser1_id(rs.getInt("user1_id"));
+			glt.setUser2_id(rs.getInt("user2_id"));
+			glt.setResult(rs.getInt("result"));
+		}
+		
+		connection.close();
+		return glt;
 	}
 }
