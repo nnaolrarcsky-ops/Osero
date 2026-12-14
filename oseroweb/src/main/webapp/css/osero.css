@@ -208,3 +208,83 @@ body {
   color: #1a2634;
   font-size: 16px;
 }
+
+/* ダイアログ全体のスタイル */
+#mydialog {
+    border: none;
+    border-radius: 16px;
+    padding: 32px 40px;
+    background-color: #ffffff;
+    color: #222222;
+    text-align: center;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    min-width: 280px;
+    max-width: 90%;
+    font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+    /* ポップアップ表示時のアニメーション */
+    animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* ダイアログ表示時の背景（薄暗いオーバーレイ） */
+#mydialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(3px); /* 背景を少しぼかす */
+}
+
+/* 「ゲーム終了」の見出し */
+#mydialog h2 {
+    margin: 0 0 12px 0;
+    font-size: 1.25rem;
+    color: #555555;
+    letter-spacing: 0.08em;
+}
+
+/* 勝敗結果（<%=result %>）の強調表示 */
+#mydialog h3 {
+    margin: 0 0 28px 0;
+    font-size: 1.9rem;
+    font-weight: bold;
+    color: #1b5e20; /* オセロ盤をイメージした濃い緑 */
+    padding: 12px 20px;
+    background-color: #e8f5e9; /* 薄い緑の背景帯 */
+    border-radius: 8px;
+}
+
+/* 「再戦する」ボタン */
+#mydialog button {
+    background-color: #2e7d32; /* オセロ盤の緑 */
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 32px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #1b5e20; /* 立体感を出す下の影 */
+    transition: all 0.15s ease;
+}
+
+/* ボタンにマウスを乗せたとき */
+#mydialog button:hover {
+    background-color: #388e3c;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 #1b5e20;
+}
+
+/* ボタンを押したとき（沈み込む動き） */
+#mydialog button:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #1b5e20;
+}
+
+/* ポップアップのアニメーション定義 */
+@keyframes popIn {
+    from {
+        opacity: 0;
+        transform: scale(0.85);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
