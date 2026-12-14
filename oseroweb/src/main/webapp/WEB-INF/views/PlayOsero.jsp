@@ -9,6 +9,18 @@
 	href="${pageContext.request.contextPath}/css/osero.css">
 </head>
 <body>
+<script>
+    // 現在の履歴を追加
+    history.pushState(null, null, location.href);
+
+    // 戻る操作を検知
+    window.addEventListener('popstate', function () {
+
+        // 現在の画面にとどまる
+        history.pushState(null, null, location.href);
+
+    });
+</script>
 	<%
 	// サーブレットから渡されたデータを取得
 	int[][] board = (int[][]) session.getAttribute("board");
