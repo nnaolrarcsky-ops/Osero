@@ -7,5 +7,5 @@ import osero.model.Mtest.testdto.MoveLogTest;
 public interface MoveLog {
 	public void insertMove(int x, int y, int user_id);
 	
-	public List<MoveLogTest> getMoveLog(int game_id);
+	public List<MoveLogTest> findId(int game_id);
 }

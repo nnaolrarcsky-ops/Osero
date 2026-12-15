@@ -11,7 +11,10 @@ public interface GameLog {
 	
 	//プレイ履歴表示
 	public List<TestGameDAO> viewPlayedLog(int user_id);
+
+	void resultUpdate(int result, int game_id) throws SQLException;
 	
 	//プレイ状態更新
-	public void resultUpdate(int result);
+	//public void resultUpdate(int result) throws SQLException;
+
 }

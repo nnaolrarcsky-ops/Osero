@@ -1,8 +1,6 @@
 package osero.model.Mtest.testdto;
 
-import java.io.Serializable;
-
-public class MoveLogTest implements Serializable {
+public class MoveLogTest {
 	//全ゲームの全手番
 	private int move_id;
 	//手番が行われたゲームを指定
@@ -15,6 +13,18 @@ public class MoveLogTest implements Serializable {
 	private int x;
 	//配置したy座標
 	private int y;
+	
+	
+	
+	public MoveLogTest(int move_id, int game_id, int user_id, int moves, int x, int y) {
+		super();
+		this.move_id = move_id;
+		this.game_id = game_id;
+		this.user_id = user_id;
+		this.moves = moves;
+		this.x = x;
+		this.y = y;
+	}
 	
 	public int getMove_id() {
 		return move_id;
