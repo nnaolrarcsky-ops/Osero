@@ -69,7 +69,7 @@ public class GameReplay extends HttpServlet {
 		
 		List<int[][]> boardHistory = new ArrayList<int[][]>();
 		
-		boardHistory.add(copyBoard(Board));
+		boardHistory.addboard(Board);
 
 		// 1手目のユーザーIDを黒番として設定
 		if (!result.isEmpty()) {// 追加
@@ -94,7 +94,7 @@ public class GameReplay extends HttpServlet {
 				cui.reverse(x, y, stone);
 				
 				// 1手進むごとに盤面を履歴に保存
-			    boardHistory.add(copyBoard(Board));
+				boardHistory.addboard(Board);
 			}
 		}// ここにelse文、指定されたidのリプレイはありませんのlogを作成する
 		
@@ -112,19 +112,5 @@ public class GameReplay extends HttpServlet {
 		// TODO Auto-generated method stub
 		doGet(request, response);
 	}
-	// いったんここにメソッドを書いておく
-	private int[][] copyBoard(int[][] board) {
-
-	    int[][] copy = new int[8][8];
-
-	    for (int i = 0; i < 8; i++) {
-	        for (int j = 0; j < 8; j++) {
-	            copy[i][j] = board[i][j];
-	        }
-	    }
-
-	    return copy;
-	}
-
 }
 
