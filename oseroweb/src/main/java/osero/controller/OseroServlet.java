@@ -1,6 +1,7 @@
 package osero.controller;
 
 import java.io.IOException;
+import java.sql.SQLException;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -9,6 +10,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
+import osero.dao.MoveDao;
 import osero.model.CuiOsero;
 // TODO 追加処理のクラスをここにインポートしていく
 
@@ -61,7 +63,16 @@ public class OseroServlet extends HttpServlet {
 
 		// 盤面の設定をセッションに（ブラウザを閉じるまで）保存
 		session.setAttribute("board", Board);
-
+		
+		// 1ゲームごとに新しい対局ID・gameIDを発行し,セッションに保存
+		try {
+			MoveDao moveDao = new MoveDao();
+			int nextGameId = moveDao.getNextGameId();
+			session.setAttribute("gameId", nextGameId);
+		} catch (SQLException e) {
+			e.printStackTrace();
+			session.setAttribute("gameId", 1);
+		}
 		// JSPにフォワード
 		request.getRequestDispatcher("/WEB-INF/views/PlayOsero.jsp").forward(request, response);
 	}
@@ -108,7 +119,19 @@ public class OseroServlet extends HttpServlet {
 
 			// [v0.3.0] タテ、ヨコ、ナナメで挟んだ石をひっくり返す処理
 			cui.reverse(x, y, stone);
+			
+			// DAOを呼び出し,1手分の座標をDBに保存する処理を追加
+			try {
+				MoveDao moveDao = new MoveDao();
 
+				Integer gameIdObj = (Integer) session.getAttribute("gameId");
+				int gameId = (gameIdObj != null) ? gameIdObj : 1;
+				int userId = 1;
+
+				moveDao.addmove(userId, gameId, x, y);
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
 			// [v0.8.0] 1つ前の手番で置かれた石の座標を保存（JSP側での赤枠強調表示用）
 			request.setAttribute("lastX", x);
 			request.setAttribute("lastY", y);
