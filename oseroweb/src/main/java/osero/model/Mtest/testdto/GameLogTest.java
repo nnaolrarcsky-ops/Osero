@@ -15,7 +15,7 @@ public class GameLogTest implements Serializable {
 	private int user2_id;
 	//試合結果
 	private int result;
-	// 一例 0:試合中　1:先手勝利 -1: 後手勝利 2:引き分け 3: 異常終了(中断) 
+	// 一例 0:試合中　1:先手勝利 -1: 後手勝利 2:引き分け 3: 異常終了(中断等) 
 	
 	public int getGame_id() {
 		return game_id;

@@ -4,11 +4,12 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.List;
 
 import osero.dao.DB.DbConnection;
 import osero.model.Mtest.testdto.GameLogTest;
 
-public class TestGameDAO {
+public class TestGameDAO implements GameLog {
 	public GameLogTest newGame(int user1_id, int user2_id) throws SQLException {
 		Connection connection = DbConnection.open();
 		PreparedStatement statement = connection.prepareStatement("INSERT INTO gamelog(user1_id, user2_id) VALUES(?, ?)");
@@ -31,5 +32,17 @@ public class TestGameDAO {
 		
 		connection.close();
 		return glt;
+	}
+
+	@Override
+	public List<TestGameDAO> viewPlayedLog(int user) {
+		// TODO 自動生成されたメソッド・スタブ
+		return null;
+	}
+
+	@Override
+	public void resultUpdate(int result) {
+		// TODO 自動生成されたメソッド・スタブ
+		
 	}
 }
