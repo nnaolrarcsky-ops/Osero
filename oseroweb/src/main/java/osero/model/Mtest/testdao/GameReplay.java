@@ -38,7 +38,7 @@ public class GameReplay extends HttpServlet {
 		request.setCharacterEncoding("UTF-8");
 		HttpSession session = request.getSession(); // とりあえず使うかもしれないからセッション
 
-		List<String> resultList = new ArrayList<String>();
+		//List<String> resultList = new ArrayList<String>();
 		// 8*8のボードの設置（int型の8個入りの箱を8セット用意する）
 		// 初期値は0(=空)
 		int[][] Board = new int[8][8];
@@ -61,17 +61,19 @@ public class GameReplay extends HttpServlet {
 		// Integer.parseInt(request.getParameter("id"));//JSPから送られてきたのものを仮でidと表記している
 
 		int gameId = 23;
-
+		int moves = 0;
+		if(request.getParameter("move") != null) {
+			moves = Integer.parseInt(request.getParameter("move"));
+		}
 		List<MoveLogTest> result = dao.findId(gameId);
 		
-		BoardHistory boardHistory = new BoardHistory();
-		//List<int[][]> boardHistory = new BoardHistory()<>;
+		List<int[][]> boardHistory = new ArrayList<int[][]>();
 		
 		boardHistory.addboard(Board);
 
 		// 1手目のユーザーIDを黒番として設定
 		if (!result.isEmpty()) {// 追加
-			int blackUser = result.get(0).getUser_id();
+			int blackUser = result.getFirst().getUser_id();
 			// 棋譜を1手ずつ再生
 			for (MoveLogTest move : result) {
 
@@ -95,10 +97,11 @@ public class GameReplay extends HttpServlet {
 				boardHistory.addboard(Board);
 			}
 		}// ここにelse文、指定されたidのリプレイはありませんのlogを作成する
-
+		
 		// セッションに盤面を保存
-		session.setAttribute("board", Board);
+		session.setAttribute("board", boardHistory.get(moves));
 		session.setAttribute("boardHistory", boardHistory);
+		request.setAttribute("nextMove", moves++);
 
 		// JSPにフォワード
 		request.getRequestDispatcher("/TestReplay.jsp").forward(request, response);
