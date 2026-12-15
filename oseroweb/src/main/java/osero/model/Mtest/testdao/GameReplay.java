@@ -1,6 +1,7 @@
 package osero.model.Mtest.testdao;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.servlet.ServletException;
@@ -36,7 +37,7 @@ public class GameReplay extends HttpServlet {
 			throws ServletException, IOException {
 		request.setCharacterEncoding("UTF-8");
 		HttpSession session = request.getSession(); // とりあえず使うかもしれないからセッション
-		
+		List<String> resultList = new ArrayList<String>();
 		// 8*8のボードの設置（int型の8個入りの箱を8セット用意する）
 		// 初期値は0(=空)
 		int[][] Board = new int[8][8];
@@ -69,6 +70,8 @@ public class GameReplay extends HttpServlet {
 
 		    int x = move.getX();
 		    int y = move.getY();
+		    
+		    
 
 		    // ユーザーIDから石の色を判定
 		    if (move.getUser_id() == blackUser) {
@@ -76,6 +79,8 @@ public class GameReplay extends HttpServlet {
 		    } else {
 		        stone = -1; // 白
 		    }
+		    
+		    resultList.add((stone == 1 ?  "黒" : "白") + ": x = " + x + ", y = " + y);
 
 		    // 石を置く
 		    cui.put(x, y, stone);
@@ -83,12 +88,20 @@ public class GameReplay extends HttpServlet {
 		    // 石をひっくり返す
 		    cui.reverse(x, y, stone);
 		}
+		
+		String textArea = "";
+		
+		for(String text : resultList) {
+			textArea += text + "\n";
+		}
 
 		// セッションに盤面を保存
 		session.setAttribute("board", Board);
 		
 		// 盤面の設定をセッションに（ブラウザを閉じるまで）保存
 		session.setAttribute("board", Board); // リクエストにする可能性大。再生させるならセッションのままがいいかも
+		
+		session.setAttribute("textArea", textArea);
 
 		// JSPにフォワード
 		request.getRequestDispatcher("/TestReplay.jsp").forward(request, response);
