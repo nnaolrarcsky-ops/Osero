@@ -1,16 +1,17 @@
 package osero.model.Mtest.testdao;
 
+import java.io.IOException;
+import java.util.List;
+
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+
 import osero.model.CuiOsero;
 import osero.model.Mtest.testdto.MoveLogTest;
-
-import java.io.IOException;
-import java.util.List;
 
 /**
  * Servlet implementation class GameReplay
@@ -54,12 +55,14 @@ public class GameReplay extends HttpServlet {
 		// DAOから棋譜を取得
 		TestMoveDAO dao = new TestMoveDAO();
 
-		int gameId = Integer.parseInt(request.getParameter("id"));//JSPから送られてきたのものを仮でidと表記している
+		//int gameId = Integer.parseInt(request.getParameter("id"));//JSPから送られてきたのものを仮でidと表記している
+		
+		int gameId = 23;
 
 		List<MoveLogTest> result = dao.findId(gameId);
 
 		// 1手目のユーザーIDを黒番として設定
-		int blackUser = result.get(0).getUser_id();
+		int blackUser = result.getFirst().getUser_id();
 
 		// 棋譜を1手ずつ再生
 		for (MoveLogTest move : result) {
@@ -88,7 +91,7 @@ public class GameReplay extends HttpServlet {
 		session.setAttribute("board", Board); // リクエストにする可能性大。再生させるならセッションのままがいいかも
 
 		// JSPにフォワード
-		request.getRequestDispatcher("/WEB-INF/*******仮だよぉぉ").forward(request, response);
+		request.getRequestDispatcher("/TestReplay.jsp").forward(request, response);
 	}
 	protected void doPost(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
