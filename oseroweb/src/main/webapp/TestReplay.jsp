@@ -70,7 +70,7 @@
 							<input type="hidden" name="turn" value="<%=stone%>">
 							<input type="hidden" name="pass" value="<%=pass%>">
 
-							<button type="submit" class="cell-btn" <%= (!canPut) ? "disabled" : "" %>>
+							<button type="submit" class="cell-btn" disabled="disabled">
 								<%
 								if (board[i][j] == 1) {
 								%>
@@ -103,7 +103,7 @@
 
 			<%-- ボード下部：左に投了ボタン、右に白ボックスのパスコメント --%>
 			<div class="bottom-bar">
-			<form action="/GameReplay" method="get">
+			<form action="${pageContext.request.contextPath }/GameReplay" method="get">
 			<button type="submit">次に進む</button>
 			</form>
 				<button type="button" id="resign-btn" class="resign-btn">投了 する</button>
@@ -121,6 +121,8 @@
 			<div class="turn-display">
 				<span class="turn-color"><%= (stone == 1) ? "黒" : "白" %></span> の手番です
 			</div>
+			<br>
+			<textarea rows="20" cols="" readonly="readonly" style="resize: none">${textArea }</textarea>
 		</div>
 	</div>
 

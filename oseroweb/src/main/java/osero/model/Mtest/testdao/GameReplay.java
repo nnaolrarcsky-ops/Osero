@@ -38,6 +38,7 @@ public class GameReplay extends HttpServlet {
 		request.setCharacterEncoding("UTF-8");
 		HttpSession session = request.getSession(); // とりあえず使うかもしれないからセッション
 
+		List<String> resultList = new ArrayList<String>();
 		// 8*8のボードの設置（int型の8個入りの箱を8セット用意する）
 		// 初期値は0(=空)
 		int[][] Board = new int[8][8];
