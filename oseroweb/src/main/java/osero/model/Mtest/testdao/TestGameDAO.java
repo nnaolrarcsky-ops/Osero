@@ -41,8 +41,13 @@ public class TestGameDAO implements GameLog {
 	}
 
 	@Override
-	public void resultUpdate(int result) {
+	public void resultUpdate(int result, int game_id) throws SQLException {
 		// TODO 自動生成されたメソッド・スタブ
+		Connection connection = DbConnection.open();
+		PreparedStatement statement = connection.prepareStatement("UPDATE gamelog SET result = ? WHERE game_id = ?");
+		statement.setInt(1, result);
+		statement.setInt(2, game_id);
+		statement.executeUpdate();
 		
 	}
 }

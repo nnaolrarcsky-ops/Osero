@@ -11,6 +11,8 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+import osero.model.db.DbConnection;
+
 public class Findid implements dao {
 
 	// 棋譜IDを入れると勝手にリードログを貰い、アレイリストに棋譜を入れて返すメソッドを作る
@@ -21,7 +23,7 @@ public class Findid implements dao {
 			+ "　WHERE gl.game_id = ?" + "　ORDER BY ml.moves");
 
 	@Override
-	public List<MoveLogTest> findid(int id) {
+	public List<MoveLogTest> findId(int id) {
 		// TODO 自動生成されたメソッド・スタブ
 
 		List<MoveLogTest> result = new ArrayList<MoveLogTest>(); // resultに棋譜リストを入れる
