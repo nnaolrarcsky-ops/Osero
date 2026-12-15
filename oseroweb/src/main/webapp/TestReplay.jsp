@@ -1,5 +1,8 @@
+<%@page import="java.util.ArrayList"%>
+<%@page import="java.util.List"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"%>
+<%@ page import="java.lang.*" %>
 <!DOCTYPE html>
 <html>
 <head>
@@ -27,6 +30,12 @@
 	if(board == null){
 		board = new int[8][8];
 	}
+	
+	List<int[][]> boardHistory = (ArrayList<int[][]>)session.getAttribute("boardHistory");
+	
+	int move = (int)request.getAttribute("nextMove");
+	
+	//List<int[][]> boardHistry = (ArrayList<int[][]>)session.getAttribute("boardHistory");
 
 	Integer stoneObj = (Integer) request.getAttribute("stone");
 	int stone = (stoneObj != null) ? stoneObj : 1;
@@ -46,7 +55,8 @@
 
 	// 終了判定文字列を取得
 	String result = (String) request.getAttribute("result");
-	%>
+	
+ 	%>
 
 	<div class="wireframe-wrapper">
 		<%-- 左側：8x8 盤面 ＋ ボードの下部（左：投了ボタン、右：白ボックスのパスコメント） --%>
@@ -104,9 +114,15 @@
 			<%-- ボード下部：左に投了ボタン、右に白ボックスのパスコメント --%>
 			<div class="bottom-bar">
 			<form action="${pageContext.request.contextPath }/GameReplay" method="get">
-			<button type="submit">次に進む</button>
+			<span>手番を選択</span>
+			<select name="move">
+			<%for(int i = 0; i < boardHistory.size(); i++){ %>
+			<option value="<%=i %>" name="move" <%= (i == move + 1) ? "selected=\"selected\"" : ""%>><%=i %>手目</option>
+			<%} %>
+			</select>
+			<button type="submit">送信</button>
 			</form>
-				<button type="button" id="resign-btn" class="resign-btn">投了 する</button>
+				<!-- <button type="button" id="resign-btn" class="resign-btn">投了 する</button> -->
 
 				<div class="pass-message-area">
 					<% if (passLog != null && !passLog.isEmpty()) { %>
