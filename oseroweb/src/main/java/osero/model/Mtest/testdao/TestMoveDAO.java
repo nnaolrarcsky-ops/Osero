@@ -46,8 +46,19 @@ public class TestMoveDAO implements MoveLog {
 	}
 
 	@Override
-	public void insertMove(int x, int y, int user_id) {
-		// TODO 自動生成されたメソッド・スタブ
-		
+	public void addMove(int userId, int gameId, int moves, int x, int y) throws SQLException {
+		String sql = "INSERT INTO movelog (\"user_id\", \"game_id\", moves, x, y) VALUES (?, ?, ?, ?, ?)";
+
+		try (Connection con = DbConnection.open();
+				PreparedStatement ps = con.prepareStatement(sql)) {
+
+			ps.setInt(1, userId);
+			ps.setInt(2, gameId);
+			ps.setInt(3, moves);
+			ps.setInt(4, x);
+			ps.setInt(5, y);
+
+			ps.executeUpdate();
+		}
 	}
 }
