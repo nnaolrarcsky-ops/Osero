@@ -14,9 +14,9 @@ public class TestMoveDAO implements MoveLog {
 	// 棋譜IDを入れると勝手にリードログを貰い、アレイリストに棋譜を入れて返すメソッドを作る
 
 	// 合計手数を読み取って？for文でその回数くりかえしたい
-	private static final String FIND_GAME_LOG = ("SELECT *" // ml.を取ったので、エラーが出たら取る
-			+ "　FROM game_log AS gl" + "　INNER JOIN move_log AS ml" + "　ON gl.game_id = ml.game_id"
-			+ "　WHERE gl.game_id = ?" + "　ORDER BY ml.moves");
+	private static final String FIND_GAME_LOG = ("SELECT * " // ml.を取ったので、エラーが出たら取る
+			+ "FROM game_log AS gl " + "INNER JOIN move_log AS ml " + "ON gl.game_id = ml.game_id "
+			+ "WHERE gl.game_id = ? " + "ORDER BY ml.moves ");
 
 	@Override
 	public List<MoveLogTest> findId(int id) {
