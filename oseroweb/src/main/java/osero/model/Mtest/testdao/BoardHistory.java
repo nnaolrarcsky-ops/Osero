@@ -21,6 +21,19 @@ public class BoardHistory {
 
         history.add(copy);
     }
+    
+    public int[][] addBoard(int[][] board) {
+
+        int[][] copy = new int[8][8];
+
+        for (int i = 0; i < 8; i++) {
+            for (int j = 0; j < 8; j++) {
+                copy[i][j] = board[i][j];
+            }
+        }
+
+        return copy;
+    }
 
     // 履歴を取得
     public int[][] getBoard(int index) {

@@ -67,9 +67,10 @@ public class GameReplay extends HttpServlet {
 		}
 		List<MoveLogTest> result = dao.findId(gameId);
 		
-		List<int[][]> boardHistory = new ArrayList<int[][]>();
+		BoardHistory bh = new BoardHistory();
 		
-		boardHistory.addboard(Board);
+		List<int[][]> boardHistory = new ArrayList<int[][]>();
+		boardHistory.add(bh.addBoard(Board));
 
 		// 1手目のユーザーIDを黒番として設定
 		if (!result.isEmpty()) {// 追加
@@ -94,7 +95,7 @@ public class GameReplay extends HttpServlet {
 				cui.reverse(x, y, stone);
 				
 				// 1手進むごとに盤面を履歴に保存
-				boardHistory.addboard(Board);
+				boardHistory.add(bh.addBoard(Board));
 			}
 		}// ここにelse文、指定されたidのリプレイはありませんのlogを作成する
 		
