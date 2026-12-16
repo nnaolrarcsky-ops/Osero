@@ -10,18 +10,18 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-import osero.dao.MoveDao;
 import osero.model.CuiOsero;
 import osero.model.ai.OthelloAI;
 import osero.model.ai.StrongAI;
 import osero.model.ai.StrongAI2;
 // TODO 追加処理のクラスをここにインポートしていく
 import osero.model.ai.WeakAI;
+import osero.model.dao.MoveDao;
 
 /**
  * オセロのゲーム画面の制御を行うサーブレット
  */
-@WebServlet("/Osero")
+@WebServlet("/Osero1")
 public class CPUOseroServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
 	// TODO 追加処理のクラスのインスタンス化
