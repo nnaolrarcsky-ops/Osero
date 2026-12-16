@@ -162,8 +162,7 @@
 						<dd><%= (nickname != null) ? esc(nickname) : "-" %></dd>
 					</dl>
 					<div class="actions">
-						<a href="${pageContext.request.contextPath}/UserPage">ユーザー情報確認はこちら</a>
-						
+						<a href="${pageContext.request.contextPath}/UserPage">ユーザー情報確認はこちら</a>	
 					</div>
 				<% } %>
 			</div>
