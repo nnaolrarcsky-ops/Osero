@@ -1,4 +1,4 @@
-package osero.dao;
+package osero.model.dao;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -7,7 +7,7 @@ import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
 
-import osero.dao.DB.DbConnection;
+import osero.model.db.DbConnection;
 
 public class UserDao {
 

@@ -11,7 +11,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import osero.dao.DB.DbConnection;
+import osero.model.db.DbConnection;
 
 /**
  * Servlet implementation class ConnectCheckServlet
