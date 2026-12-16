@@ -163,9 +163,7 @@
 					</dl>
 					<div class="actions">
 						<a href="${pageContext.request.contextPath}/UserPage">ユーザー情報確認はこちら</a>
-						<form action="${pageContext.request.contextPath}/Logout" method="post">
-							<button type="submit" class="small-btn">ログアウト</button>
-						</form>
+
 					</div>
 				<% } %>
 			</div>
@@ -285,6 +283,7 @@
 		}
 	});
 	</script>
+
 
 </body>
 </html>

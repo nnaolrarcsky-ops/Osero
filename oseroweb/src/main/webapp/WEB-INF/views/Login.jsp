@@ -69,5 +69,7 @@
 
     <hr>
     <p><a href="<%= request.getContextPath() %>/Osero">▶ オセロ対局画面へ移動</a></p>
+
+
 </body>
 </html>
