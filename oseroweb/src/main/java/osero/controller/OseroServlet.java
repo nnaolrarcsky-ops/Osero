@@ -10,9 +10,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-import osero.dao.MoveDao;
 import osero.model.CuiOsero;
 // TODO 追加処理のクラスをここにインポートしていく
+import osero.model.dao.MoveDao;
 
 /**
  * オセロのゲーム画面の制御を行うサーブレット

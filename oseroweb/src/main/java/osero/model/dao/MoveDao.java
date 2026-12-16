@@ -1,4 +1,4 @@
-package osero.dao;
+package osero.model.dao;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -7,7 +7,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-import osero.dao.DB.DbConnection;
+import osero.model.db.DbConnection;
 
 /**
  * プレイヤーがオセロを置いた位置（差し手）を1手ずつ保存・取得するDAO

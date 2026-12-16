@@ -1,5 +1,13 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"%>
+<%@ page import="java.util.List, java.util.Map" %>
+<%!
+	// ユーザー入力（ニックネーム等）をHTMLに出すときのエスケープ
+	private static String esc(String v) {
+		if (v == null) return "";
+		return v.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
+	}
+%>
 <!DOCTYPE html>
 <html>
 <head>
@@ -43,6 +51,26 @@
 
 	// 終了判定文字列を取得
 	String result = (String) request.getAttribute("result");
+
+	// ---- v1.1 追加 ----
+	// 手数カウント（TestMoveLog.jsp 準拠。サーブレットが未対応なら null のまま）
+	Integer moves = (Integer) request.getAttribute("moves");
+	// ログイン状態（LoginServletがセッションに保存する userId）
+	String loginUserId = (String) session.getAttribute("userId");
+	// ログイン後の小窓に出すニックネーム用（UserDao.getUserInfo の結果。未設定ならIDのみ表示）
+	Map<String, Object> userInfo = (Map<String, Object>) request.getAttribute("userInfo");
+	String nickname = (userInfo != null && userInfo.get("nickname") != null) ? String.valueOf(userInfo.get("nickname")) : null;
+	// ログイン失敗・登録失敗などのメッセージ
+	String errorMessage = (String) request.getAttribute("errorMessage");
+	// ログ欄に表示する履歴（時系列・古い順）。未設定の場合は passLog のみ表示
+	List<String> moveLog = (List<String>) request.getAttribute("moveLog");
+	if (moveLog == null) moveLog = (List<String>) session.getAttribute("moveLog");
+	if (moveLog == null) {
+		String textArea = (String) request.getAttribute("textArea");
+		if (textArea != null && !textArea.trim().isEmpty()) {
+			moveLog = java.util.Arrays.asList(textArea.split("\\r?\\n"));
+		}
+	}
 	%>
 
 	<div class="wireframe-wrapper">
@@ -66,6 +94,7 @@
 							<input type="hidden" name="y" value="<%=j%>">
 							<input type="hidden" name="turn" value="<%=stone%>">
 							<input type="hidden" name="pass" value="<%=pass%>">
+							<% if (moves != null) { %><input type="hidden" name="moves" value="<%=moves%>"><% } %>
 
 							<button type="submit" class="cell-btn" <%= (!canPut) ? "disabled" : "" %>>
 								<%
@@ -97,23 +126,84 @@
 				}
 				%>
 			</table>
-
-			<%-- ボード下部：左に投了ボタン、右に白ボックスのパスコメント --%>
-			<div class="bottom-bar">
-				<button type="button" id="resign-btn" class="resign-btn">投了 する</button>
-
-				<div class="pass-message-area">
-					<% if (passLog != null && !passLog.isEmpty()) { %>
-						<div class="pass-box"><%= passLog %></div>
-					<% } %>
-				</div>
-			</div>
 		</div>
 
-		<%-- 右側：右上（濃い青系ボックスの手番表示） --%>
+		<%-- 右側：UIエリア（上から 小窓 → 手番表示 → ログ欄 → 投了ボタン） --%>
 		<div class="right-column">
+
+			<%-- 小窓（SCR-01-1 ログイン前 / SCR-01-2 ログイン後） --%>
+			<div class="user-frame">
+				<% if (loginUserId == null) { %>
+					<%-- SCR-01-1：ログイン前 --%>
+					<% if (errorMessage != null) { %>
+						<p class="frame-error"><%= esc(errorMessage) %></p>
+					<% } %>
+					<form action="${pageContext.request.contextPath}/Login" method="post">
+						<input type="hidden" name="action" value="login">
+						<div class="row">
+							<label for="frame-userId">ユーザーID：</label>
+							<input type="text" id="frame-userId" name="userId" required>
+						</div>
+						<div class="row">
+							<label for="frame-password">パスワード：</label>
+							<input type="password" id="frame-password" name="password" required>
+						</div>
+						<div class="actions">
+							<a href="${pageContext.request.contextPath}/Register">新規登録はこちら</a>
+							<button type="submit" class="small-btn">ログイン</button>
+						</div>
+					</form>
+				<% } else { %>
+					<%-- SCR-01-2：ログイン後 --%>
+					<dl>
+						<dt>ユーザーID</dt>
+						<dd><%= esc(loginUserId) %></dd>
+						<dt>ニックネーム</dt>
+						<dd><%= (nickname != null) ? esc(nickname) : "-" %></dd>
+					</dl>
+					<div class="actions">
+						<a href="${pageContext.request.contextPath}/UserPage">ユーザー情報確認はこちら</a>
+						<form action="${pageContext.request.contextPath}/Logout" method="post">
+							<button type="submit" class="small-btn">ログアウト</button>
+						</form>
+					</div>
+				<% } %>
+			</div>
+
+			<%-- 手番表示 --%>
 			<div class="turn-display">
 				<span class="turn-color"><%= (stone == 1) ? "黒" : "白" %></span> の手番です
+			</div>
+
+			<%-- ログ欄（常時表示・スクロールでさかのぼれる） --%>
+			<ul class="log-box" id="log-box">
+				<%
+				boolean hasLog = false;
+				if (moveLog != null) {
+					for (String line : moveLog) {
+						hasLog = true;
+						boolean isPassLine = line.contains("パス");
+				%>
+					<li<%= isPassLine ? " class=\"pass\"" : "" %>><%= esc(line) %></li>
+				<%
+					}
+				}
+				// moveLog に未反映のパス通知がある場合のみ末尾に追加
+				if (passLog != null && !passLog.isEmpty() && (moveLog == null || !moveLog.contains(passLog))) {
+					hasLog = true;
+				%>
+					<li class="pass"><%= esc(passLog) %></li>
+				<%
+				}
+				if (!hasLog) {
+				%>
+					<li class="empty">ここに手番の履歴が表示されます</li>
+				<% } %>
+			</ul>
+
+			<%-- 投了ボタン --%>
+			<div class="side-bottom">
+				<button type="button" id="resign-btn" class="resign-btn">投了 する</button>
 			</div>
 		</div>
 	</div>
@@ -144,6 +234,10 @@
 
 	<script type="text/javascript" defer="defer">
 	window.addEventListener("DOMContentLoaded", () => {
+		// 0. ログ欄は常に最新行までスクロールしておく
+		const logBox = document.getElementById("log-box");
+		if (logBox) { logBox.scrollTop = logBox.scrollHeight; }
+
 		// 1. ゲーム終了ポップアップの表示（サーブレットからresultが渡された場合）
 		const resultDialog = document.getElementById("mydialog");
 		const resultText = document.getElementById("result-text");

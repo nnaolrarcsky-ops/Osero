@@ -6,8 +6,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 
-import osero.dao.DB.DbConnection;
 import osero.model.Mtest.testdto.GameLogTest;
+import osero.model.db.DbConnection;
 
 public class TestGameDAO implements GameLog {
 	public GameLogTest newGame(int user1_id, int user2_id) throws SQLException {

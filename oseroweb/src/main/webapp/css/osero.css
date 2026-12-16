@@ -15,7 +15,7 @@ body {
   min-height: 100vh;
 }
 
-/* 画面全体のレイアウト（左：ボード＋下部バー、右：手番表示） */
+/* 画面全体のレイアウト（左：ボード、右：UIエリア） */
 .wireframe-wrapper {
   display: flex;
   align-items: flex-start;
@@ -128,73 +128,129 @@ body {
   border: 1px solid #555555;
 }
 
-/* ボード下部エリア（左：投了ボタン、右：パスコメント） */
-.bottom-bar {
-  width: 100%;
-  margin-top: 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-
-/* 投了ボタン（パスコメントの左に配置） */
-.resign-btn {
-  padding: 8px 16px;
-  background-color: #5c7692;
-  color: #ffffff;
-  border: 1px solid #435a73;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: bold;
-  cursor: pointer;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.resign-btn:hover {
-  background-color: #4a627c;
-}
-
-/* ボードの右下：パス時のコメント（白いボックス） */
-.pass-message-area {
-  flex: 1;
-  display: flex;
-  justify-content: flex-end;
-  min-height: 36px;
-}
-
-.pass-box {
-  background-color: #ffffff;
-  border: 1px solid #b8cce0;
-  border-radius: 6px;
-  padding: 8px 12px;
-  font-size: 13px;
-  font-weight: bold;
-  color: #1a2634;
-  box-shadow: 0 2px 4px rgba(27, 54, 93, 0.08);
-  text-align: right;
-}
-
-/* 右側エリア（右上：手番表示） */
+/* =================================================================
+   v1.1 右UIエリア（ボードの右側に統一）
+   上から：小窓（ログイン前/後）→ 手番表示 → ログ欄 → 投了ボタン
+   ================================================================= */
 .right-column {
   display: flex;
   flex-direction: column;
+  gap: 12px;
+  width: 300px;
   padding-top: 2px;
 }
 
-/* 右上の手番表示（背景より色の濃い青系ボックス） */
+/* 小窓（SCR-01-1 ログイン前 / SCR-01-2 ログイン後 / SCR-04 棋譜情報） */
+.user-frame {
+  min-height: 118px;
+  padding: 10px 14px;
+  background-color: #ffffff;
+  border: 1px solid #b8cce0;
+  border-radius: 12px;
+  font-size: 13px;
+  box-shadow: 0 2px 4px rgba(27, 54, 93, 0.08);
+}
+
+.user-frame form {
+  margin: 0;
+}
+
+.user-frame .row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+
+.user-frame .row label {
+  flex: none;
+  width: 6em;
+  font-weight: bold;
+}
+
+.user-frame .row input {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 6px;
+  font-size: 13px;
+  border: 1px solid #8fa8c2;
+  border-radius: 4px;
+}
+
+.user-frame .actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.user-frame a {
+  color: #1d5fa8;
+}
+
+.user-frame dl {
+  margin: 0 0 8px;
+}
+
+.user-frame dt {
+  float: left;
+  clear: left;
+  margin-right: 0.4em;
+  font-weight: bold;
+}
+
+.user-frame dt::after {
+  content: "：";
+}
+
+.user-frame dd {
+  margin: 0 0 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-frame .kifu-info {
+  margin: 0;
+  color: #4a627c;
+}
+
+.frame-error {
+  margin: 0 0 6px;
+  color: #c62828;
+  font-weight: bold;
+}
+
+/* 小窓内の小ボタン */
+.small-btn {
+  padding: 3px 14px;
+  background-color: #2b547e;
+  color: #ffffff;
+  border: 1px solid #1d3c5c;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.small-btn:hover {
+  background-color: #3a6a9c;
+}
+
+/* 右上の手番表示（背景より色の濃い青系ボックス）。右列の幅いっぱい */
 .turn-display {
   background-color: #2b547e;
   color: #ffffff;
   border: 1px solid #1d3c5c;
   border-radius: 8px;
   padding: 10px 16px;
-  font-size: 16px;
+  font-size: 20px;
   font-weight: bold;
   white-space: nowrap;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   box-shadow: 0 3px 6px rgba(27, 54, 93, 0.18);
 }
@@ -206,7 +262,346 @@ body {
   border-radius: 4px;
   background-color: #ffffff;
   color: #1a2634;
+  font-size: 20px;
+}
+
+/* ログ欄（常時表示。さかのぼれるようスクロール） */
+.log-box {
+  height: 230px;
+  margin: 0;
+  padding: 8px 12px;
+  overflow-y: auto;
+  list-style: none;
+  background-color: #ffffff;
+  border: 1px solid #b8cce0;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  box-shadow: 0 2px 4px rgba(27, 54, 93, 0.08);
+}
+
+.log-box li {
+  margin-bottom: 3px;
+}
+
+.log-box li.pass {
+  color: #c62828;
+  font-weight: bold;
+}
+
+.log-box li.empty {
+  color: #8a9bad;
+}
+
+/* 投了ボタン（右列の下端・右寄せ） */
+.side-bottom {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* 投了ボタン */
+.resign-btn {
+  padding: 8px 16px;
+  background-color: #5c7692;
+  color: #ffffff;
+  border: 1px solid #435a73;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.resign-btn:hover {
+  background-color: #4a627c;
+}
+
+/* =================================================================
+   v1.1 SCR-02 新規登録 / SCR-03 情報確認 / SCR-04 棋譜閲覧 共通
+   ================================================================= */
+.page {
+  position: relative;
+  width: 900px;
+  background-color: #ffffff;
+  border: 1px solid #b8cce0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 10px rgba(27, 54, 93, 0.15);
+  align-self: flex-start;
+}
+
+/* ページ上部の見出しバー（ポップアップのヘッダーと同じ配色） */
+.page-header {
+  position: relative;
+  padding: 18px 24px;
+  background-color: #2b547e;
+  border-bottom: 2px solid #1d3c5c;
+  color: #ffffff;
+  text-align: center;
+  font-size: 28px;
+  font-weight: bold;
+  letter-spacing: 0.5em;
+}
+
+.page.wide {
+  width: 1000px;
+}
+
+.page-header .back-btn {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  letter-spacing: normal;
+}
+
+.page-body {
+  padding: 32px 40px;
+  background-color: #f7fafd;
+}
+
+/* 黄色系の戻るボタン（トップに戻る／情報確認画面に戻る） */
+.back-btn {
+  display: inline-block;
+  padding: 6px 16px;
+  background-color: #ffca28;
+  color: #1a2634;
+  border: 2px solid #d4a017;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: bold;
+  text-decoration: none;
+  box-shadow: 0 3px 0 #b8860b;
+}
+
+.back-btn:hover {
+  background-color: #ffd54f;
+}
+
+/* SCR-02 フォーム */
+.form-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.form-row label {
+  width: 11em;
+  padding-right: 1em;
+  text-align: right;
+  font-weight: bold;
+}
+
+.form-row input {
+  flex: 1;
+  padding: 10px 12px;
   font-size: 16px;
+  border: 1px solid #8fa8c2;
+  border-radius: 4px;
+}
+
+.form-submit {
+  margin-top: 28px;
+  text-align: center;
+}
+
+.error-text {
+  margin: 0 0 18px;
+  color: #c62828;
+  font-weight: bold;
+  text-align: center;
+}
+
+/* SCR-03 ユーザー情報＋棋譜一覧 */
+.info-layout {
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+}
+
+.profile {
+  width: 320px;
+  flex: none;
+}
+
+.profile dl {
+  margin: 0;
+}
+
+.profile .item {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 14px;
+}
+
+.profile dt {
+  width: 9.5em;
+  white-space: nowrap;
+  padding-right: 1em;
+  text-align: right;
+  font-weight: bold;
+}
+
+.profile dd {
+  margin: 0;
+}
+
+.records {
+  flex: 1;
+  min-width: 0;
+}
+
+.record-scroll {
+  height: 320px;
+  overflow-y: auto;
+  background-color: #ffffff;
+  border: 1px solid #b8cce0;
+  border-radius: 6px;
+}
+
+.record-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.record-table th,
+.record-table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid #d5e1ee;
+}
+
+.record-table th {
+  position: sticky;
+  top: 0;
+  background-color: #dbe6f2;
+  border-bottom: 2px solid #8fa8c2;
+}
+
+.record-table tr.selected td {
+  background-color: #fff3c4;
+}
+
+.record-table .none {
+  text-align: center;
+  color: #8a9bad;
+}
+
+/* 「選択」：ラジオボタンをボタン風に見せる */
+.pick {
+  position: relative;
+}
+
+.pick input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pick span {
+  display: inline-block;
+  padding: 2px 14px;
+  background-color: #2b547e;
+  color: #ffffff;
+  border: 1px solid #1d3c5c;
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.pick input:checked + span {
+  background-color: #ffca28;
+  color: #1a2634;
+  border-color: #d4a017;
+}
+
+.pick input:focus-visible + span {
+  outline: 3px solid #1d3c5c;
+}
+
+.records-actions {
+  margin-top: 18px;
+  text-align: right;
+}
+
+/* SCR-04 棋譜閲覧：左に戻るボタン、中央ボード、右にUIエリア、下に操作バー */
+.kifu-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.kifu-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 28px;
+}
+
+.kifu-left {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 150px;
+}
+
+.kifu-left .back-btn {
+  text-align: center;
+}
+
+/* 手番操作バー：最初／1手前／n手目に飛ぶ／1手先／最後 */
+.kifu-nav {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  background-color: #2b547e;
+  border: 1px solid #1d3c5c;
+  border-radius: 8px;
+  color: #ffffff;
+}
+
+.kifu-nav a {
+  padding: 4px 12px;
+  color: #ffd54f;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.kifu-nav a:hover {
+  text-decoration: underline;
+}
+
+.kifu-nav a.disabled {
+  color: #8fa8c2;
+  pointer-events: none;
+}
+
+.kifu-nav form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.kifu-nav input[type=number] {
+  width: 64px;
+  padding: 3px 6px;
+  text-align: center;
+}
+
+.kifu-nav button {
+  background: none;
+  border: 0;
+  color: #ffd54f;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.kifu-nav .count {
+  margin-left: 8px;
+  font-size: 13px;
 }
 
 /* =================================================================
