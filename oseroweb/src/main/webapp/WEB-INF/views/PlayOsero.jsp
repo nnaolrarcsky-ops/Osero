@@ -58,7 +58,7 @@
 	// ログイン状態（LoginServletがセッションに保存する userId）
 	String loginUserId = (String) session.getAttribute("userId");
 	// ログイン後の小窓に出すニックネーム用（UserDao.getUserInfo の結果。未設定ならIDのみ表示）
-	Map<String, Object> userInfo = (Map<String, Object>) request.getAttribute("userInfo");
+	Map<String, Object> userInfo = (Map<String, Object>) session.getAttribute("userInfo");
 	String nickname = (userInfo != null && userInfo.get("nickname") != null) ? String.valueOf(userInfo.get("nickname")) : null;
 	// ログイン失敗・登録失敗などのメッセージ
 	String errorMessage = (String) request.getAttribute("errorMessage");
