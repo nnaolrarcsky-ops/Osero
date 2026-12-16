@@ -727,7 +727,8 @@ body {
 
 /* 共通アクションボタン（「再戦　する」：視認性の高い黄色背景） */
 .dialog-action-btn {
-  padding: 14px 36px;
+  padding: 14px 28px;
+  white-space: nowrap;
   background-color: #ffca28;
   color: #1a2634;
   border: 2px solid #d4a017;

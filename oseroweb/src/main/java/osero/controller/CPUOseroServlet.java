@@ -11,6 +11,10 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import osero.model.CuiOsero;
+import osero.model.Mtest.testdao.GameLog;
+import osero.model.Mtest.testdao.TestGameDAO;
+import osero.model.Mtest.testdao.TestMoveDAO;
+import osero.model.Mtest.testdto.GameLogTest;
 import osero.model.ai.OthelloAI;
 import osero.model.ai.StrongAI;
 import osero.model.ai.StrongAI2;
@@ -77,13 +81,14 @@ public class CPUOseroServlet extends HttpServlet {
 
 		// 1ゲームごとに新しい対局ID・gameIDを発行し,セッションに保存
 		try {
-			MoveDao moveDao = new MoveDao();
-			int nextGameId = moveDao.getNextGameId();
-			session.setAttribute("gameId", nextGameId);
+			GameLog gameDAO = new TestGameDAO();
+			GameLogTest glt =  gameDAO.newGame(1, 3);
+			session.setAttribute("game", glt);
 		} catch (SQLException e) {
 			e.printStackTrace();
-			session.setAttribute("gameId", 1);
+			session.setAttribute("game", null);
 		}
+		
 		// JSPにフォワード
 		request.getRequestDispatcher("/WEB-INF/views/PlayOsero.jsp").forward(request, response);
 	}
@@ -107,6 +112,7 @@ public class CPUOseroServlet extends HttpServlet {
 		// JSP側から手番の情報を受け取る
 		int stone = Integer.parseInt(request.getParameter("turn"));
 		int pass = Integer.parseInt(request.getParameter("pass"));
+		int moves = Integer.parseInt(request.getParameter("moves"));
 
 		// JSP側で置かれた石の座標を受け取る
 		int x = Integer.parseInt(request.getParameter("x"));
@@ -132,16 +138,19 @@ public class CPUOseroServlet extends HttpServlet {
 
 			// DAOを呼び出し,1手分の座標をDBに保存する処理を追加
 			try {
-				MoveDao moveDao = new MoveDao();
+				TestMoveDAO moveDao = new TestMoveDAO();
 
-				Integer gameIdObj = (Integer) session.getAttribute("gameId");
-				int gameId = (gameIdObj != null) ? gameIdObj : 1;
-				int userId = 1;
 
-				moveDao.addmove(userId, gameId, x, y);
+				//Integer gameIdObj = (Integer) session.getAttribute("gameId");
+				GameLogTest glt = (GameLogTest)session.getAttribute("game");
+				//int gameId = (gameIdObj != null) ? gameIdObj : 1;
+				//int userId = 1;
+
+				moveDao.addMove((stone == 1 ? glt.getUser1_id() : glt.getUser2_id()), glt.getGame_id(), moves, x, y);
 			} catch (SQLException e) {
 				e.printStackTrace();
 			}
+			moves++;
 			// [v0.8.0] 1つ前の手番で置かれた石の座標を保存（JSP側での赤枠強調表示用）
 			request.setAttribute("lastX", x);
 			request.setAttribute("lastY", y);
@@ -156,7 +165,8 @@ public class CPUOseroServlet extends HttpServlet {
 			    if (!cui.checkPass(stone)) {
 
 			        // AIが石を置く
-			        executeAI(Board, stone);
+			        executeAI(Board, stone, request, moves);
+			      
 
 			        // 人間の手番に戻す
 			        stone *= -1;
@@ -222,6 +232,7 @@ public class CPUOseroServlet extends HttpServlet {
 		session.setAttribute("board", Board);
 		request.setAttribute("putableArea", area);
 		request.setAttribute("pass", pass);
+		request.setAttribute("moves", moves);
 
 		// [v0.4.0〜v0.6.0] JSP表示用のデータ（パス時のメッセージやゲーム終了のメッセージ）をリクエストに保存する
 		request.setAttribute("passLog", passLog);
@@ -260,7 +271,7 @@ public class CPUOseroServlet extends HttpServlet {
 	/**
 	 * AIの手番を実行する
 	 */
-	private boolean executeAI(int[][] board, int stone) {
+	private boolean executeAI(int[][] board, int stone, HttpServletRequest request, int moves) {
 
 		// AIの合法手を取得
 		//int[] move = ai.selectBestMove(board, stone);
@@ -281,6 +292,23 @@ public class CPUOseroServlet extends HttpServlet {
 
 		cui.put(move[0], move[1], stone);
 		cui.reverse(move[0], move[1], stone);
+		
+		try {
+			TestMoveDAO moveDao = new TestMoveDAO();
+			
+			HttpSession session = request.getSession();
+
+			//Integer gameIdObj = (Integer) session.getAttribute("gameId");
+			GameLogTest glt = (GameLogTest)session.getAttribute("game");
+			//int gameId = (gameIdObj != null) ? gameIdObj : 1;
+			//int userId = 1;
+
+			moveDao.addMove((stone == 1 ? glt.getUser1_id() : glt.getUser2_id()), glt.getGame_id(), moves, move[0], move[1]);
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}
+		moves++;
+		
 
 		return true;
 	}
