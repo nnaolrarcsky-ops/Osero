@@ -11,6 +11,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import osero.model.CuiOsero;
+import osero.model.ai.OthelloAI;
+import osero.model.ai.StrongAI;
+import osero.model.ai.StrongAI2;
 // TODO 追加処理のクラスをここにインポートしていく
 import osero.model.dao.MoveDao;
 
@@ -21,10 +24,17 @@ import osero.model.dao.MoveDao;
 public class OseroServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
 	// TODO 追加処理のクラスのインスタンス化
+	private final OthelloAI ai = new OthelloAI();
+	
+	// 弱AI
+	private final WeakAI weakAI = new WeakAI();
+
+	// 強AI
+	private final StrongAI2 strongAI2 = new StrongAI2();
+	private final StrongAI strongAI = new StrongAI();
 
 	/**
-	 * 最初にリンクを開いたとき、または「再戦　する」を押したときに初期盤面の構築をする
-	 * (初期からセッションに入れておくべき初期データはここに追加していく)
+	 * 最初にリンクを開いたとき、または「再戦 する」を押したときに初期盤面の構築をする (初期からセッションに入れておくべき初期データはここに追加していく)
 	 */
 	protected void doGet(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
@@ -39,8 +49,8 @@ public class OseroServlet extends HttpServlet {
 
 		// 初期配置（中央の4石を箱を指定していれる。）
 		Board[3][3] = -1; // 白
-		Board[3][4] = 1;  // 黒
-		Board[4][3] = 1;  // 黒
+		Board[3][4] = 1; // 黒
+		Board[4][3] = 1; // 黒
 		Board[4][4] = -1; // 白
 
 		// 黒が先手と設定(最初に置かれる石の値を1と設定）
@@ -63,7 +73,7 @@ public class OseroServlet extends HttpServlet {
 
 		// 盤面の設定をセッションに（ブラウザを閉じるまで）保存
 		session.setAttribute("board", Board);
-		
+
 		// 1ゲームごとに新しい対局ID・gameIDを発行し,セッションに保存
 		try {
 			MoveDao moveDao = new MoveDao();
@@ -78,8 +88,7 @@ public class OseroServlet extends HttpServlet {
 	}
 
 	/**
-	 * 盤面に石を追加していく（ひっくり返し・パス判定・勝敗判定）
-	 * （追加機能は後々ここに追加する）
+	 * 盤面に石を追加していく（ひっくり返し・パス判定・勝敗判定） （追加機能は後々ここに追加する）
 	 */
 	protected void doPost(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
@@ -104,7 +113,7 @@ public class OseroServlet extends HttpServlet {
 
 		CuiOsero cui = new CuiOsero(Board);
 		boolean[][] area = new boolean[8][8]; // リバースチェックエリアの生成
-		area = cui.checkPutableArea(stone);   // エリアを読み込んでおけるエリア判定する
+		area = cui.checkPutableArea(stone); // エリアを読み込んでおけるエリア判定する
 
 		// JSP表示用のメッセージ変数を初期化
 		String passLog = "";
@@ -119,7 +128,7 @@ public class OseroServlet extends HttpServlet {
 
 			// [v0.3.0] タテ、ヨコ、ナナメで挟んだ石をひっくり返す処理
 			cui.reverse(x, y, stone);
-			
+
 			// DAOを呼び出し,1手分の座標をDBに保存する処理を追加
 			try {
 				MoveDao moveDao = new MoveDao();
@@ -136,9 +145,41 @@ public class OseroServlet extends HttpServlet {
 			request.setAttribute("lastX", x);
 			request.setAttribute("lastY", y);
 
-			// 手番を相手に渡す
+			// 人間の手番からAIの手番に変更
 			stone *= -1;
 
+			// AIの手番なら実行
+			if (stone == -1 && result.isEmpty()) {
+
+			    // AIがパスする必要があるか確認
+			    if (!cui.checkPass(stone)) {
+
+			        // AIが石を置く
+			        executeAI(Board, stone);
+
+			        // 人間の手番に戻す
+			        stone *= -1;
+
+			        // パス回数をリセット
+			        pass = 0;
+
+			    } else {
+
+			        // AIが置けないのでパス
+			        pass = 1;
+
+			        // 人間の手番に戻す
+			        stone *= -1;
+
+			        passLog = "白（AI）の置ける場所がなかったため、パスしました";
+
+			        // 人間も置けない場合はゲーム終了
+			        if (cui.checkPass(stone)) {
+			            result = judgeWinner(Board);
+			            passLog = "";
+			        }
+			    }
+			}
 		} else {
 			System.out.println("そこにはおけません"); // テスト用に配置
 		}
@@ -213,5 +254,33 @@ public class OseroServlet extends HttpServlet {
 		} else {
 			return "引き分けです";
 		}
+	}
+
+	/**
+	 * AIの手番を実行する
+	 */
+	private boolean executeAI(int[][] board, int stone) {
+
+		// AIの合法手を取得
+		//int[] move = ai.selectBestMove(board, stone);
+		
+		int[] move = strongAI2.selectBestMove(
+			    board,
+			    stone,
+			    3
+			);
+
+		// 置ける場所がなければパス
+		if (move == null) {
+			return false;
+		}
+
+		// AIが石を置く
+		CuiOsero cui = new CuiOsero(board);
+
+		cui.put(move[0], move[1], stone);
+		cui.reverse(move[0], move[1], stone);
+
+		return true;
 	}
 }
