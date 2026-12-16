@@ -11,7 +11,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-import osero.dao.UserDao;
+import osero.model.dao.UserDao;
 
 /**
  * 登録したユーザー情報を確認するサーブレット（クラス図の「ユーザーページServlet」）
