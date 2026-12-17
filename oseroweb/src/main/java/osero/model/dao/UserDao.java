@@ -49,10 +49,7 @@ public class UserDao {
 		return userInfo;
 	} 
 
-	//3：ログイン確認
-	/**
-	 * ログイン認証用：UserIDとpasswordが一致するユーザーがいればtrueを返す
-	 */
+	// 3：ログイン確認
 	public boolean loginCheck(String userId, String password) throws SQLException {
 		String sql = "SELECT \"UserID\" FROM users WHERE \"UserID\" = ? AND password = ?";
 
@@ -63,7 +60,6 @@ public class UserDao {
 			ps.setString(2, password);
 
 			try (ResultSet rs = ps.executeQuery()) {
-				// 1件でもデータが見つかれば認証成功
 				return rs.next();
 			}
 		}

@@ -36,17 +36,14 @@ String winRate = (played > 0) ? String.format("%.1f %%", wins * 100.0 / played) 
 <meta charset="UTF-8">
 <title>情報確認</title>
 <link rel="stylesheet"
-	href="${pageContext.request.contextPath}/css/osero.css?v=2">
-
+	href="${pageContext.request.contextPath}/css/osero.css">
 </head>
 <body>
-	<%-- SCR-03：情報確認画面 --%>
+	<%-- SCR-03：情報確認画面（SCR-01-2 の「ユーザー情報確認はこちら」から遷移） --%>
 	<div class="page">
 		<jsp:include page="/WEB-INF/views/common/PageHeader.jsp">
 			<jsp:param name="title" value="情　報　確　認" />
-			<jsp:param name="showLogout" value="true" />
 		</jsp:include>
-
 
 		<div class="page-body">
 			<%
@@ -163,7 +160,5 @@ String winRate = (played > 0) ? String.format("%.1f %%", wins * 100.0 / played) 
 					});
 				});
 	</script>
-
-
 </body>
 </html>
