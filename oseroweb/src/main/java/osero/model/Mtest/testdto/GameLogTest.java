@@ -10,9 +10,9 @@ public class GameLogTest implements Serializable {
 	//時刻
 	private Timestamp time;
 	//先行ユーザID
-	private int user1_id;
+	private String user1_id;
 	//後攻ユーザID
-	private int user2_id;
+	private String user2_id;
 	//試合結果
 	private int result;
 	// 一例 0:試合中　1:先手勝利 -1: 後手勝利 2:引き分け 3: 異常終了(中断等) 
@@ -29,16 +29,16 @@ public class GameLogTest implements Serializable {
 	public void setTime(Timestamp time) {
 		this.time = time;
 	}
-	public int getUser1_id() {
+	public String getUser1_id() {
 		return user1_id;
 	}
-	public void setUser1_id(int user1_id) {
+	public void setUser1_id(String user1_id) {
 		this.user1_id = user1_id;
 	}
-	public int getUser2_id() {
+	public String getUser2_id() {
 		return user2_id;
 	}
-	public void setUser2_id(int user2_id) {
+	public void setUser2_id(String user2_id) {
 		this.user2_id = user2_id;
 	}
 	public int getResult() {

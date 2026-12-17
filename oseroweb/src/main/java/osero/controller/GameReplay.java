@@ -1,4 +1,4 @@
-package osero.model.Mtest.testdao;
+package osero.controller;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -12,6 +12,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import osero.model.CuiOsero;
+import osero.model.Mtest.testdao.BoardHistory;
+import osero.model.Mtest.testdao.TestMoveDAO;
+import osero.model.Mtest.testdto.GameLogTest;
 import osero.model.Mtest.testdto.MoveLogTest;
 
 /**
@@ -56,11 +59,16 @@ public class GameReplay extends HttpServlet {
 
 		// DAOから棋譜を取得
 		TestMoveDAO dao = new TestMoveDAO();
+		
+		int gameId = 0;
+		if(request.getParameter("gameId") == null || request.getParameter("gameId").isBlank() || request.getParameter("gameId").isEmpty()) {
+			gameId = ((GameLogTest)session.getAttribute("game")).getGame_id();
+			//何も指定がない場合、自動的に最新の棋譜を読み込む
+		}else {
+			gameId =
+			Integer.parseInt(request.getParameter("gameId"));//JSPから送られてきたのものを仮でidと表記している
+		}
 
-		// int gameId =
-		// Integer.parseInt(request.getParameter("id"));//JSPから送られてきたのものを仮でidと表記している
-
-		int gameId = 23;
 		int moves = 0;
 		if(request.getParameter("move") != null) {
 			moves = Integer.parseInt(request.getParameter("move"));
@@ -74,7 +82,7 @@ public class GameReplay extends HttpServlet {
 
 		// 1手目のユーザーIDを黒番として設定
 		if (!result.isEmpty()) {// 追加
-			int blackUser = result.getFirst().getUser_id();
+			String blackUser = result.getFirst().getUser_id();
 			// 棋譜を1手ずつ再生
 			for (MoveLogTest move : result) {
 
@@ -82,7 +90,7 @@ public class GameReplay extends HttpServlet {
 				int y = move.getY();
 
 				// ユーザーIDから石の色を判定
-				if (move.getUser_id() == blackUser) {
+				if (move.getUser_id().equals(blackUser)) {
 					stone = 1; // 黒
 				} else {
 					stone = -1; // 白
