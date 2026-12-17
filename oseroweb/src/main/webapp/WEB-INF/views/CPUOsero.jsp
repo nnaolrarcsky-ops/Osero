@@ -89,7 +89,7 @@
 						boolean isLastPlaced = (lastX != null && lastY != null && lastX == i && lastY == j);
 					%>
 					<td>
-						<form action="${pageContext.request.contextPath}/CPUOsero"
+						<form action="${pageContext.request.contextPath}/CPUOseroWithDB"
 							method="post" class="cell-form">
 							<input type="hidden" name="x" value="<%=i%>">
 							<input type="hidden" name="y" value="<%=j%>">
@@ -216,7 +216,7 @@
 			<p id="result-text" class="result-message"><%= (result != null) ? result : "" %></p>
 			<div class="dialog-buttons">
 				<button type="button" id="view-board-btn" class="dialog-action-btn btn-cancel" onclick="location.href='${pageContext.request.contextPath}/GameReplay?gameId=${gameId }'">盤面・ログを見る</button>
-				<button type="button" class="dialog-action-btn" onclick="location.href='${pageContext.request.contextPath}/CPUOsero'">再戦　する</button>
+				<button type="button" class="dialog-action-btn" onclick="location.href='${pageContext.request.contextPath}/CPUOseroWithDB'">再戦　する</button>
 			</div>
 		</div>
 	</dialog>

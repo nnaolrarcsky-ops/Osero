@@ -65,7 +65,7 @@ public class TestMoveDAO implements MoveLog {
 	@Override
 	public List<String> getMoveLog(int game_id) throws SQLException {
 		List<String> logList = new ArrayList<>();
-		String sql = "SELECT x, y FROM moves WHERE \"gameID\" = ?";
+		String sql = "SELECT x, y, user_id FROM movelog WHERE \"game_id\" = ?";
 
 		try (Connection con = DbConnection.open();
 				PreparedStatement ps = con.prepareStatement(sql)) {
@@ -76,7 +76,8 @@ public class TestMoveDAO implements MoveLog {
 				while (rs.next()) {
 					int x = rs.getInt("x");
 					int y = rs.getInt("y");
-					logList.add("(" + x + ", " + y + ")");
+					String user_id = rs.getString("user_id");
+					logList.add("(" + x + ", " + y + ")に"+ user_id +"が配置しました");
 				}
 			}
 		}

@@ -90,7 +90,7 @@ public class GameReplay extends HttpServlet {
 				int y = move.getY();
 
 				// ユーザーIDから石の色を判定
-				if (move.getUser_id() == blackUser) {
+				if (move.getUser_id().equals(blackUser)) {
 					stone = 1; // 黒
 				} else {
 					stone = -1; // 白
