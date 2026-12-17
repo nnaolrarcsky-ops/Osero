@@ -5,6 +5,8 @@ import java.util.List;
 import osero.model.CuiOsero;
 
 public class StrongAI {
+	
+	private static final int SEARCH_DEPTH = 1;
 
     // 合法手を取得するための共通クラス
     private final OthelloAI ai = new OthelloAI();
@@ -23,8 +25,7 @@ public class StrongAI {
      */
     public int[] selectBestMove(
             int[][] board,
-            int stone,
-            int depth) {
+            int stone) {
 
         // AIが置ける場所を取得する
         List<int[]> moves = ai.getLegalMoves(board, stone); //getLegalMovesはおける場所を探すメソッド
@@ -55,7 +56,7 @@ public class StrongAI {
             // AIの視点でMinimaxを実行する
             int score = minimax(
                     nextBoard,
-                    depth - 1,
+                    SEARCH_DEPTH - 1,
                     -stone,
                     stone,
                     false
