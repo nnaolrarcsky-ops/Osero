@@ -2,6 +2,8 @@ package osero.controller;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -10,10 +12,19 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-import osero.model.dao.MoveDao;
 import osero.model.CuiOsero;
+import osero.model.Mtest.testdao.TestGameDAO;
+import osero.model.Mtest.testdao.TestMoveDAO;
+import osero.model.Mtest.testdto.GameLogTest;
 // TODO 追加処理のクラスをここにインポートしていく
-import osero.model.ai.*;
+import osero.model.ai.OthelloAI;
+import osero.model.ai.StrongAI;
+import osero.model.ai.StrongAI2;
+import osero.model.ai.StrongAI3;
+import osero.model.ai.StrongAI4;
+import osero.model.ai.StrongAI5;
+import osero.model.ai.StrongAI6;
+import osero.model.ai.WeakAI;
 
 /**
  * オセロのゲーム画面の制御を行うサーブレット
@@ -52,7 +63,7 @@ public class CPUOseroServlet extends HttpServlet {
 
 		// 初期配置（中央の4石を箱を指定していれる。）
 		Board[3][3] = -1; // 白
-		//Board[3][4] = 1; // 黒
+		Board[3][4] = 1; // 黒
 		Board[4][3] = 1; // 黒
 		Board[4][4] = -1; // 白
 
@@ -80,8 +91,14 @@ public class CPUOseroServlet extends HttpServlet {
 
 		// 1ゲームごとに新しい対局ID・gameIDを発行し,セッションに保存
 		try {
-			GameLog gameDAO = new TestGameDAO();
-			GameLogTest glt =  gameDAO.newGame("guest01", "cpu01");
+			TestGameDAO gameDAO = new TestGameDAO();
+			GameLogTest glt;
+			if(session.getAttribute("UserId") == null || ((String)session.getAttribute("UserId")).isEmpty()) {
+				glt =  gameDAO.newGame("guest01", "cpu01");
+			}else {
+				String user = (String)session.getAttribute("UserId");
+			    glt = gameDAO.newGame(user, "cpu01");
+			}
 			session.setAttribute("game", glt);
 		} catch (SQLException e) {
 			e.printStackTrace();
@@ -129,6 +146,7 @@ public class CPUOseroServlet extends HttpServlet {
 		// ここから下にその下を参考にして新しい文を書いていく
 		// cpuの石を確定
 		// 送られてきた石と逆の石がCPUの石になる
+		stone = 1;
 		int cpustone = -stone;
 
 		// cpu対戦かを確認する
@@ -151,14 +169,17 @@ public class CPUOseroServlet extends HttpServlet {
 				cui.reverse(x, y, stone);
 
 				// DAOを呼び出し,1手分の座標をDBに保存する処理を追加
+				moves++;
 				try {
-					MoveDao moveDao = new MoveDao();
+					TestMoveDAO moveDao = new TestMoveDAO();
 
-					Integer gameIdObj = (Integer) session.getAttribute("gameId");
-					int gameId = (gameIdObj != null) ? gameIdObj : 1;
-					int userId = 1;
 
-					moveDao.addmove(userId, gameId, x, y);
+					//Integer gameIdObj = (Integer) session.getAttribute("gameId");
+					GameLogTest glt = (GameLogTest)session.getAttribute("game");
+					//int gameId = (gameIdObj != null) ? gameIdObj : 1;
+					//int userId = 1;
+
+					moveDao.addMove((stone == 1 ? glt.getUser1_id() : glt.getUser2_id()), glt.getGame_id(), moves, x, y);
 				} catch (SQLException e) {
 					e.printStackTrace();
 				}
@@ -213,7 +234,8 @@ public class CPUOseroServlet extends HttpServlet {
 			if (cui.checkPass(cpustone) == false) {// 置ける場合はfalse
 				// CPUが石を置く処理
 				// AIがパスする必要があるか確認
-				executeAI(Board, cpustone);
+				moves++;
+				executeAI(Board, cpustone, request, moves);
 				
 
 				// *****************
@@ -233,10 +255,12 @@ public class CPUOseroServlet extends HttpServlet {
 
 					// CPUが石を置く処理
 					// *****************
-					executeAI(Board, cpustone);
+					moves++;
+					executeAI(Board, cpustone, request, moves);
 
 					// CPUが置けたので連続パスをリセット
 					pass = 0;
+					
 
 				} else {
 
@@ -256,6 +280,23 @@ public class CPUOseroServlet extends HttpServlet {
 
 			}
 		}
+		
+		//ログ表示
+		List<String> moveLog = new ArrayList<String>();
+		try {
+			TestMoveDAO moveDao = new TestMoveDAO();
+
+
+			//Integer gameIdObj = (Integer) session.getAttribute("gameId");
+			GameLogTest glt = (GameLogTest)session.getAttribute("game");
+			//int gameId = (gameIdObj != null) ? gameIdObj : 1;
+			//int userId = 1;
+
+			moveLog = moveDao.getMoveLog(glt.getGame_id());
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}
+		
 		// [v0.4.0] 次の手番で置ける場所の判定
 		// ※ゲーム終了時（resultに文字が入った場合）は全マスfalseにして操作をロックする
 		if (result.isEmpty()) {
@@ -272,6 +313,7 @@ public class CPUOseroServlet extends HttpServlet {
 		request.setAttribute("moves", moves);
 
 		// [v0.4.0〜v0.6.0] JSP表示用のデータ（パス時のメッセージやゲーム終了のメッセージ）をリクエストに保存する
+		request.setAttribute("moveLog", moveLog);
 		request.setAttribute("passLog", passLog);
 		request.setAttribute("result", result);
 
