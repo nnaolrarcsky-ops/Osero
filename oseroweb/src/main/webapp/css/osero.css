@@ -26,7 +26,7 @@ body {
 .left-column {
   display: flex;
   flex-direction: column;
-  width: 416px; /* 52px × 8マス */
+  width: auto;
 }
 
 /* 8x8 ボード */
@@ -312,9 +312,15 @@ body {
   white-space: nowrap;
 }
 
-.resign-btn:hover {
+.resign-btn:hover:not(:disabled) {
   background-color: #4a627c;
 }
+
+.resign-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
 
 /* =================================================================
    v1.1 SCR-02 新規登録 / SCR-03 情報確認 / SCR-04 棋譜閲覧 共通
@@ -728,18 +734,19 @@ body {
 /* 共通アクションボタン（「再戦　する」：視認性の高い黄色背景） */
 .dialog-action-btn {
   padding: 14px 28px;
-  white-space: nowrap;
   background-color: #ffca28;
   color: #1a2634;
   border: 2px solid #d4a017;
   border-radius: 8px;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: bold;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
   cursor: pointer;
   box-shadow: 0 4px 0 #b8860b;
   transition: all 0.15s ease;
 }
+
 
 .dialog-action-btn:hover {
   background-color: #ffd54f;
@@ -795,4 +802,159 @@ body {
     opacity: 1;
     transform: scale(1);
   }
+}
+/* SCR-03 ヘッダー右上のログアウトボタン */
+.page-header .header-logout {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  margin: 0;
+  letter-spacing: normal;
+}
+
+.page-header .header-logout .small-btn {
+  display: inline-block;
+  padding: 6px 16px;
+  background-color: #c62828;
+  color: #ffffff;
+  border: 2px solid #8e0000;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #8e0000;
+}
+
+.page-header .header-logout .small-btn:hover {
+  background-color: #d32f2f;
+}
+
+/* v2.0.0 盤面座標（a〜h, 1〜8） */
+.board-with-coords {
+  background-color: #1b362d;
+  padding: 6px 14px 14px 6px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(27, 54, 93, 0.2);
+}
+
+.coord-top {
+  display: flex;
+  padding-left: 26px;
+  margin-bottom: 4px;
+}
+
+.coord-top span {
+  width: 52px;
+  text-align: center;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.coord-body {
+  display: flex;
+  align-items: stretch;
+}
+
+.coord-left {
+  display: flex;
+  flex-direction: column;
+  width: 26px;
+  padding-right: 6px;
+}
+
+.coord-left span {
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+/* v2.0.0 左小窓（SCR-01-3：交互対戦 / CPU対戦 タブ切り替え） */
+.mode-panel {
+  width: 220px;
+  background-color: #ffffff;
+  border: 1px solid #b8cce0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgba(27, 54, 93, 0.08);
+  font-size: 13px;
+}
+
+.mode-tabs {
+  display: flex;
+  border-bottom: 1px solid #b8cce0;
+  background-color: #dbe6f2;
+}
+
+.mode-tab {
+  flex: 1;
+  padding: 10px 6px;
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  font-weight: bold;
+  color: #4a627c;
+  cursor: pointer;
+}
+
+.mode-tab + .mode-tab {
+  border-left: 1px solid #b8cce0;
+}
+
+.mode-tab.active {
+  background-color: #2b547e;
+  color: #ffffff;
+}
+
+.mode-body {
+  padding: 14px;
+}
+
+.mode-note {
+  margin: 0;
+  color: #4a627c;
+  line-height: 1.5;
+}
+
+.cpu-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.cpu-row label {
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.cpu-row select {
+  flex: 1;
+  padding: 4px 6px;
+  font-size: 13px;
+  border: 1px solid #8fa8c2;
+  border-radius: 4px;
+}
+
+.cpu-start-btn {
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 12px;
+  background-color: #ffca28;
+  color: #1a2634;
+  border: 2px solid #d4a017;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #b8860b;
+}
+
+.cpu-start-btn:hover {
+  background-color: #ffd54f;
 }
