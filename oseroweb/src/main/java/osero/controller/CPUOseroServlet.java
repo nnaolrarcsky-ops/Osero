@@ -10,17 +10,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-import osero.model.CuiOsero;
-import osero.model.Mtest.testdao.GameLog;
-import osero.model.Mtest.testdao.TestGameDAO;
-import osero.model.Mtest.testdao.TestMoveDAO;
-import osero.model.Mtest.testdto.GameLogTest;
-import osero.model.ai.OthelloAI;
-import osero.model.ai.StrongAI;
-import osero.model.ai.StrongAI2;
-// TODO 追加処理のクラスをここにインポートしていく
-import osero.model.ai.WeakAI;
 import osero.model.dao.MoveDao;
+import osero.model.CuiOsero;
+// TODO 追加処理のクラスをここにインポートしていく
+import osero.model.ai.*;
 
 /**
  * オセロのゲーム画面の制御を行うサーブレット
@@ -30,13 +23,18 @@ public class CPUOseroServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
 	// TODO 追加処理のクラスのインスタンス化
 	private final OthelloAI ai = new OthelloAI();
-	
+
 	// 弱AI
 	private final WeakAI weakAI = new WeakAI();
 
 	// 強AI
-	private final StrongAI2 strongAI2 = new StrongAI2();
+
 	private final StrongAI strongAI = new StrongAI();
+	private final StrongAI2 strongAI2 = new StrongAI2();
+	private final StrongAI3 strongAI3 = new StrongAI3();
+	private final StrongAI4 strongAI4 = new StrongAI4();
+	private final StrongAI5 strongAI5 = new StrongAI5();
+	private final StrongAI6 strongAI6 = new StrongAI6();
 
 	/**
 	 * 最初にリンクを開いたとき、または「再戦 する」を押したときに初期盤面の構築をする (初期からセッションに入れておくべき初期データはここに追加していく)
@@ -54,11 +52,12 @@ public class CPUOseroServlet extends HttpServlet {
 
 		// 初期配置（中央の4石を箱を指定していれる。）
 		Board[3][3] = -1; // 白
-		Board[3][4] = 1; // 黒
+		//Board[3][4] = 1; // 黒
 		Board[4][3] = 1; // 黒
 		Board[4][4] = -1; // 白
 
 		// 黒が先手と設定(最初に置かれる石の値を1と設定）
+
 		int stone = 1;
 		int pass = 0;
 
@@ -127,115 +126,136 @@ public class CPUOseroServlet extends HttpServlet {
 		String passLog = "";
 		String result = "";
 
-		// 指定されたマスが置ける場所（true）であれば石を置く処理を実行
-		if (area[x][y] == true) {
+		// ここから下にその下を参考にして新しい文を書いていく
+		// cpuの石を確定
+		// 送られてきた石と逆の石がCPUの石になる
+		int cpustone = -stone;
 
-			// 8*8のボード上に石を置く
-			cui.put(x, y, stone);
-			pass = 0; // 石を置けたので連続パスカウントをリセット
+		// cpu対戦かを確認する
 
-			// [v0.3.0] タテ、ヨコ、ナナメで挟んだ石をひっくり返す処理
-			cui.reverse(x, y, stone);
+		//int cpu = Integer.parseInt(request.getParameter("cpu"));// 99の場合ネット対戦
+		int cpu = 5;
+		// プレイヤーが石を置く
 
-			// DAOを呼び出し,1手分の座標をDBに保存する処理を追加
-			moves++;
-			try {
-				TestMoveDAO moveDao = new TestMoveDAO();
+		// CPU対戦で白番スタートの場合はx,yに99が入る
+		if (x != 99 | y != 99) {
 
+			// 指定されたマスが置ける場所（true）であれば石を置く処理を実行
+			if (area[x][y] == true) {
 
-				//Integer gameIdObj = (Integer) session.getAttribute("gameId");
-				GameLogTest glt = (GameLogTest)session.getAttribute("game");
-				//int gameId = (gameIdObj != null) ? gameIdObj : 1;
-				//int userId = 1;
+				// 8*8のボード上に石を置く
+				cui.put(x, y, stone);
+				pass = 0; // 石を置けたので連続パスカウントをリセット
 
-				moveDao.addMove((stone == 1 ? glt.getUser1_id() : glt.getUser2_id()), glt.getGame_id(), moves, x, y);
-			} catch (SQLException e) {
-				e.printStackTrace();
+				// [v0.3.0] タテ、ヨコ、ナナメで挟んだ石をひっくり返す処理
+				cui.reverse(x, y, stone);
+
+				// DAOを呼び出し,1手分の座標をDBに保存する処理を追加
+				try {
+					MoveDao moveDao = new MoveDao();
+
+					Integer gameIdObj = (Integer) session.getAttribute("gameId");
+					int gameId = (gameIdObj != null) ? gameIdObj : 1;
+					int userId = 1;
+
+					moveDao.addmove(userId, gameId, x, y);
+				} catch (SQLException e) {
+					e.printStackTrace();
+				}
+				// [v0.8.0] 1つ前の手番で置かれた石の座標を保存（JSP側での赤枠強調表示用）
+				request.setAttribute("lastX", x);
+				request.setAttribute("lastY", y);
+
+			} else {
+				System.out.println("そこにはおけません"); // テスト用に配置
 			}
-			// [v0.8.0] 1つ前の手番で置かれた石の座標を保存（JSP側での赤枠強調表示用）
-			request.setAttribute("lastX", x);
-			request.setAttribute("lastY", y);
 
-			// 人間の手番からAIの手番に変更
-			stone *= -1;
+			if (cpu == 0) { // ローカル対人の場合、ここでパス処理をする為追加
 
-			// AIの手番なら実行
-			if (stone == -1 && result.isEmpty()) {
+				stone = -stone; // 手番の入れ替え
 
-			    // AIがパスする必要があるか確認
-			    if (!cui.checkPass(stone)) {
-			    		
-			    		moves++;
-			        // AIが石を置く
-			        executeAI(Board, stone, request, moves);
-			      
+				// [v0.4.0〜v0.6.0] パスの判定・処理（置けなければ手番を渡してメッセージ設定）
+				// 1周目で相手がパスになった場合、2周目で自分も置けるか（2回連続パスか）を確認する
+				for (int i = 0; i <= 1; i++) {
+					if (pass >= 1) {
+						// すでに1回パスしている状態で、次の手番も置けない場合（2回連続パス・または全マス埋まり）
+						if (cui.checkPass(stone) == true) {
+							// [v0.6.0] 盤面の黒石・白石をカウントして勝敗メッセージをセット
+							result = judgeWinner(Board);
+							passLog = ""; // ゲーム終了時はパス表示を消す
+							break;
+						}
+					} else {
+						// 通常状態で、次の手番がどこにも置けない場合（1回目のパス）
+						if (cui.checkPass(stone) == true) {
+							String passedColor = (stone == 1) ? "黒" : "白";
+							// 手番を相手に渡す
+							stone *= -1;
+							pass = 1;
+							// パス時のメッセージを設定（SCR-02仕様書準拠）
+							passLog = passedColor + " の置ける場所がなかったため、パスしました";
 
-			        // 人間の手番に戻す
-			        stone *= -1;
-
-			        // パス回数をリセット
-			        pass = 0;
-
-			    } else {
-
-			        // AIが置けないのでパス
-			        pass = 1;
-
-			        // 人間の手番に戻す
-			        stone *= -1;
-
-			        passLog = "白（AI）の置ける場所がなかったため、パスしました";
-
-			        // 人間も置けない場合はゲーム終了
-			        if (cui.checkPass(stone)) {
-			            result = judgeWinner(Board);
-			            passLog = "";
-			        }
-			    }
+						}
+					}
+				}
 			}
-		} else {
-			System.out.println("そこにはおけません"); // テスト用に配置
+
+			// 通常処理
+
 		}
 
-		// [v0.4.0〜v0.6.0] パスの判定・処理（置けなければ手番を渡してメッセージ設定）
-		// 1周目で相手がパスになった場合、2周目で自分も置けるか（2回連続パスか）を確認する
-		for (int i = 0; i <= 1; i++) {
-			if (pass >= 1) {
-				// すでに1回パスしている状態で、次の手番も置けない場合（2回連続パス・または全マス埋まり）
-				if (cui.checkPass(stone) == true) {
+		if (cpu == 99) {
+			// ********************
+			// ネット対戦の場合はここに書く
+			// ********************
+		} else if (cpu != 0) {
+
+			if (cui.checkPass(cpustone) == false) {// 置ける場合はfalse
+				// CPUが石を置く処理
+				// AIがパスする必要があるか確認
+				executeAI(Board, cpustone);
+				
+
+				// *****************
+
+				// CPUが置けたので連続パスをリセット
+				pass = 0;
+
+			} else {
+				passLog = "AIの置ける場所がなかったため、パスしました";
+				pass++;// 置けないのでパス
+			}
+			// CPUが置いた後プレイヤーが置けない間はCPUの処理を繰り返す
+			while (cui.checkPass(stone) == true) {
+				pass++;
+				// CPUが置けるか確認
+				if (cui.checkPass(cpustone) == false) {
+
+					// CPUが石を置く処理
+					// *****************
+					executeAI(Board, cpustone);
+
+					// CPUが置けたので連続パスをリセット
+					pass = 0;
+
+				} else {
+
+					// CPUも置けない場合
+					passLog = "AIの置ける場所がなかったため、パスしました";
+					pass++;
+
+				}
+
+				// 両者とも置けないので終了
+				if (pass >= 2) {
 					// [v0.6.0] 盤面の黒石・白石をカウントして勝敗メッセージをセット
 					result = judgeWinner(Board);
 					passLog = ""; // ゲーム終了時はパス表示を消す
 					break;
 				}
-			} else {
-				// 通常状態で、次の手番がどこにも置けない場合（1回目のパス）
-			    if (!cui.checkPass(stone) && stone ==-1) {
-		    		
-		    		moves++;
-		        // AIが石を置く
-		        executeAI(Board, stone, request, moves);
-		      
 
-		        // 人間の手番に戻す
-		        stone *= -1;
-
-		        // パス回数をリセット
-		        pass = 0;
-
-		    }
-			    
-				if (cui.checkPass(stone) == true) {
-					String passedColor = (stone == 1) ? "黒" : "白";
-					// 手番を相手に渡す
-					stone *= -1;
-					pass = 1;
-					// パス時のメッセージを設定（SCR-02仕様書準拠）
-					passLog = passedColor + " の置ける場所がなかったため、パスしました";
-				}
 			}
 		}
-
 		// [v0.4.0] 次の手番で置ける場所の判定
 		// ※ゲーム終了時（resultに文字が入った場合）は全マスfalseにして操作をロックする
 		if (result.isEmpty()) {
@@ -290,14 +310,7 @@ public class CPUOseroServlet extends HttpServlet {
 	 */
 	private boolean executeAI(int[][] board, int stone, HttpServletRequest request, int moves) {
 
-		// AIの合法手を取得
-		//int[] move = ai.selectBestMove(board, stone);
-		
-		int[] move = strongAI2.selectBestMove(
-			    board,
-			    stone,
-			    3
-			);
+		int[] move = strongAI6.selectBestMove(board, stone);
 
 		// 置ける場所がなければパス
 		if (move == null) {
