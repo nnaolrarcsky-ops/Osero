@@ -1,13 +1,12 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"%>
-<%@ page import="java.util.List, java.util.Map" %>
-<%!
-	// ユーザー入力（ニックネーム等）をHTMLに出すときのエスケープ
+<%@ page import="java.util.List, java.util.Map"%>
+<%!// ユーザー入力（ニックネーム等）をHTMLに出すときのエスケープ
 	private static String esc(String v) {
-		if (v == null) return "";
+		if (v == null)
+			return "";
 		return v.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
-	}
-%>
+	}%>
 <!DOCTYPE html>
 <html>
 <head>
@@ -17,7 +16,7 @@
 	href="${pageContext.request.contextPath}/css/osero.css">
 </head>
 <body>
-<script>
+	<script>
     // 現在の履歴を追加
     history.pushState(null, null, location.href);
 
@@ -35,7 +34,7 @@
 
 	Integer stoneObj = (Integer) request.getAttribute("stone");
 	int stone = (stoneObj != null) ? stoneObj : 1;
-	
+
 	Integer passObj = (Integer) request.getAttribute("pass");
 	int pass = (passObj != null) ? passObj : 0;
 
@@ -57,14 +56,19 @@
 	Integer moves = (Integer) request.getAttribute("moves");
 	// ログイン状態（LoginServletがセッションに保存する userId）
 	String loginUserId = (String) session.getAttribute("userId");
-	// ログイン後の小窓に出すニックネーム用（UserDao.getUserInfo の結果。未設定ならIDのみ表示）
-	Map<String, Object> userInfo = (Map<String, Object>) session.getAttribute("userInfo");
+	// ログイン後の小窓に出すニックネーム用（request / session どちらに入っていても取得）
+	Map<String, Object> userInfo = (Map<String, Object>) request.getAttribute("userInfo");
+	if (userInfo == null) {
+		userInfo = (Map<String, Object>) session.getAttribute("userInfo");
+	}
 	String nickname = (userInfo != null && userInfo.get("nickname") != null) ? String.valueOf(userInfo.get("nickname")) : null;
+
 	// ログイン失敗・登録失敗などのメッセージ
 	String errorMessage = (String) request.getAttribute("errorMessage");
 	// ログ欄に表示する履歴（時系列・古い順）。未設定の場合は passLog のみ表示
 	List<String> moveLog = (List<String>) request.getAttribute("moveLog");
-	if (moveLog == null) moveLog = (List<String>) session.getAttribute("moveLog");
+	if (moveLog == null)
+		moveLog = (List<String>) session.getAttribute("moveLog");
 	if (moveLog == null) {
 		String textArea = (String) request.getAttribute("textArea");
 		if (textArea != null && !textArea.trim().isEmpty()) {
@@ -90,28 +94,37 @@
 					<td>
 						<form action="${pageContext.request.contextPath}/Osero"
 							method="post" class="cell-form">
-							<input type="hidden" name="x" value="<%=i%>">
-							<input type="hidden" name="y" value="<%=j%>">
-							<input type="hidden" name="turn" value="<%=stone%>">
-							<input type="hidden" name="pass" value="<%=pass%>">
-							<% if (moves != null) { %><input type="hidden" name="moves" value="<%=moves%>"><% } %>
+							<input type="hidden" name="x" value="<%=i%>"> <input
+								type="hidden" name="y" value="<%=j%>"> <input
+								type="hidden" name="turn" value="<%=stone%>"> <input
+								type="hidden" name="pass" value="<%=pass%>">
+							<%
+							if (moves != null) {
+							%><input type="hidden" name="moves"
+								value="<%=moves%>">
+							<%
+							}
+							%>
 
-							<button type="submit" class="cell-btn" <%= (!canPut) ? "disabled" : "" %>>
+							<button type="submit" class="cell-btn"
+								<%=(!canPut) ? "disabled" : ""%>>
 								<%
 								if (board[i][j] == 1) {
 								%>
-									<span class="stone black <%= isLastPlaced ? "last-placed" : "" %>"></span>
+								<span
+									class="stone black <%=isLastPlaced ? "last-placed" : ""%>"></span>
 								<%
 								} else if (board[i][j] == -1) {
 								%>
-									<span class="stone white <%= isLastPlaced ? "last-placed" : "" %>"></span>
+								<span
+									class="stone white <%=isLastPlaced ? "last-placed" : ""%>"></span>
 								<%
 								} else if (showHint) {
 								%>
-									<%-- 置ける場所：黄色系の半透明角丸四角 ＋ 中央に手番色のポッチ --%>
-									<span class="putable-btn">
-										<span class="putable-dot <%= (stone == 1) ? "black" : "white" %>"></span>
-									</span>
+								<%-- 置ける場所：黄色系の半透明角丸四角 ＋ 中央に手番色のポッチ --%>
+								<span class="putable-btn"> <span
+									class="putable-dot <%=(stone == 1) ? "black" : "white"%>"></span>
+								</span>
 								<%
 								}
 								%>
@@ -133,46 +146,55 @@
 
 			<%-- 小窓（SCR-01-1 ログイン前 / SCR-01-2 ログイン後） --%>
 			<div class="user-frame">
-				<% if (loginUserId == null) { %>
-					<%-- SCR-01-1：ログイン前 --%>
-					<% if (errorMessage != null) { %>
-						<p class="frame-error"><%= esc(errorMessage) %></p>
-					<% } %>
-					<form action="${pageContext.request.contextPath}/Login" method="post">
-						<input type="hidden" name="action" value="login">
-						<div class="row">
-							<label for="frame-userId">ユーザーID：</label>
-							<input type="text" id="frame-userId" name="userId" required>
-						</div>
-						<div class="row">
-							<label for="frame-password">パスワード：</label>
-							<input type="password" id="frame-password" name="password" required>
-						</div>
-						<div class="actions">
-							<a href="${pageContext.request.contextPath}/Register">新規登録はこちら</a>
-							<button type="submit" class="small-btn">ログイン</button>
-						</div>
-					</form>
-				<% } else { %>
-					<%-- SCR-01-2：ログイン後 --%>
-					<dl>
-						<dt>ユーザーID</dt>
-						<dd><%= esc(loginUserId) %></dd>
-						<dt>ニックネーム</dt>
-						<dd><%= (nickname != null) ? esc(nickname) : "-" %></dd>
-					</dl>
-					<div class="actions">
-						<a href="${pageContext.request.contextPath}/UserPage">ユーザー情報確認はこちら</a>
-						<form action="${pageContext.request.contextPath}/Logout" method="post">
-							<button type="submit" class="small-btn">ログアウト</button>
-						</form>
+				<%
+				if (loginUserId == null) {
+				%>
+				<%-- SCR-01-1：ログイン前 --%>
+				<%
+				if (errorMessage != null) {
+				%>
+				<p class="frame-error"><%=esc(errorMessage)%></p>
+				<%
+				}
+				%>
+				<form action="${pageContext.request.contextPath}/Login"
+					method="post">
+					<input type="hidden" name="action" value="login">
+					<div class="row">
+						<label for="frame-userId">ユーザーID：</label> <input type="text"
+							id="frame-userId" name="userId" required>
 					</div>
-				<% } %>
+					<div class="row">
+						<label for="frame-password">パスワード：</label> <input type="password"
+							id="frame-password" name="password" required>
+					</div>
+					<div class="actions">
+						<a href="${pageContext.request.contextPath}/Register">新規登録はこちら</a>
+						<button type="submit" class="small-btn">ログイン</button>
+					</div>
+				</form>
+				<%
+				} else {
+				%>
+				<%-- SCR-01-2：ログイン後 --%>
+				<dl>
+					<dt>ユーザーID</dt>
+					<dd><%=esc(loginUserId)%></dd>
+					<dt>ニックネーム</dt>
+					<dd><%=(nickname != null) ? esc(nickname) : "-"%></dd>
+				</dl>
+				<div class="actions">
+					<a href="${pageContext.request.contextPath}/UserPage">ユーザー情報確認はこちら</a>
+				</div>
+				<%
+				}
+				%>
 			</div>
 
 			<%-- 手番表示 --%>
 			<div class="turn-display">
-				<span class="turn-color"><%= (stone == 1) ? "黒" : "白" %></span> の手番です
+				<span class="turn-color"><%=(stone == 1) ? "黒" : "白"%></span>
+				の手番です
 			</div>
 
 			<%-- ログ欄（常時表示・スクロールでさかのぼれる） --%>
@@ -184,56 +206,65 @@
 						hasLog = true;
 						boolean isPassLine = line.contains("パス");
 				%>
-					<li<%= isPassLine ? " class=\"pass\"" : "" %>><%= esc(line) %></li>
+				<li <%=isPassLine ? " class=\"pass\"" : ""%>><%=esc(line)%></li>
 				<%
-					}
+				}
 				}
 				// moveLog に未反映のパス通知がある場合のみ末尾に追加
 				if (passLog != null && !passLog.isEmpty() && (moveLog == null || !moveLog.contains(passLog))) {
-					hasLog = true;
+				hasLog = true;
 				%>
-					<li class="pass"><%= esc(passLog) %></li>
+				<li class="pass"><%=esc(passLog)%></li>
 				<%
 				}
 				if (!hasLog) {
 				%>
-					<li class="empty">ここに手番の履歴が表示されます</li>
-				<% } %>
+				<li class="empty">ここに手番の履歴が表示されます</li>
+				<%
+				}
+				%>
 			</ul>
 
 			<%-- 投了ボタン（ゲーム終了後は「結果を見る」ボタンに切り替え） --%>
 			<div class="side-bottom">
-				<button type="button" id="resign-btn" class="resign-btn">投了 する</button>
-				<button type="button" id="reopen-result-btn" class="resign-btn" style="display: none;">結果を見る</button>
+				<button type="button" id="resign-btn" class="resign-btn">投了
+					する</button>
+				<button type="button" id="reopen-result-btn" class="resign-btn"
+					style="display: none;">結果を見る</button>
 			</div>
 		</div>
 	</div>
 
 	<%-- SCR-03：ゲーム終了時のポップアップ --%>
 	<dialog id="mydialog">
-		<div class="dialog-header">終　了</div>
-		<div class="dialog-body">
-			<p id="result-text" class="result-message"><%= (result != null) ? result : "" %></p>
-			<div class="dialog-buttons">
-				<button type="button" id="view-board-btn" class="dialog-action-btn btn-cancel">盤面・ログを見る</button>
-				<button type="button" class="dialog-action-btn" onclick="location.href='${pageContext.request.contextPath}/Osero'">再戦　する</button>
-			</div>
+	<div class="dialog-header">終 了</div>
+	<div class="dialog-body">
+		<p id="result-text" class="result-message"><%=(result != null) ? result : ""%></p>
+		<div class="dialog-buttons">
+			<button type="button" id="view-board-btn"
+				class="dialog-action-btn btn-cancel">盤面・ログを見る</button>
+			<button type="button" class="dialog-action-btn"
+				onclick="location.href='${pageContext.request.contextPath}/Osero'">再戦
+				する</button>
 		</div>
+	</div>
 	</dialog>
 
 	<%-- 投了確認のポップアップ（SCR-03準拠デザイン・JSP完結版） --%>
 	<dialog id="resign-dialog">
-		<div class="dialog-header">投　了</div>
-		<div class="dialog-body">
-			<p class="confirm-message">
-				<span class="turn-badge"><%= (stone == 1) ? "黒" : "白" %></span> が投了しますか？<br>
-				<span class="sub-note">（相手の勝利となります）</span>
-			</p>
-			<div class="dialog-buttons">
-				<button type="button" id="confirm-resign-btn" class="dialog-action-btn btn-resign-confirm">投了　する</button>
-				<button type="button" id="cancel-resign-btn" class="dialog-action-btn btn-cancel">キャンセル</button>
-			</div>
+	<div class="dialog-header">投 了</div>
+	<div class="dialog-body">
+		<p class="confirm-message">
+			<span class="turn-badge"><%=(stone == 1) ? "黒" : "白"%></span>
+			が投了しますか？<br> <span class="sub-note">（相手の勝利となります）</span>
+		</p>
+		<div class="dialog-buttons">
+			<button type="button" id="confirm-resign-btn"
+				class="dialog-action-btn btn-resign-confirm">投了 する</button>
+			<button type="button" id="cancel-resign-btn"
+				class="dialog-action-btn btn-cancel">キャンセル</button>
 		</div>
+	</div>
 	</dialog>
 
 	<script type="text/javascript" defer="defer">
@@ -297,7 +328,7 @@
 		if (confirmResignBtn && resignDialog && resultDialog) {
 			confirmResignBtn.addEventListener("click", () => {
 				resignDialog.close();
-				const currentTurn = "<%= (stone == 1) ? "黒" : "白" %>";
+				const currentTurn = "<%=(stone == 1) ? "黒" : "白"%>";
 				const winner = (currentTurn === "黒") ? "白" : "黒";
 				resultText.innerHTML = winner + "　の勝利です<br><span class=\"sub-note\">（" + currentTurn + "が投了しました）</span>";
 				enterGameEndedMode();
