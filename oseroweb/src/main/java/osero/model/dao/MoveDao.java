@@ -57,10 +57,14 @@ public class MoveDao {
 
 	/**
 	 * 新しいゲーム用の「gameID」を発行する（現在の最大値 + 1 を返す）
+	 * 0手投了しても gameId が連番で進み続けるようにし、IDが重複しないように更新
 	 */
 	public int getNextGameId() throws SQLException {
-		String sql = "SELECT COALESCE(MAX(\"gameID\"), 0) + 1 AS next_id FROM moves";
-
+		String sql = "SELECT GREATEST("
+				+ "COALESCE((SELECT MAX(\"gameID\") FROM moves), 0), "
+				+ "COALESCE((SELECT MAX(game_id) FROM games), 0)"
+				+ ") + 1 AS next_id";
+		
 		try (Connection con = DbConnection.open();
 				PreparedStatement ps = con.prepareStatement(sql);
 				ResultSet rs = ps.executeQuery()) {
@@ -70,5 +74,26 @@ public class MoveDao {
 			}
 		}
 		return 1;
+	}
+
+	 /**
+	  * 指定したゲーム（gameID）の差し手座標（[x, y]）を手番順に取得する（リプレイ用）
+	  */
+	public List<int[]> getMoves(int gameId) throws SQLException {
+		List<int[]> moves = new ArrayList<>();
+		String sql = "SELECT x, y FROM moves WHERE \"gameID\" = ? ORDER BY move_id ASC";
+
+		try (Connection con = DbConnection.open();
+				PreparedStatement ps = con.prepareStatement(sql)) {
+
+			ps.setInt(1, gameId);
+
+			try (ResultSet rs = ps.executeQuery()) {
+				while (rs.next()) {
+					moves.add(new int[] { rs.getInt("x"), rs.getInt("y") });
+				}
+			}
+		}
+		return moves;
 	}
 }

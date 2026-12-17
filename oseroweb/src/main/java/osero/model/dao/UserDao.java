@@ -15,7 +15,7 @@ public class UserDao {
 	public void adduser(String userId, String password, String nickname) throws SQLException {
 		String sql = "INSERT INTO users (\"UserID\", password, nickname, wins, loses, games_played) VALUES (?, ?, ?, 0, 0, 0)";
 
-		try (Connection con = DbConnection.open();
+		try (Connection con = DbConnection.open();//データベースへの接続
 				PreparedStatement ps = con.prepareStatement(sql)) {
 
 			ps.setString(1, userId);
@@ -30,8 +30,8 @@ public class UserDao {
 	public Map<String, Object> getUserInfo(String userId) throws SQLException {
 		Map<String, Object> userInfo = new HashMap<>();
 		String sql = "SELECT \"UserID\", nickname, wins, loses, games_played FROM users WHERE \"UserID\" = ?";
-
-		try (Connection con = DbConnection.open();
+		//Postgre側で大文字小文字を判別するための「\" ~ \"」表記
+		try (Connection con = DbConnection.open();//データベースへの接続
 				PreparedStatement ps = con.prepareStatement(sql)) {
 
 			ps.setString(1, userId);
@@ -53,7 +53,7 @@ public class UserDao {
 	public boolean loginCheck(String userId, String password) throws SQLException {
 		String sql = "SELECT \"UserID\" FROM users WHERE \"UserID\" = ? AND password = ?";
 
-		try (Connection con = DbConnection.open();
+		try (Connection con = DbConnection.open();//データベースへの接続
 				PreparedStatement ps = con.prepareStatement(sql)) {
 
 			ps.setString(1, userId);
@@ -64,5 +64,26 @@ public class UserDao {
 			}
 		}
 	} 
+	
+	// 4：戦績の更新（isWin: 勝ちならtrue, 負けならfalse / isDraw: 引き分けならtrue）
+	public void updateStats(String userId, boolean isWin, boolean isDraw) throws SQLException {
+		String sql;
+		if (isDraw) {
+			// 引き分けの場合は総対戦数のみ+1
+			sql = "UPDATE users SET games_played = games_played + 1 WHERE \"UserID\" = ?";
+		} else if (isWin) {
+			// 勝ちの場合は総対戦数と勝利数を+1
+			sql = "UPDATE users SET games_played = games_played + 1, wins = wins + 1 WHERE \"UserID\" = ?";
+		} else {
+			// 負けの場合は総対戦数と敗北数を+1
+			sql = "UPDATE users SET games_played = games_played + 1, loses = loses + 1 WHERE \"UserID\" = ?";
+		}
+
+		try (Connection con = DbConnection.open();
+				PreparedStatement ps = con.prepareStatement(sql)) {
+			ps.setString(1, userId);
+			ps.executeUpdate();
+		}
+	}
 
 }

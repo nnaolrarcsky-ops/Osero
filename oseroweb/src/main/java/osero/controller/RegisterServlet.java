@@ -46,8 +46,10 @@ public class RegisterServlet extends HttpServlet {
 		} catch (SQLException e) {
 			e.printStackTrace();
 			// 主キー重複（PostgreSQLエラーコード 23505）かそれ以外のDBエラーかを判別
-			if ("23505".equals(e.getSQLState())) {
+			if ("23505".equals(e.getSQLState())) {//主キーの重複の判定
 				request.setAttribute("errorMessage", "そのユーザーIDは既に使用されています");
+			}else if("23514".equals(e.getSQLState())) {//UserIDに日本語が使われていないかの判定
+				request.setAttribute("errorMessage", "UserIDには英数字のみを使用してください");
 			} else {
 				request.setAttribute("errorMessage", "登録中にデータベースエラーが発生しました");
 			}

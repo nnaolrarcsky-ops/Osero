@@ -56,6 +56,7 @@
 	Integer lastX = (Integer) request.getAttribute("lastX");
 	Integer lastY = (Integer) request.getAttribute("lastY");
 	String result = (String) request.getAttribute("result");
+	boolean isGameEnded = (result != null && !result.trim().isEmpty());
 
 	// ログイン情報（SCR-01-1 / SCR-01-2）
 	String loginUserId = (String) session.getAttribute("userId");
@@ -122,68 +123,56 @@
 
 		<%-- 中央：8x8 盤面（上：a〜h、左：1〜8 座標付き） --%>
 		<div class="left-column">
-			<div class="board-with-coords">
-				<div class="coord-top">
-					<span>a</span><span>b</span><span>c</span><span>d</span>
-					<span>e</span><span>f</span><span>g</span><span>h</span>
-				</div>
-				<div class="coord-body">
-					<div class="coord-left">
-						<span>1</span><span>2</span><span>3</span><span>4</span>
-						<span>5</span><span>6</span><span>7</span><span>8</span>
-					</div>
-					<table class="board">
-						<%
-						for (int i = 0; i < 8; i++) {
-						%>
-						<tr>
-							<%
-							for (int j = 0; j < 8; j++) {
-								boolean canPut = !isBoardLocked && (board[i][j] == 0) && (putableArea == null || putableArea[i][j]);
-								boolean showHint = !isBoardLocked && (board[i][j] == 0 && putableArea != null && putableArea[i][j]);
-								boolean isLastPlaced = (lastX != null && lastY != null && lastX == i && lastY == j);
-							%>
-							<td>
-								<form action="${pageContext.request.contextPath}/CPUOsero"
-									method="post" class="cell-form">
-									<input type="hidden" name="x" value="<%=i%>">
-									<input type="hidden" name="y" value="<%=j%>">
-									<input type="hidden" name="turn" value="<%=stone%>">
-									<input type="hidden" name="pass" value="<%=pass%>">
-									<input type="hidden" name="moves" value="<%=moves%>">
-									<input type="hidden" name="cpu" value="<%=cpu%>">
+			<table class="board">
+				<%
+				for (int i = 0; i < 8; i++) {
+				%>
+				<tr>
+					<%
+					for (int j = 0; j < 8; j++) {
+						boolean canPut = !isGameEnded && (board[i][j] == 0) && (putableArea == null || putableArea[i][j]);
+						boolean showHint = !isGameEnded && (board[i][j] == 0 && putableArea != null && putableArea[i][j]);
+						boolean isLastPlaced = (lastX != null && lastY != null && lastX == i && lastY == j);
+					%>
+					<td>
+						<form action="${pageContext.request.contextPath}/Osero"
+							method="post" class="cell-form">
+							<input type="hidden" name="x" value="<%=i%>">
+							<input type="hidden" name="y" value="<%=j%>">
+							<input type="hidden" name="turn" value="<%=stone%>">
+							<input type="hidden" name="pass" value="<%=pass%>">
+							<% if (moves != null) { %><input type="hidden" name="moves" value="<%=moves%>"><% } %>
 
-									<button type="submit" class="cell-btn" <%= (!canPut) ? "disabled" : "" %>>
-										<%
-										if (board[i][j] == 1) {
-										%>
-											<span class="stone black <%= isLastPlaced ? "last-placed" : "" %>"></span>
-										<%
-										} else if (board[i][j] == -1) {
-										%>
-											<span class="stone white <%= isLastPlaced ? "last-placed" : "" %>"></span>
-										<%
-										} else if (showHint) {
-										%>
-											<span class="putable-btn">
-												<span class="putable-dot <%= (stone == 1) ? "black" : "white" %>"></span>
-											</span>
-										<%
-										}
-										%>
-									</button>
-								</form>
-							</td>
-							<%
-							}
-							%>
-						</tr>
-						<%
-						}
-						%>
-					</table>
-				</div>
-			</div>
+							<button type="submit" class="cell-btn" <%= (!canPut) ? "disabled" : "" %>>
+								<%
+								if (board[i][j] == 1) {
+								%>
+									<span class="stone black <%= isLastPlaced ? "last-placed" : "" %>"></span>
+								<%
+								} else if (board[i][j] == -1) {
+								%>
+									<span class="stone white <%= isLastPlaced ? "last-placed" : "" %>"></span>
+								<%
+								} else if (showHint) {
+								%>
+									<%-- 置ける場所：黄色系の半透明角丸四角 ＋ 中央に手番色のポッチ --%>
+									<span class="putable-btn">
+										<span class="putable-dot <%= (stone == 1) ? "black" : "white" %>"></span>
+									</span>
+								<%
+								}
+								%>
+							</button>
+						</form>
+					</td>
+					<%
+					}
+					%>
+				</tr>
+				<%
+				}
+				%>
+			</table>
 		</div>
 
 		<%-- 右側：UIエリア（小窓 → 手番表示 → ログ欄 → 投了/結果ボタン） --%>
@@ -253,11 +242,11 @@
 				<% } %>
 			</ul>
 
-			<%-- 投了 / 結果ボタン --%>
-			<div class="side-bottom">
-				<button type="button" id="resign-btn" class="resign-btn" <%= isBoardLocked ? "disabled" : "" %>>投了 する</button>
-				<button type="button" id="reopen-result-btn" class="resign-btn" style="display: none;">結果を見る</button>
-			</div>
+			<%-- 投了ボタン（ゲーム終了後は「結果を見る」ボタンに切り替え） --%>
+	<div class="side-bottom">
+		<button type="button" id="resign-btn" class="resign-btn" <%= isGameEnded ? "style=\"display: none;\"" : "" %>>投了 する</button>
+		<button type="button" id="reopen-result-btn" class="resign-btn" <%= isGameEnded ? "" : "style=\"display: none;\"" %>>結果を見る</button>
+	</div>
 		</div>
 	</div>
 
@@ -286,7 +275,7 @@
 		</div>
 	</dialog>
 
-	<%-- 投了確認ポップアップ --%>
+	<%-- 投了確認のポップアップ（SCR-03準拠デザイン・サーブレット送信版） --%>
 	<dialog id="resign-dialog">
 		<div class="dialog-header">投　了</div>
 		<div class="dialog-body">
@@ -295,7 +284,11 @@
 				<span class="sub-note">（相手の勝利となります）</span>
 			</p>
 			<div class="dialog-buttons">
-				<button type="button" id="confirm-resign-btn" class="dialog-action-btn btn-resign-confirm">投了　する</button>
+				<form action="${pageContext.request.contextPath}/Osero" method="post" style="display:inline;">
+					<input type="hidden" name="action" value="resign">
+					<input type="hidden" name="turn" value="<%=stone%>">
+					<button type="submit" id="confirm-resign-btn" class="dialog-action-btn btn-resign-confirm">投了　する</button>
+				</form>
 				<button type="button" id="cancel-resign-btn" class="dialog-action-btn btn-cancel">キャンセル</button>
 			</div>
 		</div>
@@ -342,13 +335,11 @@
 
 		// 終了・投了ポップアップ処理
 		const resultDialog = document.getElementById("mydialog");
-		const resultText = document.getElementById("result-text");
 		const resignBtn = document.getElementById("resign-btn");
 		const reopenResultBtn = document.getElementById("reopen-result-btn");
 		const viewBoardBtn = document.getElementById("view-board-btn");
 		const resignDialog = document.getElementById("resign-dialog");
 		const cancelResignBtn = document.getElementById("cancel-resign-btn");
-		const confirmResignBtn = document.getElementById("confirm-resign-btn");
 
 		function enterGameEndedMode() {
 			isGameEnded = true;
@@ -358,9 +349,10 @@
 			document.querySelectorAll(".putable-btn").forEach(el => el.style.display = "none");
 		}
 
-		const result = "<%= (result != null) ? esc(result) : "" %>";
-		if (result.trim() !== "") {
-			enterGameEndedMode();
+		// 1. ゲーム終了ポップアップの表示（サーブレットからresultが渡された場合）
+		//（enterGameEndedMode と confirmResignBtn のブロックを削除し、新しく置き換え）
+		const isGameEnded = <%= isGameEnded %>;
+		if (isGameEnded && resultDialog) {
 			resultDialog.showModal();
 		}
 
@@ -373,10 +365,8 @@
 		if (resignBtn && resignDialog) {
 			resignBtn.addEventListener("click", () => resignDialog.showModal());
 		}
-		if (cancelResignBtn && resignDialog) {
-			cancelResignBtn.addEventListener("click", () => resignDialog.close());
-		}
-		if (confirmResignBtn && resignDialog && resultDialog) {
+		//以下の文を他の箇所で記述のため削除
+		<%-- if (confirmResignBtn && resignDialog && resultDialog) {
 			confirmResignBtn.addEventListener("click", () => {
 				resignDialog.close();
 				const currentTurn = "<%= (stone == 1) ? "黒" : "白" %>";
@@ -384,6 +374,12 @@
 				resultText.innerHTML = winner + "　の勝利です<br><span class=\"sub-note\">（" + currentTurn + "が投了しました）</span>";
 				enterGameEndedMode();
 				resultDialog.showModal();
+			});
+		} --%>
+
+		if (cancelResignBtn && resignDialog) {
+			cancelResignBtn.addEventListener("click", () => {
+							resignDialog.close();
 			});
 		}
 		if (resultDialog) {
