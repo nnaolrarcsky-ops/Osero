@@ -51,6 +51,7 @@
 
 	// 終了判定文字列を取得
 	String result = (String) request.getAttribute("result");
+	boolean isGameEnded = (result != null && !result.trim().isEmpty());
 
 	// ---- v1.1 追加 ----
 	// 手数カウント（TestMoveLog.jsp 準拠。サーブレットが未対応なら null のまま）
@@ -60,8 +61,14 @@
 	// ログイン後の小窓に出すニックネーム用（UserDao.getUserInfo の結果。未設定ならIDのみ表示）
 	Map<String, Object> userInfo = (Map<String, Object>) session.getAttribute("userInfo");
 	String nickname = (userInfo != null && userInfo.get("nickname") != null) ? String.valueOf(userInfo.get("nickname")) : null;
-	// ログイン失敗・登録失敗などのメッセージ
+	// ログイン失敗・登録失敗などのメッセージ（request または session から取得）
 	String errorMessage = (String) request.getAttribute("errorMessage");
+	if (errorMessage == null) {
+		errorMessage = (String) session.getAttribute("errorMessage");
+		if (errorMessage != null) {
+			session.removeAttribute("errorMessage");
+		}
+	}
 	// ログ欄に表示する履歴（時系列・古い順）。未設定の場合は passLog のみ表示
 	List<String> moveLog = (List<String>) request.getAttribute("moveLog");
 	if (moveLog == null) moveLog = (List<String>) session.getAttribute("moveLog");
@@ -83,8 +90,8 @@
 				<tr>
 					<%
 					for (int j = 0; j < 8; j++) {
-						boolean canPut = (board[i][j] == 0) && (putableArea == null || putableArea[i][j]);
-						boolean showHint = (board[i][j] == 0 && putableArea != null && putableArea[i][j]);
+						boolean canPut = !isGameEnded && (board[i][j] == 0) && (putableArea == null || putableArea[i][j]);
+						boolean showHint = !isGameEnded && (board[i][j] == 0 && putableArea != null && putableArea[i][j]);
 						boolean isLastPlaced = (lastX != null && lastY != null && lastX == i && lastY == j);
 					%>
 					<td>
@@ -202,10 +209,10 @@
 			</ul>
 
 			<%-- 投了ボタン（ゲーム終了後は「結果を見る」ボタンに切り替え） --%>
-			<div class="side-bottom">
-				<button type="button" id="resign-btn" class="resign-btn">投了 する</button>
-				<button type="button" id="reopen-result-btn" class="resign-btn" style="display: none;">結果を見る</button>
-			</div>
+	<div class="side-bottom">
+		<button type="button" id="resign-btn" class="resign-btn" <%= isGameEnded ? "style=\"display: none;\"" : "" %>>投了 する</button>
+		<button type="button" id="reopen-result-btn" class="resign-btn" <%= isGameEnded ? "" : "style=\"display: none;\"" %>>結果を見る</button>
+	</div>
 		</div>
 	</div>
 
@@ -221,7 +228,7 @@
 		</div>
 	</dialog>
 
-	<%-- 投了確認のポップアップ（SCR-03準拠デザイン・JSP完結版） --%>
+	<%-- 投了確認のポップアップ（SCR-03準拠デザイン・サーブレット送信版） --%>
 	<dialog id="resign-dialog">
 		<div class="dialog-header">投　了</div>
 		<div class="dialog-body">
@@ -230,7 +237,11 @@
 				<span class="sub-note">（相手の勝利となります）</span>
 			</p>
 			<div class="dialog-buttons">
-				<button type="button" id="confirm-resign-btn" class="dialog-action-btn btn-resign-confirm">投了　する</button>
+				<form action="${pageContext.request.contextPath}/Osero" method="post" style="display:inline;">
+					<input type="hidden" name="action" value="resign">
+					<input type="hidden" name="turn" value="<%=stone%>">
+					<button type="submit" id="confirm-resign-btn" class="dialog-action-btn btn-resign-confirm">投了　する</button>
+				</form>
 				<button type="button" id="cancel-resign-btn" class="dialog-action-btn btn-cancel">キャンセル</button>
 			</div>
 		</div>
@@ -243,13 +254,11 @@
 		if (logBox) { logBox.scrollTop = logBox.scrollHeight; }
 
 		const resultDialog = document.getElementById("mydialog");
-		const resultText = document.getElementById("result-text");
 		const resignBtn = document.getElementById("resign-btn");
 		const reopenResultBtn = document.getElementById("reopen-result-btn");
 		const viewBoardBtn = document.getElementById("view-board-btn");
 		const resignDialog = document.getElementById("resign-dialog");
 		const cancelResignBtn = document.getElementById("cancel-resign-btn");
-		const confirmResignBtn = document.getElementById("confirm-resign-btn");
 
 		// ゲーム終了状態にする共通関数（投了ボタンを「結果を見る」に変更し、全マス操作を無効化）
 		function enterGameEndedMode() {
@@ -261,9 +270,9 @@
 		}
 
 		// 1. ゲーム終了ポップアップの表示（サーブレットからresultが渡された場合）
-		const result = "${result}";
-		if (result && result.trim() !== "") {
-			enterGameEndedMode();
+		//（enterGameEndedMode と confirmResignBtn のブロックを削除し、新しく置き換え）
+		const isGameEnded = <%= isGameEnded %>;
+		if (isGameEnded && resultDialog) {
 			resultDialog.showModal();
 		}
 
@@ -287,14 +296,8 @@
 				resignDialog.showModal();
 			});
 		}
-
-		if (cancelResignBtn && resignDialog) {
-			cancelResignBtn.addEventListener("click", () => {
-				resignDialog.close();
-			});
-		}
-
-		if (confirmResignBtn && resignDialog && resultDialog) {
+		//以下の文を他の箇所で記述のため削除
+		<%-- if (confirmResignBtn && resignDialog && resultDialog) {
 			confirmResignBtn.addEventListener("click", () => {
 				resignDialog.close();
 				const currentTurn = "<%= (stone == 1) ? "黒" : "白" %>";
@@ -302,6 +305,12 @@
 				resultText.innerHTML = winner + "　の勝利です<br><span class=\"sub-note\">（" + currentTurn + "が投了しました）</span>";
 				enterGameEndedMode();
 				resultDialog.showModal();
+			});
+		} --%>
+
+		if (cancelResignBtn && resignDialog) {
+			cancelResignBtn.addEventListener("click", () => {
+							resignDialog.close();
 			});
 		}
 

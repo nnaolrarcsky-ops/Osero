@@ -98,7 +98,7 @@ String winRate = (played > 0) ? String.format("%.1f %%", wins * 100.0 / played) 
 
 				<%-- 右：棋譜記録（選んで「棋譜を確認する」で SCR-04 へ） --%>
 				<div class="records">
-					<form action="${pageContext.request.contextPath}/GameReplay"
+					<form action="${pageContext.request.contextPath}/GameReplayView"
 						method="get">
 						<div class="record-scroll">
 							<table class="record-table">

@@ -2,6 +2,7 @@ package osero.controller;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Map;
 
 import jakarta.servlet.ServletException;
@@ -11,6 +12,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
+import osero.model.dao.GameDao;
 import osero.model.dao.UserDao;
 
 /**
@@ -24,26 +26,30 @@ public class UserPageServlet extends HttpServlet {
 			throws ServletException, IOException {
 
 		HttpSession session = request.getSession();
-
-		// セッションからログイン中のUserID(String型)を取得（テスト時は未ログインなら仮の値を使用）
 		String userId = (String) session.getAttribute("userId");
-		if (userId == null || userId.isEmpty()) {
-			userId = "test01"; // ※動作確認用にDBへ登録したUserIDに合わせて変更してください
+
+		// 未ログインならオセロ画面へ戻す
+		if (userId == null) {
+			response.sendRedirect(request.getContextPath() + "/Osero");
+			return;
 		}
 
-		UserDao userDao = new UserDao();
-
 		try {
-			// DAOユーザーにuserIdを渡して登録情報・戦績を取得
+			UserDao userDao = new UserDao();
+			// DBから最新の戦績を取得してリクエストとセッションにセットする
 			Map<String, Object> userInfo = userDao.getUserInfo(userId);
 			request.setAttribute("userInfo", userInfo);
-
+			session.setAttribute("userInfo", userInfo);
+			GameDao gameDao = new GameDao();
+			List<Map<String, Object>> kifuList = gameDao.getKifuList(userId);
+			request.setAttribute("kifuList", kifuList);
+			
 		} catch (SQLException e) {
 			e.printStackTrace();
-			request.setAttribute("errorMessage", "ユーザー情報の取得に失敗しました。");
+			request.setAttribute("errorMessage", "ユーザー情報の取得に失敗しました");
 		}
 
 		// ユーザー情報確認画面のJSPへフォワード
-		request.getRequestDispatcher("/WEB-INF/views/Login.jsp").forward(request, response);//確認用テストに変更した
+		request.getRequestDispatcher("/WEB-INF/views/UserPage.jsp").forward(request, response);//確認用テストに変更した
 	}
 }

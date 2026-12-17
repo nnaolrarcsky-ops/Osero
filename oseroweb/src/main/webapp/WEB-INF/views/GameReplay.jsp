@@ -36,7 +36,7 @@
 	Object gameId = request.getAttribute("gameId");
 
 	// 手数移動のリンク先（GameReplay?move=n）。gameId があれば付ける
-	String base = request.getContextPath() + "/GameReplay?"
+	String base = request.getContextPath() + "/GameReplayView?"
 			+ (gameId != null ? "gameId=" + gameId + "&" : "") + "move=";
 	boolean atFirst = (current <= 0);
 	boolean atLast = (current >= last);
@@ -141,7 +141,7 @@
 			<a href="<%= base %>0" class="<%= atFirst ? "disabled" : "" %>">&lt;&lt; 最初</a>
 			<a href="<%= base + (current - 1) %>" class="<%= atFirst ? "disabled" : "" %>">&lt; 1手前</a>
 
-			<form action="${pageContext.request.contextPath}/GameReplay" method="get">
+			<form action="${pageContext.request.contextPath}/GameReplayView" method="get">
 				<% if (gameId != null) { %><input type="hidden" name="gameId" value="<%= gameId %>"><% } %>
 				<input type="number" name="move" min="0" max="<%= last %>" value="<%= current %>" required>
 				<button type="submit">手目に飛ぶ</button>

@@ -2,6 +2,7 @@ package osero.controller;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.Map;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -11,8 +12,10 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import osero.model.CuiOsero;
+import osero.model.dao.GameDao;
 // TODO 追加処理のクラスをここにインポートしていく
 import osero.model.dao.MoveDao;
+import osero.model.dao.UserDao;
 
 /**
  * オセロのゲーム画面の制御を行うサーブレット
@@ -69,6 +72,13 @@ public class OseroServlet extends HttpServlet {
 			MoveDao moveDao = new MoveDao();
 			int nextGameId = moveDao.getNextGameId();
 			session.setAttribute("gameId", nextGameId);
+			
+			//ログイン中なら試合中(0)としてgamesテーブルに登録
+			String loginUserId = (String) session.getAttribute("userId");
+			if (loginUserId != null && !loginUserId.isEmpty()) {
+				GameDao gameDao = new GameDao();
+				gameDao.startGame(nextGameId, loginUserId, "guest");
+			}
 		} catch (SQLException e) {
 			e.printStackTrace();
 			session.setAttribute("gameId", 1);
@@ -96,7 +106,44 @@ public class OseroServlet extends HttpServlet {
 
 		// JSP側から手番の情報を受け取る
 		int stone = Integer.parseInt(request.getParameter("turn"));
+		// 投了ボタンが押された場合の処理
+		String action = request.getParameter("action");
+		if ("resign".equals(action)) {
+			String currentTurn = (stone == 1) ? "黒" : "白";
+			String winner = (stone == 1) ? "白" : "黒";
+			String result = winner + "　の勝利です<br><span class=\"sub-note\">（" + currentTurn + "が投了しました）</span>";
+
+			// ログイン中なら「総対戦数」だけ +1 する（isWin=false, isDraw=true を渡す）
+			String loginUserId = (String) session.getAttribute("userId");
+			if (loginUserId != null && !loginUserId.isEmpty()) {
+				try {
+					UserDao userDao = new UserDao();
+					// isWin=false, isDraw=true にすることで総対戦数(games_played)だけ +1 する
+					userDao.updateStats(loginUserId, false, true);
+					GameDao gameDao = new GameDao();
+					Integer gameIdObj = (Integer) session.getAttribute("gameId");
+					int gameId = (gameIdObj != null) ? gameIdObj : 1;
+					gameDao.finishGame(gameId, loginUserId, "guest", 3);
+					//gameDao.addGameResult(gameId, loginUserId, "投了");
+					Map<String, Object> updatedInfo = userDao.getUserInfo(loginUserId);
+					session.setAttribute("userInfo", updatedInfo);
+				} catch (SQLException e) {
+					e.printStackTrace();
+				}
+			}
+
+			// 盤面操作をロックして終了ポップアップを表示させる
+			request.setAttribute("stone", stone);
+			request.setAttribute("pass", 0);
+			request.setAttribute("putableArea", new boolean[8][8]);
+			request.setAttribute("passLog", "");
+			request.setAttribute("result", result);
+
+			request.getRequestDispatcher("/WEB-INF/views/PlayOsero.jsp").forward(request, response);
+			return;
+		}
 		int pass = Integer.parseInt(request.getParameter("pass"));
+		
 
 		// JSP側で置かれた石の座標を受け取る
 		int x = Integer.parseInt(request.getParameter("x"));
@@ -152,6 +199,28 @@ public class OseroServlet extends HttpServlet {
 					// [v0.6.0] 盤面の黒石・白石をカウントして勝敗メッセージをセット
 					result = judgeWinner(Board);
 					passLog = ""; // ゲーム終了時はパス表示を消す
+					
+					// ログイン中ならDBの戦績とセッション情報を更新
+					String loginUserId = (String) session.getAttribute("userId");
+					if (loginUserId != null && !loginUserId.isEmpty()) {
+						try {
+							UserDao userDao = new UserDao();
+							boolean isWin = result.contains("黒"); // 黒をプレイヤーとした場合
+							boolean isDraw = result.contains("引き分け");
+							userDao.updateStats(loginUserId, isWin, isDraw);
+							GameDao gameDao = new GameDao();
+							Integer gameIdObj = (Integer) session.getAttribute("gameId");
+							int gameId = (gameIdObj != null) ? gameIdObj : 1;
+							int resultCode = isDraw ? 2 : (isWin ? 1 : -1);
+							gameDao.finishGame(gameId, loginUserId, "guest", resultCode);
+
+							// セッション内のuserInfoも最新状態に更新しておく
+							Map<String, Object> updatedInfo = userDao.getUserInfo(loginUserId);
+							session.setAttribute("userInfo", updatedInfo);
+						} catch (SQLException e) {
+							e.printStackTrace();
+						}
+					}
 					break;
 				}
 			} else {
