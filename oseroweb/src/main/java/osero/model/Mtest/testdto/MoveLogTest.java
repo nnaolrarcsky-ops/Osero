@@ -6,7 +6,7 @@ public class MoveLogTest {
 	//手番が行われたゲームを指定
 	private int game_id;
 	//駒を配置したユーザ
-	private int user_id;
+	private String user_id;
 	//そのゲーム内の手番
 	private int moves;
 	//配置したx座標
@@ -16,7 +16,7 @@ public class MoveLogTest {
 	
 	
 	
-	public MoveLogTest(int move_id, int game_id, int user_id, int moves, int x, int y) {
+	public MoveLogTest(int move_id, int game_id, String user_id, int moves, int x, int y) {
 		super();
 		this.move_id = move_id;
 		this.game_id = game_id;
@@ -38,10 +38,10 @@ public class MoveLogTest {
 	public void setGame_id(int game_id) {
 		this.game_id = game_id;
 	}
-	public int getUser_id() {
+	public String getUser_id() {
 		return user_id;
 	}
-	public void setUser_id(int user_id) {
+	public void setUser_id(String user_id) {
 		this.user_id = user_id;
 	}
 	public int getMoves() {

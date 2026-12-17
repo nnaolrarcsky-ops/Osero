@@ -80,15 +80,17 @@ public class CPUOseroServlet extends HttpServlet {
 
 		// 1ゲームごとに新しい対局ID・gameIDを発行し,セッションに保存
 		try {
-			MoveDao moveDao = new MoveDao();
-			int nextGameId = moveDao.getNextGameId();
-			session.setAttribute("gameId", nextGameId);
+			GameLog gameDAO = new TestGameDAO();
+			GameLogTest glt =  gameDAO.newGame("guest01", "cpu01");
+			session.setAttribute("game", glt);
 		} catch (SQLException e) {
 			e.printStackTrace();
-			session.setAttribute("gameId", 1);
+			session.setAttribute("game", null);
 		}
+		int moves = 0; 
+		request.setAttribute("moves", moves);
 		// JSPにフォワード
-		request.getRequestDispatcher("/WEB-INF/views/PlayOsero.jsp").forward(request, response);
+		request.getRequestDispatcher("/WEB-INF/views/CPUOsero.jsp").forward(request, response);
 	}
 
 	/**
@@ -110,6 +112,7 @@ public class CPUOseroServlet extends HttpServlet {
 		// JSP側から手番の情報を受け取る
 		int stone = Integer.parseInt(request.getParameter("turn"));
 		int pass = Integer.parseInt(request.getParameter("pass"));
+		int moves = Integer.parseInt(request.getParameter("moves"));
 
 		// JSP側で置かれた石の座標を受け取る
 		int x = Integer.parseInt(request.getParameter("x"));
@@ -266,13 +269,14 @@ public class CPUOseroServlet extends HttpServlet {
 		session.setAttribute("board", Board);
 		request.setAttribute("putableArea", area);
 		request.setAttribute("pass", pass);
+		request.setAttribute("moves", moves);
 
 		// [v0.4.0〜v0.6.0] JSP表示用のデータ（パス時のメッセージやゲーム終了のメッセージ）をリクエストに保存する
 		request.setAttribute("passLog", passLog);
 		request.setAttribute("result", result);
 
 		// JSPにフォワードする
-		request.getRequestDispatcher("/WEB-INF/views/PlayOsero.jsp").forward(request, response);
+		request.getRequestDispatcher("/WEB-INF/views/CPUOsero.jsp").forward(request, response);
 	}
 
 	/**
@@ -304,7 +308,7 @@ public class CPUOseroServlet extends HttpServlet {
 	/**
 	 * AIの手番を実行する
 	 */
-	private boolean executeAI(int[][] board, int stone) {
+	private boolean executeAI(int[][] board, int stone, HttpServletRequest request, int moves) {
 
 		int[] move = strongAI6.selectBestMove(board, stone);
 
@@ -318,6 +322,22 @@ public class CPUOseroServlet extends HttpServlet {
 
 		cui.put(move[0], move[1], stone);
 		cui.reverse(move[0], move[1], stone);
+		
+		try {
+			TestMoveDAO moveDao = new TestMoveDAO();
+			
+			HttpSession session = request.getSession();
+
+			//Integer gameIdObj = (Integer) session.getAttribute("gameId");
+			GameLogTest glt = (GameLogTest)session.getAttribute("game");
+			//int gameId = (gameIdObj != null) ? gameIdObj : 1;
+			//int userId = 1;
+
+			moveDao.addMove((stone == 1 ? glt.getUser1_id() : glt.getUser2_id()), glt.getGame_id(), moves, move[0], move[1]);
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}
+		
 
 		return true;
 	}

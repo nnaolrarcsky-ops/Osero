@@ -1,4 +1,4 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8"
+	<%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"%>
 <%@ page import="java.util.List, java.util.Map"%>
 <%!private static String esc(String v) {
@@ -36,8 +36,7 @@ String winRate = (played > 0) ? String.format("%.1f %%", wins * 100.0 / played) 
 <meta charset="UTF-8">
 <title>情報確認</title>
 <link rel="stylesheet"
-	href="${pageContext.request.contextPath}/css/osero.css?v=2">
-
+	href="${pageContext.request.contextPath}/css/osero.css">
 </head>
 <body>
 	<%-- SCR-03：情報確認画面 --%>
@@ -163,7 +162,5 @@ String winRate = (played > 0) ? String.format("%.1f %%", wins * 100.0 / played) 
 					});
 				});
 	</script>
-
-
 </body>
 </html>

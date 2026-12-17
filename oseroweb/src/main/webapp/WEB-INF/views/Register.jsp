@@ -31,7 +31,7 @@
 			<% } %>
 
 			<%-- 既存の LoginServlet の action=register をそのまま利用 --%>
-			<form action="${pageContext.request.contextPath}/Login" method="post">
+			<form action="${pageContext.request.contextPath}/Register" method="post">
 				<input type="hidden" name="action" value="register">
 
 				<div class="form-row">
