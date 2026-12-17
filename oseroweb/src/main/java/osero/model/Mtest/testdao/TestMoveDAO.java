@@ -34,7 +34,7 @@ public class TestMoveDAO implements MoveLog {
 
 				// 検索結果を1行ずつリストに追加
 				while (rows.next()) {
-					result.add(new MoveLogTest(rows.getInt("move_id"), rows.getInt("game_id"), rows.getInt("user_id"),
+					result.add(new MoveLogTest(rows.getInt("move_id"), rows.getInt("game_id"), rows.getString("user_id"),
 							rows.getInt("moves"), rows.getInt("x"), rows.getInt("y")));
 				}
 			}
@@ -46,13 +46,13 @@ public class TestMoveDAO implements MoveLog {
 	}
 
 	@Override
-	public void addMove(int userId, int gameId, int moves, int x, int y) throws SQLException {
+	public void addMove(String userId, int gameId, int moves, int x, int y) throws SQLException {
 		String sql = "INSERT INTO movelog (\"user_id\", \"game_id\", moves, x, y) VALUES (?, ?, ?, ?, ?)";
 
 		try (Connection con = DbConnection.open();
 				PreparedStatement ps = con.prepareStatement(sql)) {
 
-			ps.setInt(1, userId);
+			ps.setString(1, userId);
 			ps.setInt(2, gameId);
 			ps.setInt(3, moves);
 			ps.setInt(4, x);
@@ -60,5 +60,26 @@ public class TestMoveDAO implements MoveLog {
 
 			ps.executeUpdate();
 		}
+	}
+
+	@Override
+	public List<String> getMoveLog(int game_id) throws SQLException {
+		List<String> logList = new ArrayList<>();
+		String sql = "SELECT x, y FROM moves WHERE \"gameID\" = ?";
+
+		try (Connection con = DbConnection.open();
+				PreparedStatement ps = con.prepareStatement(sql)) {
+
+			ps.setInt(1, game_id);
+
+			try (ResultSet rs = ps.executeQuery()) {
+				while (rs.next()) {
+					int x = rs.getInt("x");
+					int y = rs.getInt("y");
+					logList.add("(" + x + ", " + y + ")");
+				}
+			}
+		}
+		return logList;
 	}
 }

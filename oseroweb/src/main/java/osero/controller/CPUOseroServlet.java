@@ -25,7 +25,7 @@ import osero.model.dao.MoveDao;
 /**
  * オセロのゲーム画面の制御を行うサーブレット
  */
-@WebServlet("/Osero1")
+@WebServlet("/CPUOsero")
 public class CPUOseroServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
 	// TODO 追加処理のクラスのインスタンス化
@@ -82,15 +82,16 @@ public class CPUOseroServlet extends HttpServlet {
 		// 1ゲームごとに新しい対局ID・gameIDを発行し,セッションに保存
 		try {
 			GameLog gameDAO = new TestGameDAO();
-			GameLogTest glt =  gameDAO.newGame(1, 3);
+			GameLogTest glt =  gameDAO.newGame("guest01", "cpu01");
 			session.setAttribute("game", glt);
 		} catch (SQLException e) {
 			e.printStackTrace();
 			session.setAttribute("game", null);
 		}
-		
+		int moves = 0; 
+		request.setAttribute("moves", moves);
 		// JSPにフォワード
-		request.getRequestDispatcher("/WEB-INF/views/PlayOsero.jsp").forward(request, response);
+		request.getRequestDispatcher("/WEB-INF/views/CPUOsero.jsp").forward(request, response);
 	}
 
 	/**
@@ -137,6 +138,7 @@ public class CPUOseroServlet extends HttpServlet {
 			cui.reverse(x, y, stone);
 
 			// DAOを呼び出し,1手分の座標をDBに保存する処理を追加
+			moves++;
 			try {
 				TestMoveDAO moveDao = new TestMoveDAO();
 
@@ -150,7 +152,6 @@ public class CPUOseroServlet extends HttpServlet {
 			} catch (SQLException e) {
 				e.printStackTrace();
 			}
-			moves++;
 			// [v0.8.0] 1つ前の手番で置かれた石の座標を保存（JSP側での赤枠強調表示用）
 			request.setAttribute("lastX", x);
 			request.setAttribute("lastY", y);
@@ -163,7 +164,8 @@ public class CPUOseroServlet extends HttpServlet {
 
 			    // AIがパスする必要があるか確認
 			    if (!cui.checkPass(stone)) {
-
+			    		
+			    		moves++;
 			        // AIが石を置く
 			        executeAI(Board, stone, request, moves);
 			      
@@ -208,6 +210,21 @@ public class CPUOseroServlet extends HttpServlet {
 				}
 			} else {
 				// 通常状態で、次の手番がどこにも置けない場合（1回目のパス）
+			    if (!cui.checkPass(stone) && stone ==-1) {
+		    		
+		    		moves++;
+		        // AIが石を置く
+		        executeAI(Board, stone, request, moves);
+		      
+
+		        // 人間の手番に戻す
+		        stone *= -1;
+
+		        // パス回数をリセット
+		        pass = 0;
+
+		    }
+			    
 				if (cui.checkPass(stone) == true) {
 					String passedColor = (stone == 1) ? "黒" : "白";
 					// 手番を相手に渡す
@@ -239,7 +256,7 @@ public class CPUOseroServlet extends HttpServlet {
 		request.setAttribute("result", result);
 
 		// JSPにフォワードする
-		request.getRequestDispatcher("/WEB-INF/views/PlayOsero.jsp").forward(request, response);
+		request.getRequestDispatcher("/WEB-INF/views/CPUOsero.jsp").forward(request, response);
 	}
 
 	/**
@@ -307,7 +324,6 @@ public class CPUOseroServlet extends HttpServlet {
 		} catch (SQLException e) {
 			e.printStackTrace();
 		}
-		moves++;
 		
 
 		return true;
