@@ -2,6 +2,8 @@ package osero.controller;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -24,7 +26,7 @@ import osero.model.ai.WeakAI;
 /**
  * オセロのゲーム画面の制御を行うサーブレット
  */
-@WebServlet("/CPUOserowithDB")
+@WebServlet("/CPUOseroWithDB")
 public class CPUOseroWithDB extends HttpServlet {
 	private static final long serialVersionUID = 1L;
 	// TODO 追加処理のクラスのインスタンス化
@@ -81,7 +83,14 @@ public class CPUOseroWithDB extends HttpServlet {
 		// 1ゲームごとに新しい対局ID・gameIDを発行し,セッションに保存
 		try {
 			GameLog gameDAO = new TestGameDAO();
-			GameLogTest glt =  gameDAO.newGame("guest01", "cpu01");
+			GameLogTest glt;
+			if(session.getAttribute("UserId") == null || ((String)session.getAttribute("UserId")).isEmpty()) {
+				glt =  gameDAO.newGame("guest01", "cpu01");
+			}else {
+				String user = (String)session.getAttribute("UserId");
+			    glt = gameDAO.newGame(user, "cpu01");
+			}
+			
 			session.setAttribute("game", glt);
 		} catch (SQLException e) {
 			e.printStackTrace();
@@ -234,6 +243,21 @@ public class CPUOseroWithDB extends HttpServlet {
 				}
 			}
 		}
+		
+		List<String> moveLog = new ArrayList<String>();
+		try {
+			TestMoveDAO moveDao = new TestMoveDAO();
+
+
+			//Integer gameIdObj = (Integer) session.getAttribute("gameId");
+			GameLogTest glt = (GameLogTest)session.getAttribute("game");
+			//int gameId = (gameIdObj != null) ? gameIdObj : 1;
+			//int userId = 1;
+
+			moveLog = moveDao.getMoveLog(glt.getGame_id());
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}
 
 		// [v0.4.0] 次の手番で置ける場所の判定
 		// ※ゲーム終了時（resultに文字が入った場合）は全マスfalseにして操作をロックする
@@ -249,8 +273,10 @@ public class CPUOseroWithDB extends HttpServlet {
 		request.setAttribute("putableArea", area);
 		request.setAttribute("pass", pass);
 		request.setAttribute("moves", moves);
+		
 
 		// [v0.4.0〜v0.6.0] JSP表示用のデータ（パス時のメッセージやゲーム終了のメッセージ）をリクエストに保存する
+		request.setAttribute("moveLog", moveLog);
 		request.setAttribute("passLog", passLog);
 		request.setAttribute("result", result);
 
