@@ -350,6 +350,12 @@ body {
   outline: 3px solid #ff5252;
   box-shadow: 0 0 10px rgba(255, 82, 82, 0.9);
 }
+/* CPUが置いた石の強調表示（青系） */
+.stone.cpu-last-placed {
+  outline: 3px solid #2979ff;
+  box-shadow: 0 0 10px rgba(41, 121, 255, 0.9);
+}
+
 
 /* 置ける場所のヒント表示（黄色系半透明の角丸四角） */
 .putable-btn {

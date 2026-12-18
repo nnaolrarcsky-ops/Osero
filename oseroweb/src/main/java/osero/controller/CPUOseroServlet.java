@@ -182,6 +182,7 @@ public class CPUOseroServlet extends HttpServlet {
 
 				// [v0.3.0] タテ、ヨコ、ナナメで挟んだ石をひっくり返す処理
 				cui.reverse(x, y, stone);
+				
 
 				// DAOを呼び出し,1手分の座標をDBに保存する処理を追加
 				moves++;
@@ -354,14 +355,18 @@ public class CPUOseroServlet extends HttpServlet {
 			}
 		}
 
+		int diff = Math.abs(blackCount - whiteCount);
+		String scoreDetail = "<br><span class=\"sub-note\">黒 " + blackCount + "個 － 白 " + whiteCount + "個（" + diff + "個差）</span>";
+
 		if (blackCount > whiteCount) {
-			return "黒　の勝利です";
+			return "黒　の勝利です" + scoreDetail;
 		} else if (whiteCount > blackCount) {
-			return "白　の勝利です";
+			return "白　の勝利です" + scoreDetail;
 		} else {
-			return "引き分けです";
+			return "引き分けです<br><span class=\"sub-note\">黒 " + blackCount + "個 － 白 " + whiteCount + "個</span>";
 		}
 	}
+
 
 	/**
 	 * AIの手番を実行する
@@ -409,6 +414,8 @@ public class CPUOseroServlet extends HttpServlet {
 
 		cui.put(move[0], move[1], stone);
 		cui.reverse(move[0], move[1], stone);
+		request.setAttribute("cpuLastX", move[0]);
+		request.setAttribute("cpuLastY", move[1]);
 		
 		try {
 			TestMoveDAO moveDao = new TestMoveDAO();

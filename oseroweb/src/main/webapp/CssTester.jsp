@@ -9,6 +9,8 @@
 	board[3][3] = 1;  board[3][4] = 1;
 	board[4][3] = 1;  board[4][4] = -1;
 	board[2][3] = 1;
+	board[2][2] = -1; // ★ここに追加（c3に白石を置いて青枠を確認するため）
+
 
 	Map<String, Object> userInfo = new HashMap<>();
 	userInfo.put("userId", "user01");
@@ -76,9 +78,14 @@
 		request.setAttribute("putableArea", putable);
 		request.setAttribute("lastX", 2);
 		request.setAttribute("lastY", 3);
+		request.setAttribute("cpuLastX", 2); // ★追加：CPUが置いた石の青枠確認用
+		request.setAttribute("cpuLastY", 2); // ★追加：c3に白石を置いた想定
 		request.setAttribute("moveLog", "cpu_init".equals(view) ? new ArrayList<String>() : moveLog);
 		request.setAttribute("passLog", "");
-		request.setAttribute("result", "end".equals(view) ? "黒　の勝利です" : "");
+		request.setAttribute("result", "end".equals(view)
+				? "黒　の勝利です<br><span class=\"sub-note\">黒 38個 － 白 26個（12個差）</span>"
+				: "");
+
 		request.setAttribute("rankingList", rankingList);
 
 	} else if ("ranking".equals(view)) {

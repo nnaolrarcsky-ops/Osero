@@ -21,7 +21,15 @@
     window.addEventListener('popstate', function () {
         history.pushState(null, null, location.href);
     });
+
+    // ブラウザの「戻る」等でキャッシュから復元された場合は最新盤面を再読み込みする
+    window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+            location.reload();
+        }
+    });
 </script>
+
 	<%
 	// サーブレットから渡される盤面・基本状態
 	int[][] board = (int[][]) session.getAttribute("board");
@@ -55,6 +63,8 @@
 	boolean[][] putableArea = (boolean[][]) request.getAttribute("putableArea");
 	Integer lastX = (Integer) request.getAttribute("lastX");
 	Integer lastY = (Integer) request.getAttribute("lastY");
+	Integer cpuLastX = (Integer) request.getAttribute("cpuLastX");
+	Integer cpuLastY = (Integer) request.getAttribute("cpuLastY");
 	String result = (String) request.getAttribute("result");
 	boolean isGameEnded = (result != null && !result.trim().isEmpty());
 
@@ -129,32 +139,7 @@
 			</div>
 
 
-			<%-- CPU対戦タブ中身（サーブレットへ cpu, turn, x=99, y=99 等を送信） --%>
-			<div id="pane-cpu" class="mode-body" style="<%= isCpuTab ? "" : "display:none;" %>">
-				<form action="${pageContext.request.contextPath}/CPUOsero" method="get">
-					<input type="hidden" name="x" value="0">
-					<input type="hidden" name="y" value="0">
-					<input type="hidden" name="pass" value="0">
-					<input type="hidden" name="moves" value="0">
-					<input type="hidden" name="isStart" value="true">
 
-					<div class="cpu-row">
-						<label for="cpu-select">CPUの強さ：</label>
-						<select id="cpu-select" name="cpu">
-							<option value="1" <%= (cpu == 1) ? "selected" : "" %>>よわい</option>
-							<option value="3" <%= (cpu == 3 || cpu == 0) ? "selected" : "" %>>ふつう</option>
-							<option value="6" <%= (cpu == 6) ? "selected" : "" %>>つよい</option>
-						</select>
-					</div>
-					<div class="cpu-row">
-						<label for="turn-select">あなたの手番：</label>
-						<select id="turn-select" name="turn">
-							<option value="1" <%= (playerTurn == 1) ? "selected" : "" %>>先　手</option>
-							<option value="-1" <%= (playerTurn == -1) ? "selected" : "" %>>後　手</option>
-						</select>
-					</div>
-					<button type="submit" class="cpu-start-btn">スタート</button>
-				</form>
 			<%-- 簡易全体ランキング（上位5名まで表示） --%>
 			<div class="mini-ranking">
 				<div class="mini-ranking-header">
@@ -206,13 +191,14 @@
 						for (int i = 0; i < 8; i++) {
 						%>
 						<tr>
-							<%
+														<%
 							for (int j = 0; j < 8; j++) {
 								boolean canPut = !isGameEnded && !isBoardLocked && (board[i][j] == 0) && (putableArea == null || putableArea[i][j]);
 								boolean showHint = !isGameEnded && !isBoardLocked && (board[i][j] == 0 && putableArea != null && putableArea[i][j]);
 								boolean isLastPlaced = (lastX != null && lastY != null && lastX == i && lastY == j);
+								boolean isCpuLastPlaced = (cpuLastX != null && cpuLastY != null && cpuLastX == i && cpuLastY == j);
 							%>
-							<td>
+							<td data-x="<%=i%>" data-y="<%=j%>" data-stone="<%=board[i][j]%>">
 								<form action="${pageContext.request.contextPath}<%= targetServlet %>"
 									method="post" class="cell-form">
 									<input type="hidden" name="x" value="<%=i%>">
@@ -226,11 +212,11 @@
 										<%
 										if (board[i][j] == 1) {
 										%>
-											<span class="stone black <%= isLastPlaced ? "last-placed" : "" %>"></span>
+											<span class="stone black <%= isLastPlaced ? "last-placed" : "" %> <%= isCpuLastPlaced ? "cpu-last-placed" : "" %>"></span>
 										<%
 										} else if (board[i][j] == -1) {
 										%>
-											<span class="stone white <%= isLastPlaced ? "last-placed" : "" %>"></span>
+											<span class="stone white <%= isLastPlaced ? "last-placed" : "" %> <%= isCpuLastPlaced ? "cpu-last-placed" : "" %>"></span>
 										<%
 										} else if (showHint) {
 										%>
@@ -243,6 +229,7 @@
 									</button>
 								</form>
 							</td>
+
 							<%
 							}
 							%>
@@ -382,6 +369,72 @@
 	window.addEventListener("DOMContentLoaded", () => {
 		const logBox = document.getElementById("log-box");
 		if (logBox) { logBox.scrollTop = logBox.scrollHeight; }
+		// クリック即時の石配置＆ひっくり返し描画（ラグ解消）
+		const currentTurnStone = <%= stone %>;
+		const dirs = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+
+		document.querySelectorAll(".cell-form").forEach(form => {
+			form.addEventListener("submit", function (e) {
+				// 二重送信防止（既に送信処理中ならブロック）
+				if (form.dataset.submitted === "true") {
+					e.preventDefault();
+					return;
+				}
+				form.dataset.submitted = "true";
+
+				const x = parseInt(form.querySelector('input[name="x"]').value, 10);
+				const y = parseInt(form.querySelector('input[name="y"]').value, 10);
+				if (isNaN(x) || isNaN(y) || x < 0 || x > 7) return;
+
+				// 現在の盤面状態をDOMから読み取り
+				const grid = Array.from({ length: 8 }, () => Array(8).fill(0));
+				document.querySelectorAll(".board td").forEach(td => {
+					const r = parseInt(td.dataset.x, 10);
+					const c = parseInt(td.dataset.y, 10);
+					grid[r][c] = parseInt(td.dataset.stone, 10) || 0;
+				});
+
+				// 既存の強調枠と置けるヒントを消去
+				document.querySelectorAll(".last-placed, .cpu-last-placed").forEach(el => {
+					el.classList.remove("last-placed", "cpu-last-placed");
+				});
+				document.querySelectorAll(".putable-btn").forEach(el => el.remove());
+
+				// クリックしたマスに自分の石（赤枠付き）を即座に配置
+				const colorClass = (currentTurnStone === 1) ? "black" : "white";
+				const targetBtn = form.querySelector(".cell-btn");
+				targetBtn.innerHTML = `<span class="stone ${colorClass} last-placed"></span>`;
+				grid[x][y] = currentTurnStone;
+
+				// 8方向で挟んだ相手の石を即座にひっくり返す
+				dirs.forEach(([dx, dy]) => {
+					let nx = x + dx, ny = y + dy;
+					const toFlip = [];
+					while (nx >= 0 && nx < 8 && ny >= 0 && ny < 8 && grid[nx][ny] === -currentTurnStone) {
+						toFlip.push([nx, ny]);
+						nx += dx;
+						ny += dy;
+					}
+					if (toFlip.length > 0 && nx >= 0 && nx < 8 && ny >= 0 && ny < 8 && grid[nx][ny] === currentTurnStone) {
+						toFlip.forEach(([fx, fy]) => {
+							const td = document.querySelector(`.board td[data-x="${fx}"][data-y="${fy}"]`);
+							const stoneEl = td ? td.querySelector(".stone") : null;
+							if (stoneEl) {
+								stoneEl.classList.remove("black", "white");
+								stoneEl.classList.add(colorClass);
+							}
+						});
+					}
+				});
+
+				// 手番表示を相手側へ仮更新（CPU戦なら思考中表示）
+				const turnColorEl = document.querySelector(".turn-color");
+				if (turnColorEl) {
+					turnColorEl.textContent = (currentTurnStone === 1) ? "白" : "黒";
+				}
+			});
+		});
+		
 
 		// SCR-01-3 タブ切り替え（対局開始済み・ゲーム終了後は盤面ロック状態を維持）
 		const tabPvp = document.getElementById("tab-pvp");
