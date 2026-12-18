@@ -1,4 +1,4 @@
-package osero.model.Mtest;
+package osero.model;
 
 public class checkPass {
 	// 戻り値を boolean に変更した場合
