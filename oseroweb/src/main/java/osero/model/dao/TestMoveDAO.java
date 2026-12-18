@@ -1,4 +1,4 @@
-package osero.model.Mtest.testdao;
+package osero.model.dao;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -7,8 +7,8 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-import osero.model.Mtest.testdto.MoveLogTest;
 import osero.model.db.DbConnection;
+import osero.model.dto.MoveLogTest;
 
 public class TestMoveDAO implements MoveLog {
 	// 棋譜IDを入れると勝手にリードログを貰い、アレイリストに棋譜を入れて返すメソッドを作る

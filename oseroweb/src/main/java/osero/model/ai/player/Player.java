@@ -1,4 +1,4 @@
-package osero.model.Mtest.player;
+package osero.model.ai.player;
 
 public interface Player {
 	public int[] selectPoint(int x, int y);

@@ -10,8 +10,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import osero.model.CuiOsero;
-import osero.model.Mtest.testdao.TestMoveDAO;
-import osero.model.Mtest.testdto.MoveLogTest;
+import osero.model.dao.TestMoveDAO;
+import osero.model.dto.MoveLogTest;
 
 /**
  * Servlet implementation class viewPlayLogServlet

@@ -13,9 +13,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import osero.model.CuiOsero;
-import osero.model.Mtest.testdao.TestGameDAO;
-import osero.model.Mtest.testdao.TestMoveDAO;
-import osero.model.Mtest.testdto.GameLogTest;
 // TODO 追加処理のクラスをここにインポートしていく
 import osero.model.ai.OthelloAI;
 import osero.model.ai.StrongAI;
@@ -25,6 +22,9 @@ import osero.model.ai.StrongAI4;
 import osero.model.ai.StrongAI5;
 import osero.model.ai.StrongAI6;
 import osero.model.ai.WeakAI;
+import osero.model.dao.TestGameDAO;
+import osero.model.dao.TestMoveDAO;
+import osero.model.dto.GameLogTest;
 
 /**
  * オセロのゲーム画面の制御を行うサーブレット
@@ -69,7 +69,7 @@ public class CPUOseroServlet extends HttpServlet {
 
 		// 黒が先手と設定(最初に置かれる石の値を1と設定）
 
-		int stone = 1;
+		int stone = Integer.parseInt(request.getParameter("turn"));
 		int pass = 0;
 
 		// [v0.4.0] 初期盤面における先手が置ける場所・置けない場所の処理
@@ -106,8 +106,22 @@ public class CPUOseroServlet extends HttpServlet {
 		}
 		int moves = 0; 
 		request.setAttribute("moves", moves);
+		int cpu = 0;
+		request.setAttribute("cpuStarted", true);
+		if(request.getParameter("cpu") != null) {
+			cpu = Integer.parseInt(request.getParameter("cpu"));
+		}else {
+			cpu = 3;
+		}
+		int cpustone = -stone;
+		
+		if (stone == -1) {
+			moves++;
+			executeAI(Board, cpustone, request, moves, cpu);
+		}
+		session.setAttribute("cpu", cpu);
 		// JSPにフォワード
-		request.getRequestDispatcher("/WEB-INF/views/CPUOsero.jsp").forward(request, response);
+		request.getRequestDispatcher("/WEB-INF/views/PlayOsero.jsp").forward(request, response);
 	}
 
 	/**
@@ -146,7 +160,6 @@ public class CPUOseroServlet extends HttpServlet {
 		// ここから下にその下を参考にして新しい文を書いていく
 		// cpuの石を確定
 		// 送られてきた石と逆の石がCPUの石になる
-		stone = 1;
 		int cpustone = -stone;
 
 		// cpu対戦かを確認する
@@ -313,6 +326,7 @@ public class CPUOseroServlet extends HttpServlet {
 		request.setAttribute("putableArea", area);
 		request.setAttribute("pass", pass);
 		request.setAttribute("moves", moves);
+		request.setAttribute("cpuStarted", true);
 
 		// [v0.4.0〜v0.6.0] JSP表示用のデータ（パス時のメッセージやゲーム終了のメッセージ）をリクエストに保存する
 		request.setAttribute("moveLog", moveLog);
@@ -320,7 +334,7 @@ public class CPUOseroServlet extends HttpServlet {
 		request.setAttribute("result", result);
 
 		// JSPにフォワードする
-		request.getRequestDispatcher("/WEB-INF/views/CPUOsero.jsp").forward(request, response);
+		request.getRequestDispatcher("/WEB-INF/views/PlayOsero.jsp").forward(request, response);
 	}
 
 	/**

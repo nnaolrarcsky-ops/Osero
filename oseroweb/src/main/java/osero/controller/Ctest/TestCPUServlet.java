@@ -10,7 +10,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import osero.model.CuiOsero;
-import osero.model.Mtest.player.CPULevel3;
+import osero.model.ai.player.CPULevel3;
 
 /**
  * Servlet implementation class TestCPUServlet

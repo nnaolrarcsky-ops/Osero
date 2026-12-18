@@ -17,13 +17,13 @@ public class MoveDao {
 	/**
 	 * 差し手をデータベースに1件追加する（「対局ID」を除外）
 	 */
-	public void addmove(int userId, int gameId, int x, int y) throws SQLException {
-		String sql = "INSERT INTO moves (\"UserID\", \"gameID\", x, y) VALUES (?, ?, ?, ?)";
+	public void addmove(String userId, int gameId, int x, int y) throws SQLException {
+		String sql = "INSERT INTO movelog (\"user_id\", \"game_id\", x, y) VALUES (?, ?, ?, ?)";
 
 		try (Connection con = DbConnection.open();
 				PreparedStatement ps = con.prepareStatement(sql)) {
 
-			ps.setInt(1, userId);
+			ps.setString(1, userId);
 			ps.setInt(2, gameId);
 			ps.setInt(3, x);
 			ps.setInt(4, y);
@@ -37,7 +37,7 @@ public class MoveDao {
 	 */
 	public List<String> readlog(int gameId) throws SQLException {
 		List<String> logList = new ArrayList<>();
-		String sql = "SELECT x, y FROM moves WHERE \"gameID\" = ?";
+		String sql = "SELECT x, y FROM movelog WHERE \"game_id\" = ?";
 
 		try (Connection con = DbConnection.open();
 				PreparedStatement ps = con.prepareStatement(sql)) {
@@ -61,8 +61,8 @@ public class MoveDao {
 	 */
 	public int getNextGameId() throws SQLException {
 		String sql = "SELECT GREATEST("
-				+ "COALESCE((SELECT MAX(\"gameID\") FROM moves), 0), "
-				+ "COALESCE((SELECT MAX(game_id) FROM games), 0)"
+				+ "COALESCE((SELECT MAX(\"game_id\") FROM movelog), 0), "
+				+ "COALESCE((SELECT MAX(game_id) FROM gamelog), 0)"
 				+ ") + 1 AS next_id";
 		
 		try (Connection con = DbConnection.open();
@@ -81,7 +81,7 @@ public class MoveDao {
 	  */
 	public List<int[]> getMoves(int gameId) throws SQLException {
 		List<int[]> moves = new ArrayList<>();
-		String sql = "SELECT x, y FROM moves WHERE \"gameID\" = ? ORDER BY move_id ASC";
+		String sql = "SELECT x, y FROM movelog WHERE \"game_id\" = ? ORDER BY move_id ASC";
 
 		try (Connection con = DbConnection.open();
 				PreparedStatement ps = con.prepareStatement(sql)) {

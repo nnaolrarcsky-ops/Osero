@@ -1,4 +1,4 @@
-package osero.model.Mtest.testdto;
+package osero.model.dto;
 
 public class MoveLogTest {
 	//全ゲームの全手番

@@ -1,4 +1,4 @@
-package osero.model.Mtest.player;
+package osero.model.ai.player;
 
 public interface CPU extends Player {
 	public int[] putLogic(boolean[][] putableArea);

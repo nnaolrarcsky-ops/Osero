@@ -1,4 +1,4 @@
-package osero.model.Mtest.player;
+package osero.model.ai.player;
 
 public class CPULevel1 implements CPU {
 	

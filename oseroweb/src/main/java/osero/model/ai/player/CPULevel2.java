@@ -1,4 +1,4 @@
-package osero.model.Mtest.player;
+package osero.model.ai.player;
 
 import java.util.ArrayList;
 import java.util.List;

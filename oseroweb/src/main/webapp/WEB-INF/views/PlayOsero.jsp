@@ -128,6 +128,33 @@
 				</div>
 			</div>
 
+
+			<%-- CPU対戦タブ中身（サーブレットへ cpu, turn, x=99, y=99 等を送信） --%>
+			<div id="pane-cpu" class="mode-body" style="<%= isCpuTab ? "" : "display:none;" %>">
+				<form action="${pageContext.request.contextPath}/CPUOsero" method="get">
+					<input type="hidden" name="x" value="0">
+					<input type="hidden" name="y" value="0">
+					<input type="hidden" name="pass" value="0">
+					<input type="hidden" name="moves" value="0">
+					<input type="hidden" name="isStart" value="true">
+
+					<div class="cpu-row">
+						<label for="cpu-select">CPUの強さ：</label>
+						<select id="cpu-select" name="cpu">
+							<option value="1" <%= (cpu == 1) ? "selected" : "" %>>よわい</option>
+							<option value="3" <%= (cpu == 3 || cpu == 0) ? "selected" : "" %>>ふつう</option>
+							<option value="6" <%= (cpu == 6) ? "selected" : "" %>>つよい</option>
+						</select>
+					</div>
+					<div class="cpu-row">
+						<label for="turn-select">あなたの手番：</label>
+						<select id="turn-select" name="turn">
+							<option value="1" <%= (playerTurn == 1) ? "selected" : "" %>>先　手</option>
+							<option value="-1" <%= (playerTurn == -1) ? "selected" : "" %>>後　手</option>
+						</select>
+					</div>
+					<button type="submit" class="cpu-start-btn">スタート</button>
+				</form>
 			<%-- 簡易全体ランキング（上位5名まで表示） --%>
 			<div class="mini-ranking">
 				<div class="mini-ranking-header">
@@ -313,8 +340,8 @@
 				<button type="button" id="view-board-btn" class="dialog-action-btn btn-cancel">盤面・ログを見る</button>
 				<% if (isCpuTab) { %>
 					<form action="${pageContext.request.contextPath}/CPUOsero" method="post" style="display:inline;">
-						<input type="hidden" name="x" value="99">
-						<input type="hidden" name="y" value="99">
+						<input type="hidden" name="x" value="0">
+						<input type="hidden" name="y" value="0">
 						<input type="hidden" name="pass" value="0">
 						<input type="hidden" name="moves" value="0">
 						<input type="hidden" name="isStart" value="true">
