@@ -377,7 +377,7 @@
 
 				const colorClass = (currentTurnStone === 1) ? "black" : "white";
 				const targetBtn = form.querySelector(".cell-btn");
-				targetBtn.innerHTML = `<span class="stone ${colorClass} last-placed"></span>`;
+				targetBtn.innerHTML = '<span class="stone ' + colorClass + ' last-placed"></span>';
 				grid[x][y] = currentTurnStone;
 
 				dirs.forEach(([dx, dy]) => {
@@ -390,7 +390,7 @@
 					}
 					if (toFlip.length > 0 && nx >= 0 && nx < 8 && ny >= 0 && ny < 8 && grid[nx][ny] === currentTurnStone) {
 						toFlip.forEach(([fx, fy]) => {
-							const td = document.querySelector(`.board td[data-x="${fx}"][data-y="${fy}"]`);
+							const td = document.querySelector('.board td[data-x="' + fx + '"][data-y="' + fy + '"]');
 							const stoneEl = td ? td.querySelector(".stone") : null;
 							if (stoneEl) {
 								stoneEl.classList.remove("black", "white");
