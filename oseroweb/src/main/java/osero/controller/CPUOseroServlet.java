@@ -71,8 +71,12 @@ public class CPUOseroServlet extends HttpServlet {
 		Board[4][4] = -1; // 白
 
 		// 黒が先手と設定(最初に置かれる石の値を1と設定）
-
-		int stone = Integer.parseInt(request.getParameter("turn"));
+		int stone;
+		if(request.getParameter("turn") != null) {
+			stone = Integer.parseInt(request.getParameter("turn"));
+		}else {
+			stone = 1;
+		}
 		int pass = 0;
 
 		// [v0.4.0] 初期盤面における先手が置ける場所・置けない場所の処理
@@ -139,7 +143,7 @@ public class CPUOseroServlet extends HttpServlet {
 		
 		String action = request.getParameter("action");
 		
-		int stone = (int)request.getAttribute("turn");
+		int stone = Integer.parseInt(request.getParameter("turn"));
 		if ("resign".equals(action)) {
 			String currentTurn = (stone == 1) ? "黒" : "白";
 			String winner = (stone == 1) ? "白" : "黒";
@@ -184,7 +188,7 @@ public class CPUOseroServlet extends HttpServlet {
 		}
 
 		// JSP側から手番の情報を受け取る
-		int stone = Integer.parseInt(request.getParameter("turn"));
+		//int stone = Integer.parseInt(request.getParameter("turn"));
 		int pass = Integer.parseInt(request.getParameter("pass"));
 		int moves = Integer.parseInt(request.getParameter("moves"));
 
