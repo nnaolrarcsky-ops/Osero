@@ -10,7 +10,8 @@ public class DbConnection {
 	}
 	
 	public static Connection open() throws SQLException{
-		String url = System.getenv("OSERO_DB_URL");
+		//String url = System.getenv("OSERO_DB_URL");
+		String url = System.getenv("OSERO_DB_ONLINE_URL");
 		String user = System.getenv("OSERO_DB_USER");
 		String password = System.getenv("OSERO_DB_PASSWORD");
 		
