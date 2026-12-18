@@ -77,7 +77,6 @@
 	%>
 
 
-
 	<div class="wireframe-wrapper">
 		<%-- SCR-01-3：左小窓（交互対戦 / CPU対戦 タブ切り替え） --%>
 		<div class="mode-panel">
