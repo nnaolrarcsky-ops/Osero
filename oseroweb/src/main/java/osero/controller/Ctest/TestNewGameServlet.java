@@ -9,8 +9,8 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import osero.model.Mtest.testdao.TestGameDAO;
-import osero.model.Mtest.testdto.GameLogTest;
+import osero.model.dao.TestGameDAO;
+import osero.model.dto.GameLogTest;
 
 /**
  * Servlet implementation class TestNewGameServlet

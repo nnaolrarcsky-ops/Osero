@@ -13,15 +13,15 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import osero.model.CuiOsero;
-import osero.model.Mtest.testdao.GameLog;
-import osero.model.Mtest.testdao.TestGameDAO;
-import osero.model.Mtest.testdao.TestMoveDAO;
-import osero.model.Mtest.testdto.GameLogTest;
 import osero.model.ai.OthelloAI;
 import osero.model.ai.StrongAI;
 import osero.model.ai.StrongAI2;
 // TODO 追加処理のクラスをここにインポートしていく
 import osero.model.ai.WeakAI;
+import osero.model.dao.GameLog;
+import osero.model.dao.TestGameDAO;
+import osero.model.dao.TestMoveDAO;
+import osero.model.dto.GameLogTest;
 
 /**
  * オセロのゲーム画面の制御を行うサーブレット

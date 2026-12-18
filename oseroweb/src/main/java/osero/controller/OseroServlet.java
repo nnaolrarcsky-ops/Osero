@@ -77,12 +77,17 @@ public class OseroServlet extends HttpServlet {
 			String loginUserId = (String) session.getAttribute("userId");
 			if (loginUserId != null && !loginUserId.isEmpty()) {
 				GameDao gameDao = new GameDao();
-				gameDao.startGame(nextGameId, loginUserId, "guest");
+				gameDao.startGame(loginUserId, "guest");
+			}else {
+				GameDao gameDao = new GameDao();
+				gameDao.startGame("guest01", "guest02");
 			}
 		} catch (SQLException e) {
 			e.printStackTrace();
 			session.setAttribute("gameId", 1);
 		}
+		request.setAttribute("cpu", 0);
+		request.setAttribute("isStated", false);
 		// JSPにフォワード
 		request.getRequestDispatcher("/WEB-INF/views/PlayOsero.jsp").forward(request, response);
 	}
@@ -173,7 +178,10 @@ public class OseroServlet extends HttpServlet {
 
 				Integer gameIdObj = (Integer) session.getAttribute("gameId");
 				int gameId = (gameIdObj != null) ? gameIdObj : 1;
-				int userId = 1;
+				String userId = (String) session.getAttribute("userId");
+				if(userId == null) {
+					userId = "guest01";
+				}
 
 				moveDao.addmove(userId, gameId, x, y);
 			} catch (SQLException e) {

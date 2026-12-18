@@ -1,4 +1,4 @@
-package osero.model.Mtest.testdto;
+package osero.model.dto;
 
 import java.io.Serializable;
 

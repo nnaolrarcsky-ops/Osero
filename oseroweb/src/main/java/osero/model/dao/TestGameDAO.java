@@ -1,4 +1,4 @@
-package osero.model.Mtest.testdao;
+package osero.model.dao;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -6,8 +6,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 
-import osero.model.Mtest.testdto.GameLogTest;
 import osero.model.db.DbConnection;
+import osero.model.dto.GameLogTest;
 
 public class TestGameDAO implements GameLog {
 	public GameLogTest newGame(String user1_id, String user2_id) throws SQLException {

@@ -89,7 +89,7 @@
 			<div id="pane-pvp" class="mode-body" style="<%= !isCpuTab ? "" : "display:none;" %>">
 				<p class="mode-note">1つの画面で黒・白交互に打つモードです。</p>
 				<% if (isCpuTab) { %>
-					<form action="${pageContext.request.contextPath}/CPUOsero" method="get" style="margin-top: 10px;">
+					<form action="${pageContext.request.contextPath}/Osero" method="get" style="margin-top: 10px;">
 						<button type="submit" class="cpu-start-btn">交互対戦に切替</button>
 					</form>
 				<% } %>
@@ -98,9 +98,9 @@
 
 			<%-- CPU対戦タブ中身（サーブレットへ cpu, turn, x=99, y=99 等を送信） --%>
 			<div id="pane-cpu" class="mode-body" style="<%= isCpuTab ? "" : "display:none;" %>">
-				<form action="${pageContext.request.contextPath}/CPUOsero" method="post">
-					<input type="hidden" name="x" value="99">
-					<input type="hidden" name="y" value="99">
+				<form action="${pageContext.request.contextPath}/CPUOsero" method="get">
+					<input type="hidden" name="x" value="0">
+					<input type="hidden" name="y" value="0">
 					<input type="hidden" name="pass" value="0">
 					<input type="hidden" name="moves" value="0">
 					<input type="hidden" name="isStart" value="true">
@@ -276,8 +276,8 @@
 				<button type="button" id="view-board-btn" class="dialog-action-btn btn-cancel">盤面・ログを見る</button>
 				<% if (isCpuTab) { %>
 					<form action="${pageContext.request.contextPath}/CPUOsero" method="post" style="display:inline;">
-						<input type="hidden" name="x" value="99">
-						<input type="hidden" name="y" value="99">
+						<input type="hidden" name="x" value="0">
+						<input type="hidden" name="y" value="0">
 						<input type="hidden" name="pass" value="0">
 						<input type="hidden" name="moves" value="0">
 						<input type="hidden" name="isStart" value="true">

@@ -1,4 +1,4 @@
-package osero.model.Mtest.testdao;
+package osero.model.dao;
 
 import java.util.ArrayList;
 import java.util.List;

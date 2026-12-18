@@ -1,9 +1,9 @@
-package osero.model.Mtest.testdao;
+package osero.model.dao;
 
 import java.sql.SQLException;
 import java.util.List;
 
-import osero.model.Mtest.testdto.GameLogTest;
+import osero.model.dto.GameLogTest;
 
 public interface GameLog {
 	//新規ゲーム開始

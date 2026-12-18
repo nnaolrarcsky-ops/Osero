@@ -1,6 +1,6 @@
-package osero.model.Mtest.testdao;
+package osero.model.dao;
 
-import osero.model.Mtest.testdto.Users;
+import osero.model.dto.Users;
 
 public interface User {
 	public void insertUser(Users user);
