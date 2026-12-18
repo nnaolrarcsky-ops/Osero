@@ -10,17 +10,25 @@ import osero.model.db.DbConnection;
 import osero.model.dto.GameLogTest;
 
 public class TestGameDAO implements GameLog {
+	/*
+	 * ゲーム開始
+	 */
 	public GameLogTest newGame(String user1_id, String user2_id) throws SQLException {
+		//DB接続
 		Connection connection = DbConnection.open();
+		//プリペアステートメント生成
 		PreparedStatement statement = connection.prepareStatement("INSERT INTO gamelog(user1_id, user2_id) VALUES(?, ?)");
+		//代入する変数を代入
 		statement.setString(1, user1_id);
 		statement.setString(2, user2_id);
 		statement.executeUpdate();
 		
+		//生成したゲームを呼び出す
 		statement = connection.prepareStatement("SELECT * FROM gamelog WHERE user1_id = ? AND user2_id = ? ORDER BY game_id DESC LIMIT 1");
 		statement.setString(1, user1_id);
 		statement.setString(2, user2_id);
 		ResultSet rs = statement.executeQuery();
+		//呼び出したゲームをDTOに代入
 		GameLogTest glt = new GameLogTest();
 		while(rs.next()) {
 			glt.setGame_id(rs.getInt("game_id"));
@@ -31,6 +39,7 @@ public class TestGameDAO implements GameLog {
 		}
 		
 		connection.close();
+		//DTOを返却
 		return glt;
 	}
 
