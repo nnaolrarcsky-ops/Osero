@@ -1,4 +1,4 @@
-package osero.model.Mtest;
+package osero.model;
 
 /*
  * put()の後に配置する

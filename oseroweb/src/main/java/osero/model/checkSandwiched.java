@@ -1,26 +1,18 @@
-package osero.model.Mtest;
-/*
- * 盤面配列osero[8][8]と手番stone 1or-1を入力すると
- * 配置できる場所parea[8][8]をbooleanで返すメソッド
- * 
- * 例
- * checkPutableArea c = new checkPutableArea();
-　*　boolean[8][8] parea = c.checkPutableArea(osero, stone);
- */
+package osero.model;
 
-public class checkPutableArea {
+public class checkSandwiched {
 
-	public boolean[][] checkPutableArea(int osero[][], int stone) {
+	public boolean[][] checkSandwiched(int osero[][], int stone) {
 
 		boolean[][] parea = new boolean[8][8];
 
-		int row = 0; // 横方向(x)
-		int col = 0; // 縦方向(y)
+		int row = 0; // 横方向
+		int col = 0; // 縦方向
 
 		for (int j = 0; j < 8; j++) {
-			col = j; // 縦方向(y)
+			col = j; // 縦方向
 			for (int k = 0; k < 8; k++) {
-				row = k; // 横方向(x)
+				row = k; // 横方向
 
 				int[] dx = { -1, -1, -1, 0, 0, 1, 1, 1 };
 				int[] dy = { -1, 0, 1, -1, 1, -1, 0, 1 };
@@ -34,10 +26,6 @@ public class checkPutableArea {
 
 						// 盤面の外なら終了
 						if (nx < 0 || nx >= 8 || ny < 0 || ny >= 8) {
-							break;
-						}
-						// サーチする位置にすでに駒があれば終了
-						if (osero[row][col]!=0) {
 							break;
 						}
 

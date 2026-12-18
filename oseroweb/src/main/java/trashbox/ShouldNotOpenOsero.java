@@ -1,12 +1,12 @@
 package trashbox;
 
 import osero.model.Osero;
-import osero.model.Mtest.View;
-import osero.model.Mtest.checkPass;
-import osero.model.Mtest.checkPutableArea;
-import osero.model.Mtest.checkSandwiched;
-import osero.model.Mtest.put;
-import osero.model.Mtest.reverse;
+import osero.model.View;
+import osero.model.checkPass;
+import osero.model.checkPutableArea;
+import osero.model.checkSandwiched;
+import osero.model.put;
+import osero.model.reverse;
 
 public class ShouldNotOpenOsero implements Osero {
 	

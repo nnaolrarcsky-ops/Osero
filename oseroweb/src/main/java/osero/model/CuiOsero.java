@@ -1,7 +1,5 @@
 package osero.model;
 
-import osero.model.Mtest.View;
-
 public class CuiOsero implements Osero {
 	int[][] osero;
 
@@ -18,7 +16,7 @@ public class CuiOsero implements Osero {
 
 	@Override
 	public void put(int x, int y, int stone) {
-		osero.model.Mtest.put p = new osero.model.Mtest.put();
+		osero.model.put p = new osero.model.put();
 		p.put(osero, null, x, y, stone);
 
 	}
@@ -26,7 +24,7 @@ public class CuiOsero implements Osero {
 	@Override
 	public int[][] reverse(int x, int y, int stone) {
 		// TODO 自動生成されたメソッド・スタブ
-		osero.model.Mtest.reverse r = new osero.model.Mtest.reverse();
+		osero.model.reverse r = new osero.model.reverse();
 		return r.reverse(osero, x, y, stone);
 		
 
@@ -35,14 +33,14 @@ public class CuiOsero implements Osero {
 	@Override
 	public boolean[][] checkSandwiched(int stone) {
 		// TODO 自動生成されたメソッド・スタブ
-		osero.model.Mtest.checkSandwiched c = new osero.model.Mtest.checkSandwiched();
+		osero.model.checkSandwiched c = new osero.model.checkSandwiched();
 		return c.checkSandwiched(osero, stone);
 	}
 
 	@Override
 	public boolean checkPass(int stone) {
 		// TODO 自動生成されたメソッド・スタブ
-		osero.model.Mtest.checkPass cp = new osero.model.Mtest.checkPass();
+		osero.model.checkPass cp = new osero.model.checkPass();
 		return cp.checkPass(osero, stone);
 
 	}
@@ -57,7 +55,7 @@ public class CuiOsero implements Osero {
 	@Override
 	public boolean[][] checkPutableArea(int stone) {
 		// TODO 自動生成されたメソッド・スタブ
-		osero.model.Mtest.checkPutableArea cp = new osero.model.Mtest.checkPutableArea();
+		osero.model.checkPutableArea cp = new osero.model.checkPutableArea();
 		return cp.checkPutableArea(osero, stone);
 	}
 
