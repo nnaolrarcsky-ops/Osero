@@ -151,8 +151,10 @@ public class CPUOseroServlet extends HttpServlet {
 
 		// cpu対戦かを確認する
 
-		//int cpu = Integer.parseInt(request.getParameter("cpu"));// 99の場合ネット対戦
-		int cpu = 5;
+		String cpuParam = request.getParameter("cpu");
+		int cpu = (cpuParam == null || cpuParam.isEmpty())
+		        ? 0 //cpuが入っていなかったり、空だったら0
+		        : Integer.parseInt(cpuParam);
 		// プレイヤーが石を置く
 
 		// CPU対戦で白番スタートの場合はx,yに99が入る
@@ -235,7 +237,7 @@ public class CPUOseroServlet extends HttpServlet {
 				// CPUが石を置く処理
 				// AIがパスする必要があるか確認
 				moves++;
-				executeAI(Board, cpustone, request, moves);
+				executeAI(Board, cpustone, request, moves, cpu);
 				
 
 				// *****************
@@ -256,7 +258,7 @@ public class CPUOseroServlet extends HttpServlet {
 					// CPUが石を置く処理
 					// *****************
 					moves++;
-					executeAI(Board, cpustone, request, moves);
+					executeAI(Board, cpustone, request, moves , cpu);
 
 					// CPUが置けたので連続パスをリセット
 					pass = 0;
@@ -350,9 +352,38 @@ public class CPUOseroServlet extends HttpServlet {
 	/**
 	 * AIの手番を実行する
 	 */
-	private boolean executeAI(int[][] board, int stone, HttpServletRequest request, int moves) {
-
-		int[] move = strongAI6.selectBestMove(board, stone);
+	private boolean executeAI(int[][] board, int stone, HttpServletRequest request, int moves , int cpu) {
+		
+		int[] move = strongAI6.selectBestMove(board, stone);//とりあえず一番強いのを初期値
+		
+		switch(cpu) {
+			
+			case 1:
+				move = strongAI.selectBestMove(board, stone);
+				break;
+			case 2:
+				move = strongAI2.selectBestMove(board, stone);
+				break;
+			case 3:
+				move = strongAI3.selectBestMove(board, stone);
+				break;
+			case 4:
+				move = strongAI4.selectBestMove(board, stone);
+				break;
+			case 5:
+				move = strongAI5.selectBestMove(board, stone);
+				break;
+			case 6:
+				move = strongAI6.selectBestMove(board, stone);
+				break;
+			default:
+				move = strongAI6.selectBestMove(board, stone);
+				break;
+		
+		
+		}
+		
+		
 
 		// 置ける場所がなければパス
 		if (move == null) {
