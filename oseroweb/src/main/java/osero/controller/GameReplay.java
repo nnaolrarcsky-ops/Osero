@@ -113,7 +113,7 @@ public class GameReplay extends HttpServlet {
 		request.setAttribute("nextMove", moves++);
 
 		// JSPにフォワード
-		request.getRequestDispatcher("/TestReplay.jsp").forward(request, response);
+		request.getRequestDispatcher("WEB-INF/views/GameReplay.jsp").forward(request, response);
 	}
 
 	protected void doPost(HttpServletRequest request, HttpServletResponse response)
