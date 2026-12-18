@@ -1,4 +1,4 @@
-package osero.controller.Ctest;
+/*package osero.controller.Ctest;
 
 import osero.model.Mtest.ShouldNotOpenOsero;
 
@@ -23,3 +23,4 @@ public class TestPass {
 	}
 
 }
+*/

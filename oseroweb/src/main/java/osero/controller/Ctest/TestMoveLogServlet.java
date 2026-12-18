@@ -11,8 +11,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import osero.model.CuiOsero;
-import osero.model.dao.GameLog;
-import osero.model.dao.TestGameDAO;
 import osero.model.dao.TestMoveDAO;
 import osero.model.dto.GameLogTest;
 
@@ -76,15 +74,15 @@ public class TestMoveLogServlet extends HttpServlet {
     		session.setAttribute("board", Board);
     		
     		// 1ゲームごとに新しい対局ID・gameIDを発行し,セッションに保存
-    		try {
-    			GameLog gameDAO = new TestGameDAO();
-    			GameLogTest glt =  gameDAO.newGame(1, 2);
-    			session.setAttribute("game", glt);
-    		} catch (SQLException e) {
-    			e.printStackTrace();
-    			session.setAttribute("game", null);
-    		}
-    		
+			/*    		try {
+			    			GameLog gameDAO = new TestGameDAO();
+			    			//GameLogTest glt =  gameDAO.newGame(1, 2);
+			    			//session.setAttribute("game", glt);
+			    		} catch (SQLException e) {
+			    			e.printStackTrace();
+			    			session.setAttribute("game", null);
+			    		}
+			    		*/
     		// JSPにフォワード
     		request.getRequestDispatcher("/TestMoveLog.jsp").forward(request, response);
     	}
