@@ -103,7 +103,7 @@
 				<div id="pane-pvp" class="mode-body" style="<%= !isCpuTab ? "" : "display:none;" %>">
 					<p class="mode-note">1つの画面で黒・白交互に打つモードです。</p>
 					<% if (isCpuTab) { %>
-						<form action="${pageContext.request.contextPath}/Osero" method="get" style="margin-top: 10px;">
+						<form action="${pageContext.request.contextPath}/CPUOsero" method="get" style="margin-top: 10px;">
 							<button type="submit" class="cpu-start-btn">交互対戦に切替</button>
 						</form>
 					<% } %>
