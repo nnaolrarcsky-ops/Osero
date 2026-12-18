@@ -1,4 +1,5 @@
-	<%@ page language="java" contentType="text/html; charset=UTF-8"
+
+<%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"%>
 <%@ page import="java.util.List, java.util.Map"%>
 <%!private static String esc(String v) {
@@ -29,7 +30,15 @@ if (userInfo != null) {
 	nickname = String.valueOf(userInfo.get("nickname"));
 }
 String winRate = (played > 0) ? String.format("%.1f %%", wins * 100.0 / played) : "-";
+
+// 自身の順位を取得（request属性 "myRank" または userInfo内の "rank" から取得）
+Object rankObj = request.getAttribute("myRank");
+if (rankObj == null && userInfo != null)
+	rankObj = userInfo.get("rank");
+String myRankText = (rankObj != null) ? rankObj + " 位" : "-";
 %>
+
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -68,6 +77,7 @@ String winRate = (played > 0) ? String.format("%.1f %%", wins * 100.0 / played) 
 							<dt>ニックネーム：</dt>
 							<dd><%=esc(nickname)%></dd>
 						</div>
+
 						<%-- パスワードは表示しない（秘匿） --%>
 						<div class="item">
 							<dt>パスワード：</dt>
@@ -95,7 +105,14 @@ String winRate = (played > 0) ? String.format("%.1f %%", wins * 100.0 / played) 
 							<dt>勝 率：</dt>
 							<dd><%=winRate%></dd>
 						</div>
+						<div class="item">
+							<dt>現在の順位：</dt>
+							<dd>
+								<strong><%=esc(myRankText)%></strong>
+							</dd>
+						</div>
 					</dl>
+
 				</div>
 
 				<%-- 右：棋譜記録（選んで「棋譜を確認する」で SCR-04 へ） --%>
@@ -141,8 +158,10 @@ String winRate = (played > 0) ? String.format("%.1f %%", wins * 100.0 / played) 
 						</div>
 
 						<div class="records-actions">
+							<a href="${pageContext.request.contextPath}/Ranking#my-rank" class="dialog-action-btn btn-rank-jump">ランキングで自分の位置を見る</a>
 							<button type="submit" class="dialog-action-btn">棋譜を確認する</button>
 						</div>
+
 					</form>
 				</div>
 			</div>
