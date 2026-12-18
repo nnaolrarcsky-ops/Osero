@@ -76,7 +76,6 @@
 	String targetServlet = isCpuTab ? "/CPUOsero" : "/Osero";
 	%>
 
-	%>
 
 	<div class="wireframe-wrapper">
 		<%-- SCR-01-3：左小窓（交互対戦 / CPU対戦 タブ切り替え） --%>
@@ -95,6 +94,7 @@
 					</form>
 				<% } %>
 			</div>
+
 
 			<%-- CPU対戦タブ中身（サーブレットへ cpu, turn, x=99, y=99 等を送信） --%>
 			<div id="pane-cpu" class="mode-body" style="<%= isCpuTab ? "" : "display:none;" %>">
@@ -273,16 +273,22 @@
 		<div class="dialog-body">
 			<p id="result-text" class="result-message"><%= (result != null) ? result : "" %></p>
 			<div class="dialog-buttons">
-				<form action="${pageContext.request.contextPath}<%= targetServlet %>" method="post" style="display:inline;">
-					<input type="hidden" name="action" value="resign">
-					<input type="hidden" name="turn" value="<%=stone%>">
-					<input type="hidden" name="cpu" value="<%=cpu%>">
-					<input type="hidden" name="playerTurn" value="<%=playerTurn%>">
-					<button type="submit" id="confirm-resign-btn" class="dialog-action-btn btn-resign-confirm">投了　する</button>
-				</form>
-				<button type="button" id="cancel-resign-btn" class="dialog-action-btn btn-cancel">キャンセル</button>
+				<button type="button" id="view-board-btn" class="dialog-action-btn btn-cancel">盤面・ログを見る</button>
+				<% if (isCpuTab) { %>
+					<form action="${pageContext.request.contextPath}/CPUOsero" method="post" style="display:inline;">
+						<input type="hidden" name="x" value="99">
+						<input type="hidden" name="y" value="99">
+						<input type="hidden" name="pass" value="0">
+						<input type="hidden" name="moves" value="0">
+						<input type="hidden" name="isStart" value="true">
+						<input type="hidden" name="cpu" value="<%=cpu%>">
+						<input type="hidden" name="turn" value="<%=playerTurn%>">
+						<button type="submit" class="dialog-action-btn btn-restart">再戦　する</button>
+					</form>
+				<% } else { %>
+					<a href="${pageContext.request.contextPath}/Osero" class="dialog-action-btn btn-restart">再戦　する</a>
+				<% } %>
 			</div>
-
 		</div>
 	</dialog>
 
@@ -295,15 +301,18 @@
 				<span class="sub-note">（相手の勝利となります）</span>
 			</p>
 			<div class="dialog-buttons">
-				<form action="${pageContext.request.contextPath}/Osero" method="post" style="display:inline;">
+				<form action="${pageContext.request.contextPath}<%= targetServlet %>" method="post" style="display:inline;">
 					<input type="hidden" name="action" value="resign">
 					<input type="hidden" name="turn" value="<%=stone%>">
+					<input type="hidden" name="cpu" value="<%=cpu%>">
+					<input type="hidden" name="playerTurn" value="<%=playerTurn%>">
 					<button type="submit" id="confirm-resign-btn" class="dialog-action-btn btn-resign-confirm">投了　する</button>
 				</form>
 				<button type="button" id="cancel-resign-btn" class="dialog-action-btn btn-cancel">キャンセル</button>
 			</div>
 		</div>
 	</dialog>
+
 
 		<script type="text/javascript" defer="defer">
 	window.addEventListener("DOMContentLoaded", () => {
