@@ -283,12 +283,16 @@ public class OseroServlet extends HttpServlet {
 			}
 		}
 
+		int diff = Math.abs(blackCount - whiteCount);
+		String scoreDetail = "<br><span class=\"sub-note\">黒 " + blackCount + "個 － 白 " + whiteCount + "個（" + diff + "個差）</span>";
+
 		if (blackCount > whiteCount) {
-			return "黒　の勝利です";
+			return "黒　の勝利です" + scoreDetail;
 		} else if (whiteCount > blackCount) {
-			return "白　の勝利です";
+			return "白　の勝利です" + scoreDetail;
 		} else {
-			return "引き分けです";
+			return "引き分けです<br><span class=\"sub-note\">黒 " + blackCount + "個 － 白 " + whiteCount + "個</span>";
 		}
 	}
+
 }

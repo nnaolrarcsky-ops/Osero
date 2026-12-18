@@ -86,7 +86,15 @@
 					</tbody>
 				</table>
 			</div>
+
+			<%-- ログイン中のみ表示：情報確認画面（SCR-03）へ戻るボタン --%>
+			<% if (loginUserId != null && !loginUserId.isEmpty()) { %>
+				<div class="records-actions">
+					<a href="${pageContext.request.contextPath}/UserPage" class="dialog-action-btn btn-rank-jump">情報確認画面に戻る</a>
+				</div>
+			<% } %>
 		</div>
 	</div>
 </body>
 </html>
+
