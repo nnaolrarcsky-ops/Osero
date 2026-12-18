@@ -4,7 +4,7 @@
 	String view = request.getParameter("view");
 	if (view == null) view = "play";
 
-	// --- ダミーデータ準備 ---
+	// --- 共通ダミーデータ準備 ---
 	int[][] board = new int[8][8];
 	board[3][3] = 1;  board[3][4] = 1;
 	board[4][3] = 1;  board[4][4] = -1;
@@ -17,7 +17,26 @@
 	userInfo.put("wins", 7);
 	userInfo.put("loses", 5);
 
-	// v2.0.0仕様（a1〜h8座標形式）のダミーログ
+	// ランキング用ダミーデータ（簡易ランキング＆ランキング画面共通）
+	List<Map<String, Object>> rankingList = new ArrayList<>();
+	String[][] rankSeeds = {
+		{"king99", "オセロ王", "25", "3", "28"},
+		{"user01", "オセロ太郎", "7", "5", "12"},
+		{"shiro_chan", "白石マスター", "6", "6", "12"},
+		{"kuro_san", "黒石ビギナー", "4", "8", "12"},
+		{"guest05", "チャレンジャー", "2", "10", "12"},
+		{"rookie", "見習いプレイヤー", "1", "5", "6"}
+	};
+	for (String[] s : rankSeeds) {
+		Map<String, Object> r = new HashMap<>();
+		r.put("userId", s[0]);
+		r.put("nickname", s[1]);
+		r.put("wins", Integer.parseInt(s[2]));
+		r.put("loses", Integer.parseInt(s[3]));
+		r.put("gamesPlayed", Integer.parseInt(s[4]));
+		rankingList.add(r);
+	}
+
 	List<String> moveLog = Arrays.asList(
 		"-（1手目）黒 がd3に置きました",
 		"-（2手目）白 がc3に置きました",
@@ -26,7 +45,7 @@
 	);
 
 	// ログイン状態切り替え
-	if ("login".equals(view) || "cpu_play".equals(view) || "end".equals(view)) {
+	if ("login".equals(view) || "cpu_play".equals(view) || "end".equals(view) || "ranking".equals(view)) {
 		session.setAttribute("userId", "user01");
 		session.setAttribute("userInfo", userInfo);
 		request.setAttribute("userInfo", userInfo);
@@ -60,6 +79,10 @@
 		request.setAttribute("moveLog", "cpu_init".equals(view) ? new ArrayList<String>() : moveLog);
 		request.setAttribute("passLog", "");
 		request.setAttribute("result", "end".equals(view) ? "黒　の勝利です" : "");
+		request.setAttribute("rankingList", rankingList);
+
+	} else if ("ranking".equals(view)) {
+		request.setAttribute("rankingList", rankingList);
 
 	} else if ("user".equals(view)) {
 		request.setAttribute("userInfo", userInfo);
@@ -67,7 +90,7 @@
 		for (int i = 1; i <= 6; i++) {
 			Map<String, Object> k = new HashMap<>();
 			k.put("gameId", i);
-			k.put("playedAt", "2026/12/17 15:0" + i);
+			k.put("playedAt", "2026/12/18 11:0" + i);
 			k.put("result", (i % 2 == 1) ? "勝ち" : "負け");
 			kifuList.add(k);
 		}
@@ -82,18 +105,20 @@
 		request.setAttribute("lastY", 3);
 		request.setAttribute("textArea", String.join("\n", moveLog));
 		request.setAttribute("userInfo", userInfo);
-		request.setAttribute("kifuInfo", "2026/12/17 15:01 対局（全2手）");
+		request.setAttribute("kifuInfo", "2026/12/18 11:01 対局（全2手）");
 		request.setAttribute("gameId", 1);
 	}
 %>
 
-<%-- 対象JSPの読み込み（※ファイル名が異なる場合はここだけ変更） --%>
+<%-- 対象JSPの読み込み --%>
 <% if ("register".equals(view)) { %>
 	<jsp:include page="/WEB-INF/views/Register.jsp" />
 <% } else if ("user".equals(view)) { %>
 	<jsp:include page="/WEB-INF/views/UserPage.jsp" />
 <% } else if ("replay".equals(view)) { %>
 	<jsp:include page="/WEB-INF/views/GameReplay.jsp" />
+<% } else if ("ranking".equals(view)) { %>
+	<jsp:include page="/WEB-INF/views/Ranking.jsp" />
 <% } else { %>
 	<jsp:include page="/WEB-INF/views/PlayOsero.jsp" />
 <% } %>
@@ -125,4 +150,5 @@
 	<a href="CssTester.jsp?view=register" class="<%= "register".equals(view) ? "active" : "" %>">SCR-02 新規登録</a>
 	<a href="CssTester.jsp?view=user" class="<%= "user".equals(view) ? "active" : "" %>">SCR-03 情報確認</a>
 	<a href="CssTester.jsp?view=replay" class="<%= "replay".equals(view) ? "active" : "" %>">SCR-04 棋譜閲覧</a>
+	<a href="CssTester.jsp?view=ranking" class="<%= "ranking".equals(view) ? "active" : "" %>">ランキング</a>
 </div>

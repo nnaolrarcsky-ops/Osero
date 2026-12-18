@@ -74,56 +74,93 @@
 	boolean isCpuTab = (cpu != 0);
 	boolean isBoardLocked = (isCpuTab && !cpuStarted);
 	String targetServlet = isCpuTab ? "/CPUOsero" : "/Osero";
+
+	// 簡易ランキング用リスト（上位表示用）
+	List<Map<String, Object>> rankingList = (List<Map<String, Object>>) request.getAttribute("rankingList");
+	if (rankingList == null) rankingList = (List<Map<String, Object>>) session.getAttribute("rankingList");
 	%>
 
-
 	<div class="wireframe-wrapper">
-		<%-- SCR-01-3：左小窓（交互対戦 / CPU対戦 タブ切り替え） --%>
-		<div class="mode-panel">
-			<div class="mode-tabs">
-				<button type="button" id="tab-pvp" class="mode-tab <%= !isCpuTab ? "active" : "" %>">交互対戦</button>
-				<button type="button" id="tab-cpu" class="mode-tab <%= isCpuTab ? "active" : "" %>">CPU対戦</button>
+		<%-- 左側カラム：上＝対戦モード切替（SCR-01-3）、下＝簡易ランキング --%>
+		<div class="side-left-column">
+			<div class="mode-panel">
+				<div class="mode-tabs">
+					<button type="button" id="tab-pvp" class="mode-tab <%= !isCpuTab ? "active" : "" %>">交互対戦</button>
+					<button type="button" id="tab-cpu" class="mode-tab <%= isCpuTab ? "active" : "" %>">CPU対戦</button>
+				</div>
+
+				<%-- 交互対戦タブ中身 --%>
+				<div id="pane-pvp" class="mode-body" style="<%= !isCpuTab ? "" : "display:none;" %>">
+					<p class="mode-note">1つの画面で黒・白交互に打つモードです。</p>
+					<% if (isCpuTab) { %>
+						<form action="${pageContext.request.contextPath}/Osero" method="get" style="margin-top: 10px;">
+							<button type="submit" class="cpu-start-btn">交互対戦に切替</button>
+						</form>
+					<% } %>
+				</div>
+
+				<%-- CPU対戦タブ中身（サーブレットへ cpu, turn, x=99, y=99 等を送信） --%>
+				<div id="pane-cpu" class="mode-body" style="<%= isCpuTab ? "" : "display:none;" %>">
+					<form action="${pageContext.request.contextPath}/CPUOsero" method="post">
+						<input type="hidden" name="x" value="99">
+						<input type="hidden" name="y" value="99">
+						<input type="hidden" name="pass" value="0">
+						<input type="hidden" name="moves" value="0">
+						<input type="hidden" name="isStart" value="true">
+
+						<div class="cpu-row">
+							<label for="cpu-select">CPUの強さ：</label>
+							<select id="cpu-select" name="cpu">
+								<option value="1" <%= (cpu == 1) ? "selected" : "" %>>よわい</option>
+								<option value="3" <%= (cpu == 3 || cpu == 0) ? "selected" : "" %>>ふつう</option>
+								<option value="6" <%= (cpu == 6) ? "selected" : "" %>>つよい</option>
+							</select>
+						</div>
+						<div class="cpu-row">
+							<label for="turn-select">あなたの手番：</label>
+							<select id="turn-select" name="turn">
+								<option value="1" <%= (playerTurn == 1) ? "selected" : "" %>>先　手</option>
+								<option value="-1" <%= (playerTurn == -1) ? "selected" : "" %>>後　手</option>
+							</select>
+						</div>
+						<button type="submit" class="cpu-start-btn">スタート</button>
+					</form>
+				</div>
 			</div>
 
-			<%-- 交互対戦タブ中身 --%>
-			<div id="pane-pvp" class="mode-body" style="<%= !isCpuTab ? "" : "display:none;" %>">
-				<p class="mode-note">1つの画面で黒・白交互に打つモードです。</p>
-				<% if (isCpuTab) { %>
-					<form action="${pageContext.request.contextPath}/CPUOsero" method="get" style="margin-top: 10px;">
-						<button type="submit" class="cpu-start-btn">交互対戦に切替</button>
-					</form>
+			<%-- 簡易全体ランキング（上位5名まで表示） --%>
+			<div class="mini-ranking">
+				<div class="mini-ranking-header">
+					<span>全体ランキング</span>
+					<a href="${pageContext.request.contextPath}/Ranking">詳細 &gt;</a>
+				</div>
+				<% if (rankingList == null || rankingList.isEmpty()) { %>
+					<p class="mini-ranking-empty">データがありません</p>
+				<% } else { %>
+					<ul class="mini-ranking-list">
+						<%
+						int limit = Math.min(rankingList.size(), 5);
+						for (int idx = 0; idx < limit; idx++) {
+							Map<String, Object> r = rankingList.get(idx);
+							String rName = (r.get("nickname") != null) ? String.valueOf(r.get("nickname")) : String.valueOf(r.get("userId"));
+							Object winsObj = r.get("wins");
+							int rWins = (winsObj instanceof Number) ? ((Number) winsObj).intValue() : 0;
+							String topClass = (idx == 0) ? "top-1" : (idx == 1) ? "top-2" : (idx == 2) ? "top-3" : "";
+						%>
+						<li>
+							<span class="mini-rank-num <%= topClass %>"><%= idx + 1 %>位</span>
+							<span class="mini-rank-name"><%= esc(rName) %></span>
+							<span class="mini-rank-score"><%= rWins %>勝</span>
+						</li>
+						<% } %>
+					</ul>
 				<% } %>
 			</div>
-
-
-			<%-- CPU対戦タブ中身（サーブレットへ cpu, turn, x=99, y=99 等を送信） --%>
-			<div id="pane-cpu" class="mode-body" style="<%= isCpuTab ? "" : "display:none;" %>">
-				<form action="${pageContext.request.contextPath}/CPUOsero" method="post">
-					<input type="hidden" name="x" value="99">
-					<input type="hidden" name="y" value="99">
-					<input type="hidden" name="pass" value="0">
-					<input type="hidden" name="moves" value="0">
-					<input type="hidden" name="isStart" value="true">
-
-					<div class="cpu-row">
-						<label for="cpu-select">CPUの強さ：</label>
-						<select id="cpu-select" name="cpu">
-							<option value="1" <%= (cpu == 1) ? "selected" : "" %>>よわい</option>
-							<option value="3" <%= (cpu == 3 || cpu == 0) ? "selected" : "" %>>ふつう</option>
-							<option value="6" <%= (cpu == 6) ? "selected" : "" %>>つよい</option>
-						</select>
-					</div>
-					<div class="cpu-row">
-						<label for="turn-select">あなたの手番：</label>
-						<select id="turn-select" name="turn">
-							<option value="1" <%= (playerTurn == 1) ? "selected" : "" %>>先　手</option>
-							<option value="-1" <%= (playerTurn == -1) ? "selected" : "" %>>後　手</option>
-						</select>
-					</div>
-					<button type="submit" class="cpu-start-btn">スタート</button>
-				</form>
-			</div>
 		</div>
+
+
+
+
 
 		<%-- 中央：8x8 盤面（上：a〜h、左：1〜8 座標付き） --%>
 		<div class="left-column">
