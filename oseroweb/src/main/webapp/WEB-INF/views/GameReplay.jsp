@@ -50,7 +50,7 @@
 <meta charset="UTF-8">
 <title>棋譜閲覧</title>
 <link rel="stylesheet"
-	href="${pageContext.request.contextPath}/css/osero.css">
+	href="${pageContext.request.contextPath}/css/osero.css?v=2.0">
 </head>
 <body>
 	<%-- SCR-04：棋譜閲覧画面（基本は対局画面と同じ外観。盤面は操作不可） --%>
@@ -67,34 +67,47 @@
 				<a class="back-btn" href="${pageContext.request.contextPath}/UserPage">情報確認<br>画面に戻る</a>
 			</div>
 
-			<%-- 中央：盤面（置石の強調表示は対局画面と同じ） --%>
+			<%-- 中央：盤面（上：a〜h、左：1〜8 座標付き） --%>
 			<div class="left-column">
-				<table class="board">
-					<%
-					for (int i = 0; i < 8; i++) {
-					%>
-					<tr>
-						<%
-						for (int j = 0; j < 8; j++) {
-							int v = board[i][j];
-							boolean isLast = (lastX != null && lastY != null && lastX == i && lastY == j);
-						%>
-						<td>
-							<% if (v == 1) { %>
-								<span class="stone black <%= isLast ? "last-placed" : "" %>"></span>
-							<% } else if (v == -1) { %>
-								<span class="stone white <%= isLast ? "last-placed" : "" %>"></span>
-							<% } %>
-						</td>
-						<%
-						}
-						%>
-					</tr>
-					<%
-					}
-					%>
-				</table>
+				<div class="board-with-coords">
+					<div class="coord-top">
+						<span>a</span><span>b</span><span>c</span><span>d</span>
+						<span>e</span><span>f</span><span>g</span><span>h</span>
+					</div>
+					<div class="coord-body">
+						<div class="coord-left">
+							<span>1</span><span>2</span><span>3</span><span>4</span>
+							<span>5</span><span>6</span><span>7</span><span>8</span>
+						</div>
+						<table class="board">
+							<%
+							for (int i = 0; i < 8; i++) {
+							%>
+							<tr>
+								<%
+								for (int j = 0; j < 8; j++) {
+									int v = board[i][j];
+									boolean isLast = (lastX != null && lastY != null && lastX == i && lastY == j);
+								%>
+								<td>
+									<% if (v == 1) { %>
+										<span class="stone black <%= isLast ? "last-placed" : "" %>"></span>
+									<% } else if (v == -1) { %>
+										<span class="stone white <%= isLast ? "last-placed" : "" %>"></span>
+									<% } %>
+								</td>
+								<%
+								}
+								%>
+							</tr>
+							<%
+							}
+							%>
+						</table>
+					</div>
+				</div>
 			</div>
+
 
 			<%-- 右：UIエリア（対局画面と同じ並び：情報欄 → 手番 → ログ） --%>
 			<div class="right-column">

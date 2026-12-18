@@ -70,8 +70,12 @@
 	List<String> moveLog = (List<String>) request.getAttribute("moveLog");
 	if (moveLog == null) moveLog = (List<String>) session.getAttribute("moveLog");
 
+
 	boolean isCpuTab = (cpu != 0);
 	boolean isBoardLocked = (isCpuTab && !cpuStarted);
+	String targetServlet = isCpuTab ? "/CPUOsero" : "/Osero";
+	%>
+
 	%>
 
 	<div class="wireframe-wrapper">
@@ -123,57 +127,70 @@
 
 		<%-- 中央：8x8 盤面（上：a〜h、左：1〜8 座標付き） --%>
 		<div class="left-column">
-			<table class="board">
-				<%
-				for (int i = 0; i < 8; i++) {
-				%>
-				<tr>
-					<%
-					for (int j = 0; j < 8; j++) {
-						boolean canPut = !isGameEnded && (board[i][j] == 0) && (putableArea == null || putableArea[i][j]);
-						boolean showHint = !isGameEnded && (board[i][j] == 0 && putableArea != null && putableArea[i][j]);
-						boolean isLastPlaced = (lastX != null && lastY != null && lastX == i && lastY == j);
-					%>
-					<td>
-						<form action="${pageContext.request.contextPath}/Osero"
-							method="post" class="cell-form">
-							<input type="hidden" name="x" value="<%=i%>">
-							<input type="hidden" name="y" value="<%=j%>">
-							<input type="hidden" name="turn" value="<%=stone%>">
-							<input type="hidden" name="pass" value="<%=pass%>">
-							<% if (moves != null) { %><input type="hidden" name="moves" value="<%=moves%>"><% } %>
+			<div class="board-with-coords">
+				<div class="coord-top">
+					<span>a</span><span>b</span><span>c</span><span>d</span>
+					<span>e</span><span>f</span><span>g</span><span>h</span>
+				</div>
+				<div class="coord-body">
+					<div class="coord-left">
+						<span>1</span><span>2</span><span>3</span><span>4</span>
+						<span>5</span><span>6</span><span>7</span><span>8</span>
+					</div>
+					<table class="board">
+						<%
+						for (int i = 0; i < 8; i++) {
+						%>
+						<tr>
+							<%
+							for (int j = 0; j < 8; j++) {
+								boolean canPut = !isGameEnded && !isBoardLocked && (board[i][j] == 0) && (putableArea == null || putableArea[i][j]);
+								boolean showHint = !isGameEnded && !isBoardLocked && (board[i][j] == 0 && putableArea != null && putableArea[i][j]);
+								boolean isLastPlaced = (lastX != null && lastY != null && lastX == i && lastY == j);
+							%>
+							<td>
+								<form action="${pageContext.request.contextPath}<%= targetServlet %>"
+									method="post" class="cell-form">
+									<input type="hidden" name="x" value="<%=i%>">
+									<input type="hidden" name="y" value="<%=j%>">
+									<input type="hidden" name="turn" value="<%=stone%>">
+									<input type="hidden" name="pass" value="<%=pass%>">
+									<input type="hidden" name="moves" value="<%=moves%>">
+									<input type="hidden" name="cpu" value="<%=cpu%>">
 
-							<button type="submit" class="cell-btn" <%= (!canPut) ? "disabled" : "" %>>
-								<%
-								if (board[i][j] == 1) {
-								%>
-									<span class="stone black <%= isLastPlaced ? "last-placed" : "" %>"></span>
-								<%
-								} else if (board[i][j] == -1) {
-								%>
-									<span class="stone white <%= isLastPlaced ? "last-placed" : "" %>"></span>
-								<%
-								} else if (showHint) {
-								%>
-									<%-- 置ける場所：黄色系の半透明角丸四角 ＋ 中央に手番色のポッチ --%>
-									<span class="putable-btn">
-										<span class="putable-dot <%= (stone == 1) ? "black" : "white" %>"></span>
-									</span>
-								<%
-								}
-								%>
-							</button>
-						</form>
-					</td>
-					<%
-					}
-					%>
-				</tr>
-				<%
-				}
-				%>
-			</table>
+									<button type="submit" class="cell-btn" <%= (!canPut) ? "disabled" : "" %>>
+										<%
+										if (board[i][j] == 1) {
+										%>
+											<span class="stone black <%= isLastPlaced ? "last-placed" : "" %>"></span>
+										<%
+										} else if (board[i][j] == -1) {
+										%>
+											<span class="stone white <%= isLastPlaced ? "last-placed" : "" %>"></span>
+										<%
+										} else if (showHint) {
+										%>
+											<span class="putable-btn">
+												<span class="putable-dot <%= (stone == 1) ? "black" : "white" %>"></span>
+											</span>
+										<%
+										}
+										%>
+									</button>
+								</form>
+							</td>
+							<%
+							}
+							%>
+						</tr>
+						<%
+						}
+						%>
+					</table>
+				</div>
+			</div>
 		</div>
+
 
 		<%-- 右側：UIエリア（小窓 → 手番表示 → ログ欄 → 投了/結果ボタン） --%>
 		<div class="right-column">
@@ -256,22 +273,16 @@
 		<div class="dialog-body">
 			<p id="result-text" class="result-message"><%= (result != null) ? result : "" %></p>
 			<div class="dialog-buttons">
-				<button type="button" id="view-board-btn" class="dialog-action-btn btn-cancel">盤面・ログを見る</button>
-				<% if (isCpuTab) { %>
-					<form action="${pageContext.request.contextPath}/CPUOsero" method="post" style="margin: 0;">
-						<input type="hidden" name="x" value="99">
-						<input type="hidden" name="y" value="99">
-						<input type="hidden" name="pass" value="0">
-						<input type="hidden" name="moves" value="0">
-						<input type="hidden" name="isStart" value="true">
-						<input type="hidden" name="cpu" value="<%= cpu %>">
-						<input type="hidden" name="turn" value="<%= playerTurn %>">
-						<button type="submit" class="dialog-action-btn">再戦　する</button>
-					</form>
-				<% } else { %>
-					<button type="button" class="dialog-action-btn" onclick="location.href='${pageContext.request.contextPath}/CPUOsero'">再戦　する</button>
-				<% } %>
+				<form action="${pageContext.request.contextPath}<%= targetServlet %>" method="post" style="display:inline;">
+					<input type="hidden" name="action" value="resign">
+					<input type="hidden" name="turn" value="<%=stone%>">
+					<input type="hidden" name="cpu" value="<%=cpu%>">
+					<input type="hidden" name="playerTurn" value="<%=playerTurn%>">
+					<button type="submit" id="confirm-resign-btn" class="dialog-action-btn btn-resign-confirm">投了　する</button>
+				</form>
+				<button type="button" id="cancel-resign-btn" class="dialog-action-btn btn-cancel">キャンセル</button>
 			</div>
+
 		</div>
 	</dialog>
 
@@ -294,7 +305,7 @@
 		</div>
 	</dialog>
 
-	<script type="text/javascript" defer="defer">
+		<script type="text/javascript" defer="defer">
 	window.addEventListener("DOMContentLoaded", () => {
 		const logBox = document.getElementById("log-box");
 		if (logBox) { logBox.scrollTop = logBox.scrollHeight; }
@@ -305,7 +316,7 @@
 		const panePvp = document.getElementById("pane-pvp");
 		const paneCpu = document.getElementById("pane-cpu");
 		const isCpuStarted = <%= cpuStarted %>;
-		let isGameEnded = false;
+		const isGameEnded = <%= isGameEnded %>;
 
 		const putableCells = Array.from(document.querySelectorAll(".cell-btn")).filter(btn => !btn.disabled);
 
@@ -341,17 +352,7 @@
 		const resignDialog = document.getElementById("resign-dialog");
 		const cancelResignBtn = document.getElementById("cancel-resign-btn");
 
-		function enterGameEndedMode() {
-			isGameEnded = true;
-			if (resignBtn) resignBtn.style.display = "none";
-			if (reopenResultBtn) reopenResultBtn.style.display = "inline-block";
-			document.querySelectorAll(".cell-btn").forEach(btn => btn.disabled = true);
-			document.querySelectorAll(".putable-btn").forEach(el => el.style.display = "none");
-		}
-
-		// 1. ゲーム終了ポップアップの表示（サーブレットからresultが渡された場合）
-		//（enterGameEndedMode と confirmResignBtn のブロックを削除し、新しく置き換え）
-		const isGameEnded = <%= isGameEnded %>;
+		// ゲーム終了時は自動的に結果ポップアップを表示
 		if (isGameEnded && resultDialog) {
 			resultDialog.showModal();
 		}
@@ -365,22 +366,8 @@
 		if (resignBtn && resignDialog) {
 			resignBtn.addEventListener("click", () => resignDialog.showModal());
 		}
-		//以下の文を他の箇所で記述のため削除
-		<%-- if (confirmResignBtn && resignDialog && resultDialog) {
-			confirmResignBtn.addEventListener("click", () => {
-				resignDialog.close();
-				const currentTurn = "<%= (stone == 1) ? "黒" : "白" %>";
-				const winner = (currentTurn === "黒") ? "白" : "黒";
-				resultText.innerHTML = winner + "　の勝利です<br><span class=\"sub-note\">（" + currentTurn + "が投了しました）</span>";
-				enterGameEndedMode();
-				resultDialog.showModal();
-			});
-		} --%>
-
 		if (cancelResignBtn && resignDialog) {
-			cancelResignBtn.addEventListener("click", () => {
-							resignDialog.close();
-			});
+			cancelResignBtn.addEventListener("click", () => resignDialog.close());
 		}
 		if (resultDialog) {
 			resultDialog.addEventListener("cancel", (e) => e.preventDefault());
