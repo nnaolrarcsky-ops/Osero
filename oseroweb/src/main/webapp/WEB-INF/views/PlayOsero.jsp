@@ -21,15 +21,12 @@
     window.addEventListener('popstate', function () {
         history.pushState(null, null, location.href);
     });
-
-    // ブラウザの「戻る」等でキャッシュから復元された場合は最新盤面を再読み込みする
     window.addEventListener('pageshow', function (event) {
         if (event.persisted) {
             location.reload();
         }
     });
 </script>
-
 	<%
 	// サーブレットから渡される盤面・基本状態
 	int[][] board = (int[][]) session.getAttribute("board");
@@ -76,18 +73,16 @@
 	String nickname = (userInfo != null && userInfo.get("nickname") != null) ? String.valueOf(userInfo.get("nickname")) : null;
 	String errorMessage = (String) request.getAttribute("errorMessage");
 
-	// 手番ログ履歴（TestMoveDAO.getMoveLog の結果等）
+	// 手番ログ履歴
 	List<String> moveLog = (List<String>) request.getAttribute("moveLog");
 	if (moveLog == null) moveLog = (List<String>) session.getAttribute("moveLog");
-
-
-	boolean isCpuTab = (cpu != 0);
-	boolean isBoardLocked = (isCpuTab && !cpuStarted);
-	String targetServlet = isCpuTab ? "/CPUOsero" : "/Osero";
 
 	// 簡易ランキング用リスト（上位表示用）
 	List<Map<String, Object>> rankingList = (List<Map<String, Object>>) request.getAttribute("rankingList");
 	if (rankingList == null) rankingList = (List<Map<String, Object>>) session.getAttribute("rankingList");
+
+	boolean isCpuTab = (cpu != 0);
+	boolean isBoardLocked = (isCpuTab && !cpuStarted);
 	%>
 
 	<div class="wireframe-wrapper">
@@ -99,25 +94,21 @@
 					<button type="button" id="tab-cpu" class="mode-tab <%= isCpuTab ? "active" : "" %>">CPU対戦</button>
 				</div>
 
-				<%-- 交互対戦タブ中身 --%>
+				<%-- 交互対戦タブ中身（/CPUOsero の cpu=0 へ切り替え） --%>
 				<div id="pane-pvp" class="mode-body" style="<%= !isCpuTab ? "" : "display:none;" %>">
 					<p class="mode-note">1つの画面で黒・白交互に打つモードです。</p>
 					<% if (isCpuTab) { %>
 						<form action="${pageContext.request.contextPath}/CPUOsero" method="get" style="margin-top: 10px;">
+							<input type="hidden" name="cpu" value="0">
+							<input type="hidden" name="turn" value="1">
 							<button type="submit" class="cpu-start-btn">交互対戦に切替</button>
 						</form>
 					<% } %>
 				</div>
 
-				<%-- CPU対戦タブ中身（サーブレットへ cpu, turn, x=99, y=99 等を送信） --%>
+				<%-- CPU対戦タブ中身 --%>
 				<div id="pane-cpu" class="mode-body" style="<%= isCpuTab ? "" : "display:none;" %>">
 					<form action="${pageContext.request.contextPath}/CPUOsero" method="get">
-						<input type="hidden" name="x" value="99">
-						<input type="hidden" name="y" value="99">
-						<input type="hidden" name="pass" value="0">
-						<input type="hidden" name="moves" value="0">
-						<input type="hidden" name="isStart" value="true">
-
 						<div class="cpu-row">
 							<label for="cpu-select">CPUの強さ：</label>
 							<select id="cpu-select" name="cpu">
@@ -136,9 +127,9 @@
 						<button type="submit" class="cpu-start-btn">スタート</button>
 					</form>
 				</div>
+
+
 			</div>
-
-
 
 			<%-- 簡易全体ランキング（上位5名まで表示） --%>
 			<div class="mini-ranking">
@@ -169,11 +160,6 @@
 				<% } %>
 			</div>
 		</div>
-
-
-
-
-
 		<%-- 中央：8x8 盤面（上：a〜h、左：1〜8 座標付き） --%>
 		<div class="left-column">
 			<div class="board-with-coords">
@@ -191,7 +177,7 @@
 						for (int i = 0; i < 8; i++) {
 						%>
 						<tr>
-														<%
+							<%
 							for (int j = 0; j < 8; j++) {
 								boolean canPut = !isGameEnded && !isBoardLocked && (board[i][j] == 0) && (putableArea == null || putableArea[i][j]);
 								boolean showHint = !isGameEnded && !isBoardLocked && (board[i][j] == 0 && putableArea != null && putableArea[i][j]);
@@ -199,7 +185,7 @@
 								boolean isCpuLastPlaced = (cpuLastX != null && cpuLastY != null && cpuLastX == i && cpuLastY == j);
 							%>
 							<td data-x="<%=i%>" data-y="<%=j%>" data-stone="<%=board[i][j]%>">
-								<form action="${pageContext.request.contextPath}<%= targetServlet %>"
+								<form action="${pageContext.request.contextPath}/CPUOsero"
 									method="post" class="cell-form">
 									<input type="hidden" name="x" value="<%=i%>">
 									<input type="hidden" name="y" value="<%=j%>">
@@ -229,7 +215,6 @@
 									</button>
 								</form>
 							</td>
-
 							<%
 							}
 							%>
@@ -242,11 +227,8 @@
 			</div>
 		</div>
 
-
 		<%-- 右側：UIエリア（小窓 → 手番表示 → ログ欄 → 投了/結果ボタン） --%>
 		<div class="right-column">
-
-			<%-- 小窓（SCR-01-1 ログイン前 / SCR-01-2 ログイン後 ※ログアウトはSCR-03のみ） --%>
 			<div class="user-frame">
 				<% if (loginUserId == null || loginUserId.isEmpty()) { %>
 					<% if (errorMessage != null) { %>
@@ -311,14 +293,14 @@
 			</ul>
 
 			<%-- 投了ボタン（ゲーム終了後は「結果を見る」ボタンに切り替え） --%>
-	<div class="side-bottom">
-		<button type="button" id="resign-btn" class="resign-btn" <%= isGameEnded ? "style=\"display: none;\"" : "" %>>投了 する</button>
-		<button type="button" id="reopen-result-btn" class="resign-btn" <%= isGameEnded ? "" : "style=\"display: none;\"" %>>結果を見る</button>
-	</div>
+			<div class="side-bottom">
+				<button type="button" id="resign-btn" class="resign-btn" <%= isGameEnded ? "style=\"display: none;\"" : "" %>>投了 する</button>
+				<button type="button" id="reopen-result-btn" class="resign-btn" <%= isGameEnded ? "" : "style=\"display: none;\"" %>>結果を見る</button>
+			</div>
 		</div>
 	</div>
 
-	<%-- ゲーム終了ポップアップ（CPU対戦中は設定を引き継いで再戦、交互対戦は通常再戦） --%>
+	<%-- ゲーム終了ポップアップ（すべて /CPUOsero に統一） --%>
 	<dialog id="mydialog">
 		<div class="dialog-header">終　了</div>
 		<div class="dialog-body">
@@ -327,23 +309,20 @@
 				<button type="button" id="view-board-btn" class="dialog-action-btn btn-cancel">盤面・ログを見る</button>
 				<% if (isCpuTab) { %>
 					<form action="${pageContext.request.contextPath}/CPUOsero" method="get" style="display:inline;">
-						<input type="hidden" name="x" value="0">
-						<input type="hidden" name="y" value="0">
-						<input type="hidden" name="pass" value="0">
-						<input type="hidden" name="moves" value="0">
-						<input type="hidden" name="isStart" value="true">
 						<input type="hidden" name="cpu" value="<%=cpu%>">
 						<input type="hidden" name="turn" value="<%=playerTurn%>">
-						<button type="submit" class="dialog-action-btn btn-restart">再戦　する</button>
+						<button type="submit" class="dialog-action-btn">再戦　する</button>
 					</form>
 				<% } else { %>
-					<a href="${pageContext.request.contextPath}/Osero" class="dialog-action-btn btn-restart">再戦　する</a>
+					<a href="${pageContext.request.contextPath}/CPUOsero?cpu=0&turn=1" class="dialog-action-btn" style="text-decoration: none;">再戦　する</a>
 				<% } %>
+
+
 			</div>
 		</div>
 	</dialog>
 
-	<%-- 投了確認のポップアップ（SCR-03準拠デザイン・サーブレット送信版） --%>
+	<%-- 投了確認ポップアップ（すべて /CPUOsero に統一） --%>
 	<dialog id="resign-dialog">
 		<div class="dialog-header">投　了</div>
 		<div class="dialog-body">
@@ -352,7 +331,7 @@
 				<span class="sub-note">（相手の勝利となります）</span>
 			</p>
 			<div class="dialog-buttons">
-				<form action="${pageContext.request.contextPath}<%= targetServlet %>" method="post" style="display:inline;">
+				<form action="${pageContext.request.contextPath}/CPUOsero" method="post" style="display:inline;">
 					<input type="hidden" name="action" value="resign">
 					<input type="hidden" name="turn" value="<%=stone%>">
 					<input type="hidden" name="cpu" value="<%=cpu%>">
@@ -363,19 +342,17 @@
 			</div>
 		</div>
 	</dialog>
-
-
-		<script type="text/javascript" defer="defer">
+			<script type="text/javascript" defer="defer">
 	window.addEventListener("DOMContentLoaded", () => {
 		const logBox = document.getElementById("log-box");
 		if (logBox) { logBox.scrollTop = logBox.scrollHeight; }
+
 		// クリック即時の石配置＆ひっくり返し描画（ラグ解消）
 		const currentTurnStone = <%= stone %>;
 		const dirs = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
 
 		document.querySelectorAll(".cell-form").forEach(form => {
 			form.addEventListener("submit", function (e) {
-				// 二重送信防止（既に送信処理中ならブロック）
 				if (form.dataset.submitted === "true") {
 					e.preventDefault();
 					return;
@@ -386,7 +363,6 @@
 				const y = parseInt(form.querySelector('input[name="y"]').value, 10);
 				if (isNaN(x) || isNaN(y) || x < 0 || x > 7) return;
 
-				// 現在の盤面状態をDOMから読み取り
 				const grid = Array.from({ length: 8 }, () => Array(8).fill(0));
 				document.querySelectorAll(".board td").forEach(td => {
 					const r = parseInt(td.dataset.x, 10);
@@ -394,19 +370,16 @@
 					grid[r][c] = parseInt(td.dataset.stone, 10) || 0;
 				});
 
-				// 既存の強調枠と置けるヒントを消去
 				document.querySelectorAll(".last-placed, .cpu-last-placed").forEach(el => {
 					el.classList.remove("last-placed", "cpu-last-placed");
 				});
 				document.querySelectorAll(".putable-btn").forEach(el => el.remove());
 
-				// クリックしたマスに自分の石（赤枠付き）を即座に配置
 				const colorClass = (currentTurnStone === 1) ? "black" : "white";
 				const targetBtn = form.querySelector(".cell-btn");
 				targetBtn.innerHTML = `<span class="stone ${colorClass} last-placed"></span>`;
 				grid[x][y] = currentTurnStone;
 
-				// 8方向で挟んだ相手の石を即座にひっくり返す
 				dirs.forEach(([dx, dy]) => {
 					let nx = x + dx, ny = y + dy;
 					const toFlip = [];
@@ -427,16 +400,14 @@
 					}
 				});
 
-				// 手番表示を相手側へ仮更新（CPU戦なら思考中表示）
 				const turnColorEl = document.querySelector(".turn-color");
 				if (turnColorEl) {
 					turnColorEl.textContent = (currentTurnStone === 1) ? "白" : "黒";
 				}
 			});
 		});
-		
 
-		// SCR-01-3 タブ切り替え（対局開始済み・ゲーム終了後は盤面ロック状態を維持）
+		// SCR-01-3 タブ切り替え
 		const tabPvp = document.getElementById("tab-pvp");
 		const tabCpu = document.getElementById("tab-cpu");
 		const panePvp = document.getElementById("pane-pvp");
@@ -478,11 +449,9 @@
 		const resignDialog = document.getElementById("resign-dialog");
 		const cancelResignBtn = document.getElementById("cancel-resign-btn");
 
-		// ゲーム終了時は自動的に結果ポップアップを表示
 		if (isGameEnded && resultDialog) {
 			resultDialog.showModal();
 		}
-
 		if (viewBoardBtn && resultDialog) {
 			viewBoardBtn.addEventListener("click", () => resultDialog.close());
 		}
@@ -503,3 +472,4 @@
 
 </body>
 </html>
+		
