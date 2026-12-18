@@ -1,5 +1,23 @@
 @charset "UTF-8";
 
+/* ==========================================================================
+   目次（INDEX）
+   1. 全体ベース・共通レイアウト
+   2. SCR-01 左カラム（SCR-01-3 対戦モード切替 ＆ 簡易ランキング）
+   3. SCR-01 中央エリア（8x8 盤面 ＆ a〜h / 1〜8 座標枠 ＆ 石・ヒント）
+   4. SCR-01 右カラム（SCR-01-1/2 ログイン小窓・手番表示・ログ・投了ボタン）
+   5. サブ画面共通フレーム（SCR-02 / SCR-03 / SCR-04 / ランキング）
+   6. SCR-02 新規登録画面
+   7. SCR-03 情報確認画面
+   8. SCR-04 棋譜閲覧画面
+   9. ランキング画面（Ranking.jsp）
+   10. モーダルポップアップ（ゲーム終了 ＆ 投了確認）
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. 全体ベース・共通レイアウト
+   ========================================================================== */
 * {
   box-sizing: border-box;
 }
@@ -15,26 +33,265 @@ body {
   min-height: 100vh;
 }
 
-/* 画面全体のレイアウト（左：ボード、右：UIエリア） */
+/* 対局画面の3カラム横並びラッパー（左：モード＆順位、中央：盤面、右：UI） */
 .wireframe-wrapper {
   display: flex;
   align-items: flex-start;
   gap: 28px;
 }
 
-/* 左側エリア */
+
+/* ==========================================================================
+   2. SCR-01 左カラム（SCR-01-3 対戦モード切替 ＆ 簡易ランキング）
+   ========================================================================== */
+.side-left-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 220px;
+}
+
+/* 対戦モード切替パネル（交互対戦 / CPU対戦 タブUI） */
+.mode-panel {
+  width: 220px;
+  background-color: #ffffff;
+  border: 1px solid #b8cce0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgba(27, 54, 93, 0.08);
+  font-size: 13px;
+}
+
+/* タブ見出しエリア */
+.mode-tabs {
+  display: flex;
+  border-bottom: 1px solid #b8cce0;
+  background-color: #dbe6f2;
+}
+
+.mode-tab {
+  flex: 1;
+  padding: 10px 6px;
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  font-weight: bold;
+  color: #4a627c;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.mode-tab + .mode-tab {
+  border-left: 1px solid #b8cce0;
+}
+
+/* 選択中のタブ */
+.mode-tab.active {
+  background-color: #2b547e;
+  color: #ffffff;
+}
+
+/* タブ内のコンテンツ本体 */
+.mode-body {
+  padding: 14px;
+}
+
+.mode-note {
+  margin: 0;
+  color: #4a627c;
+  line-height: 1.5;
+}
+
+/* CPU対戦設定行（強さ・手番プルダウン） */
+.cpu-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.cpu-row label {
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.cpu-row select {
+  flex: 1;
+  padding: 4px 6px;
+  font-size: 13px;
+  border: 1px solid #8fa8c2;
+  border-radius: 4px;
+}
+
+/* CPUスタート / モード切替ボタン */
+.cpu-start-btn {
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 12px;
+  background-color: #ffca28;
+  color: #1a2634;
+  border: 2px solid #d4a017;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #b8860b;
+}
+
+.cpu-start-btn:hover {
+  background-color: #ffd54f;
+}
+
+/* 左下：簡易全体ランキングカード */
+.mini-ranking {
+  background-color: #ffffff;
+  border: 1px solid #b8cce0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgba(27, 54, 93, 0.08);
+  font-size: 12px;
+}
+
+.mini-ranking-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background-color: #2b547e;
+  color: #ffffff;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+.mini-ranking-header a {
+  color: #ffd54f;
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.mini-ranking-header a:hover {
+  text-decoration: underline;
+}
+
+.mini-ranking-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px 10px;
+}
+
+.mini-ranking-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 4px;
+  border-bottom: 1px solid #e6eff7;
+}
+
+.mini-ranking-list li:last-child {
+  border-bottom: none;
+}
+
+/* 簡易ランキングの順位バッジ（1〜3位は金・銀・銅） */
+.mini-rank-num {
+  display: inline-block;
+  min-width: 24px;
+  padding: 1px 5px;
+  border-radius: 8px;
+  background-color: #dbe6f2;
+  color: #1a2634;
+  font-weight: bold;
+  text-align: center;
+  font-size: 11px;
+}
+
+.mini-rank-num.top-1 { background-color: #ffd54f; }
+.mini-rank-num.top-2 { background-color: #e0e6ed; }
+.mini-rank-num.top-3 { background-color: #e6c3a5; }
+
+.mini-rank-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: bold;
+}
+
+.mini-rank-score {
+  color: #4a627c;
+  white-space: nowrap;
+}
+
+.mini-ranking-empty {
+  padding: 16px 10px;
+  text-align: center;
+  color: #8a9bad;
+}
+
+
+/* ==========================================================================
+   3. SCR-01 中央エリア（8x8 盤面 ＆ a〜h / 1〜8 座標枠 ＆ 石・ヒント）
+   ========================================================================== */
 .left-column {
   display: flex;
   flex-direction: column;
   width: auto;
 }
 
-/* 8x8 ボード */
+/* 盤面外周の濃緑フレーム（座標ラベル領域） */
+.board-with-coords {
+  background-color: #1b362d;
+  padding: 6px 14px 14px 6px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(27, 54, 93, 0.2);
+}
+
+/* 上端の列座標（a〜h） */
+.coord-top {
+  display: flex;
+  padding-left: 26px; /* 左端の行座標幅と揃える */
+  margin-bottom: 4px;
+}
+
+.coord-top span {
+  width: 52px;
+  text-align: center;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.coord-body {
+  display: flex;
+  align-items: stretch;
+}
+
+/* 左端の行座標（1〜8） */
+.coord-left {
+  display: flex;
+  flex-direction: column;
+  width: 26px;
+  padding-right: 6px;
+}
+
+.coord-left span {
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+/* 8x8 オセロ盤本体 */
 .board {
   width: 416px;
   height: 416px;
   border-collapse: collapse;
-  background-color: #2e8b57; /* オセロ盤の緑色 */
+  background-color: #2e8b57;
   border: 2px solid #1b362d;
   table-layout: fixed;
   box-shadow: 0 4px 10px rgba(27, 54, 93, 0.15);
@@ -88,13 +345,13 @@ body {
   background-color: #ffffff;
 }
 
-/* 1つ前の手番で置かれた石の強調表示 */
+/* 直前の手番で置かれた石の赤枠強調表示 */
 .stone.last-placed {
   outline: 3px solid #ff5252;
   box-shadow: 0 0 10px rgba(255, 82, 82, 0.9);
 }
 
-/* 置ける場所のボタン：黄色系の半透明（透明度35%）の角丸四角 */
+/* 置ける場所のヒント表示（黄色系半透明の角丸四角） */
 .putable-btn {
   width: 40px;
   height: 40px;
@@ -111,7 +368,7 @@ body {
   background-color: rgba(255, 235, 59, 0.55);
 }
 
-/* 角丸四角の中央に表示する今の手番と同じ色のポッチ */
+/* ヒント中央に表示する今の手番色のポッチ */
 .putable-dot {
   width: 10px;
   height: 10px;
@@ -128,10 +385,10 @@ body {
   border: 1px solid #555555;
 }
 
-/* =================================================================
-   v1.1 右UIエリア（ボードの右側に統一）
-   上から：小窓（ログイン前/後）→ 手番表示 → ログ欄 → 投了ボタン
-   ================================================================= */
+
+/* ==========================================================================
+   4. SCR-01 右カラム（SCR-01-1/2 ログイン小窓・手番表示・ログ・投了ボタン）
+   ========================================================================== */
 .right-column {
   display: flex;
   flex-direction: column;
@@ -140,7 +397,7 @@ body {
   padding-top: 2px;
 }
 
-/* 小窓（SCR-01-1 ログイン前 / SCR-01-2 ログイン後 / SCR-04 棋譜情報） */
+/* 右上小窓（ログイン前 / ログイン後 / 棋譜情報共通） */
 .user-frame {
   min-height: 118px;
   padding: 10px 14px;
@@ -188,6 +445,7 @@ body {
   color: #1d5fa8;
 }
 
+/* ログイン後のユーザーID・ニックネーム定義リスト */
 .user-frame dl {
   margin: 0 0 8px;
 }
@@ -238,7 +496,7 @@ body {
   background-color: #3a6a9c;
 }
 
-/* 右上の手番表示（背景より色の濃い青系ボックス）。右列の幅いっぱい */
+/* 現在の手番表示ボックス */
 .turn-display {
   background-color: #2b547e;
   color: #ffffff;
@@ -265,7 +523,7 @@ body {
   font-size: 20px;
 }
 
-/* ログ欄（常時表示。さかのぼれるようスクロール） */
+/* 手番・パス履歴ログ欄（縦スクロール対応） */
 .log-box {
   height: 230px;
   margin: 0;
@@ -284,6 +542,7 @@ body {
   margin-bottom: 3px;
 }
 
+/* パス通知行の赤字強調 */
 .log-box li.pass {
   color: #c62828;
   font-weight: bold;
@@ -293,13 +552,12 @@ body {
   color: #8a9bad;
 }
 
-/* 投了ボタン（右列の下端・右寄せ） */
+/* 右下：投了 / 結果を見るボタン領域 */
 .side-bottom {
   display: flex;
   justify-content: flex-end;
 }
 
-/* 投了ボタン */
 .resign-btn {
   padding: 8px 16px;
   background-color: #5c7692;
@@ -320,14 +578,12 @@ body {
   opacity: 0.55;
   cursor: default;
 }
-
-
-/* =================================================================
-   v1.1 SCR-02 新規登録 / SCR-03 情報確認 / SCR-04 棋譜閲覧 共通
-   ================================================================= */
+/* ==========================================================================
+   5. サブ画面共通フレーム（SCR-02 / SCR-03 / SCR-04 / ランキング）
+   ========================================================================== */
 .page {
   position: relative;
-  width: 900px;
+  width: 1000px; /* 全サブ画面の横幅を1000pxに統一 */
   background-color: #ffffff;
   border: 1px solid #b8cce0;
   border-radius: 12px;
@@ -336,7 +592,11 @@ body {
   align-self: flex-start;
 }
 
-/* ページ上部の見出しバー（ポップアップのヘッダーと同じ配色） */
+.page.wide {
+  width: 1000px;
+}
+
+/* サブ画面上部の共通タイトルバー */
 .page-header {
   position: relative;
   padding: 18px 24px;
@@ -349,17 +609,15 @@ body {
   letter-spacing: 0.5em;
 }
 
-.page.wide {
-  width: 1000px;
-}
-
+/* ヘッダー左上の「トップに戻る」ボタン */
 .page-header .back-btn {
   position: absolute;
   top: 12px;
   left: 14px;
   letter-spacing: normal;
 }
-/* ヘッダー右上のログアウトボタン（左の「トップに戻る」と左右対称に配置） */
+
+/* ヘッダー右上の「ログアウト」ボタン（SCR-03専用） */
 .page-header .header-logout {
   position: absolute;
   top: 12px;
@@ -385,13 +643,12 @@ body {
   background-color: #d32f2f;
 }
 
-
 .page-body {
   padding: 32px 40px;
   background-color: #f7fafd;
 }
 
-/* 黄色系の戻るボタン（トップに戻る／情報確認画面に戻る） */
+/* 黄色系の共通戻るボタン */
 .back-btn {
   display: inline-block;
   padding: 6px 16px;
@@ -409,7 +666,10 @@ body {
   background-color: #ffd54f;
 }
 
-/* SCR-02 フォーム */
+
+/* ==========================================================================
+   6. SCR-02 新規登録画面
+   ========================================================================== */
 .form-row {
   display: flex;
   align-items: center;
@@ -443,13 +703,17 @@ body {
   text-align: center;
 }
 
-/* SCR-03 ユーザー情報＋棋譜一覧 */
+
+/* ==========================================================================
+   7. SCR-03 情報確認画面（プロフィール ＆ 棋譜一覧テーブル）
+   ========================================================================== */
 .info-layout {
   display: flex;
   gap: 32px;
   align-items: flex-start;
 }
 
+/* 左側：ユーザー情報・戦績リスト */
 .profile {
   width: 320px;
   flex: none;
@@ -477,6 +741,7 @@ body {
   margin: 0;
 }
 
+/* 右側：スクロール可能な棋譜履歴テーブル */
 .records {
   flex: 1;
   min-width: 0;
@@ -502,6 +767,7 @@ body {
   border-bottom: 1px solid #d5e1ee;
 }
 
+/* スクロール時もテーブル見出しを上部に固定 */
 .record-table th {
   position: sticky;
   top: 0;
@@ -518,7 +784,7 @@ body {
   color: #8a9bad;
 }
 
-/* 「選択」：ラジオボタンをボタン風に見せる */
+/* ラジオボタンをボタン風に見せる「選択」ラベル */
 .pick {
   position: relative;
 }
@@ -555,7 +821,10 @@ body {
   text-align: right;
 }
 
-/* SCR-04 棋譜閲覧：左に戻るボタン、中央ボード、右にUIエリア、下に操作バー */
+
+/* ==========================================================================
+   8. SCR-04 棋譜閲覧画面（盤面再生 ＆ 手番操作バー）
+   ========================================================================== */
 .kifu-wrapper {
   display: flex;
   flex-direction: column;
@@ -580,7 +849,7 @@ body {
   text-align: center;
 }
 
-/* 手番操作バー：最初／1手前／n手目に飛ぶ／1手先／最後 */
+/* 下部手番操作バー（最初 / 1手前 / 指定手数へジャンプ / 1手先 / 最後） */
 .kifu-nav {
   display: flex;
   justify-content: center;
@@ -636,17 +905,76 @@ body {
   font-size: 13px;
 }
 
-/* =================================================================
-   SCR-03：終了ポップアップ ＆ 投了確認ポップアップ
-   ================================================================= */
+
+/* ==========================================================================
+   9. ランキング画面（Ranking.jsp）
+   ========================================================================== */
+.ranking-scroll {
+  height: 420px;
+}
+
+.ranking-table th,
+.ranking-table td {
+  padding: 12px 14px;
+}
+
+/* 順位バッジ（1〜3位は金・銀・銅） */
+.rank-badge {
+  display: inline-block;
+  min-width: 48px;
+  padding: 3px 10px;
+  border-radius: 12px;
+  background-color: #dbe6f2;
+  color: #1a2634;
+  font-weight: bold;
+  text-align: center;
+}
+
+.rank-badge.rank-1 {
+  background-color: #ffd54f;
+  border: 1px solid #d4a017;
+}
+
+.rank-badge.rank-2 {
+  background-color: #e0e6ed;
+  border: 1px solid #9aa8b8;
+}
+
+.rank-badge.rank-3 {
+  background-color: #e6c3a5;
+  border: 1px solid #b5835a;
+}
+
+.sub-id {
+  font-size: 12px;
+  color: #5c7692;
+}
+
+/* ログイン中ユーザー自身の行強調 */
+.me-tag {
+  margin-left: 6px;
+  padding: 1px 8px;
+  background-color: #2b547e;
+  color: #ffffff;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.record-table tr.my-rank-row td {
+  background-color: #fff8dc;
+}
+
+
+/* ==========================================================================
+   10. モーダルポップアップ（ゲーム終了 ＆ 投了確認）
+   ========================================================================== */
 #mydialog,
 #resign-dialog {
-  /* 画面のど真ん中に確実に固定配置する設定 */
   position: fixed;
   inset: 0;
   margin: auto;
   height: fit-content;
-
   padding: 0;
   border: 3px solid #1d3c5c;
   border-radius: 12px;
@@ -660,14 +988,13 @@ body {
   animation: popIn 0.2s ease-out;
 }
 
-/* ポップアップ表示中は背後を暗くして操作不可にする */
+/* ポップアップ表示中の背景暗転・ぼかし（背面操作ロック） */
 #mydialog::backdrop,
 #resign-dialog::backdrop {
   background-color: rgba(26, 38, 52, 0.65);
   backdrop-filter: blur(3px);
 }
 
-/* 上部タイトルバー（「終　了」「投　了」） */
 .dialog-header {
   background-color: #2b547e;
   color: #ffffff;
@@ -679,14 +1006,13 @@ body {
   border-bottom: 2px solid #1d3c5c;
 }
 
-/* コンテンツエリア */
 .dialog-body {
   padding: 36px 40px;
   text-align: center;
   background-color: #f7fafd;
 }
 
-/* 勝敗メッセージ（「黒　の勝利です」など）を大きく強調 */
+/* 勝敗メッセージ表示枠 */
 .result-message {
   margin: 0 0 32px 0;
   font-size: 28px;
@@ -724,14 +1050,14 @@ body {
   color: #4a627c;
 }
 
-/* ポップアップ内のボタン並び */
+/* ポップアップ内のボタン横並び配置 */
 .dialog-buttons {
   display: flex;
   justify-content: center;
   gap: 20px;
 }
 
-/* 共通アクションボタン（「再戦　する」：視認性の高い黄色背景） */
+/* 共通アクションボタン（再戦する / 登録完了 / 棋譜を確認する） */
 .dialog-action-btn {
   padding: 14px 28px;
   background-color: #ffca28;
@@ -747,7 +1073,6 @@ body {
   transition: all 0.15s ease;
 }
 
-
 .dialog-action-btn:hover {
   background-color: #ffd54f;
   transform: translateY(-2px);
@@ -759,7 +1084,7 @@ body {
   box-shadow: 0 2px 0 #b8860b;
 }
 
-/* 投了確定ボタン（警告の赤色・白文字） */
+/* 投了確定ボタン（警告赤） */
 .btn-resign-confirm {
   background-color: #c62828;
   color: #ffffff;
@@ -776,7 +1101,7 @@ body {
   box-shadow: 0 2px 0 #8e0000;
 }
 
-/* キャンセルボタン（落ち着いたグレー・白文字） */
+/* キャンセルボタン / 盤面・ログを見るボタン（グレー） */
 .btn-cancel {
   background-color: #6c7f93;
   color: #ffffff;
@@ -793,6 +1118,7 @@ body {
   box-shadow: 0 2px 0 #4a5a6b;
 }
 
+/* ポップアップ表示時の拡大アニメーション */
 @keyframes popIn {
   from {
     opacity: 0;
@@ -803,158 +1129,28 @@ body {
     transform: scale(1);
   }
 }
-/* SCR-03 ヘッダー右上のログアウトボタン */
-.page-header .header-logout {
-  position: absolute;
-  top: 12px;
-  right: 14px;
-  margin: 0;
-  letter-spacing: normal;
-}
-
-.page-header .header-logout .small-btn {
-  display: inline-block;
-  padding: 6px 16px;
-  background-color: #c62828;
-  color: #ffffff;
-  border: 2px solid #8e0000;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: bold;
-  cursor: pointer;
-  box-shadow: 0 3px 0 #8e0000;
-}
-
-.page-header .header-logout .small-btn:hover {
-  background-color: #d32f2f;
-}
-
-/* v2.0.0 盤面座標（a〜h, 1〜8） */
-.board-with-coords {
-  background-color: #1b362d;
-  padding: 6px 14px 14px 6px;
-  border-radius: 10px;
-  box-shadow: 0 4px 12px rgba(27, 54, 93, 0.2);
-}
-
-.coord-top {
+/* SCR-03 右下ボタン並び（ランキングボタンと棋譜確認ボタンの間隔を広めに確保） */
+.records-actions {
+  margin-top: 18px;
   display: flex;
-  padding-left: 26px;
-  margin-bottom: 4px;
-}
-
-.coord-top span {
-  width: 52px;
-  text-align: center;
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: bold;
-}
-
-.coord-body {
-  display: flex;
-  align-items: stretch;
-}
-
-.coord-left {
-  display: flex;
-  flex-direction: column;
-  width: 26px;
-  padding-right: 6px;
-}
-
-.coord-left span {
-  height: 52px;
-  display: flex;
+  justify-content: flex-end;
   align-items: center;
-  justify-content: center;
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: bold;
+  gap: 28px;
 }
 
-/* v2.0.0 左小窓（SCR-01-3：交互対戦 / CPU対戦 タブ切り替え） */
-.mode-panel {
-  width: 220px;
-  background-color: #ffffff;
-  border: 1px solid #b8cce0;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 2px 4px rgba(27, 54, 93, 0.08);
-  font-size: 13px;
-}
-
-.mode-tabs {
-  display: flex;
-  border-bottom: 1px solid #b8cce0;
-  background-color: #dbe6f2;
-}
-
-.mode-tab {
-  flex: 1;
-  padding: 10px 6px;
-  border: none;
-  background: transparent;
-  font-size: 13px;
-  font-weight: bold;
-  color: #4a627c;
-  cursor: pointer;
-}
-
-.mode-tab + .mode-tab {
-  border-left: 1px solid #b8cce0;
-}
-
-.mode-tab.active {
+.btn-rank-jump {
   background-color: #2b547e;
   color: #ffffff;
+  border-color: #1d3c5c;
+  box-shadow: 0 4px 0 #1d3c5c;
+  text-decoration: none;
 }
 
-.mode-body {
-  padding: 14px;
+.btn-rank-jump:hover {
+  background-color: #3a6a9c;
+  box-shadow: 0 6px 0 #1d3c5c;
 }
 
-.mode-note {
-  margin: 0;
-  color: #4a627c;
-  line-height: 1.5;
-}
-
-.cpu-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.cpu-row label {
-  font-weight: bold;
-  white-space: nowrap;
-}
-
-.cpu-row select {
-  flex: 1;
-  padding: 4px 6px;
-  font-size: 13px;
-  border: 1px solid #8fa8c2;
-  border-radius: 4px;
-}
-
-.cpu-start-btn {
-  width: 100%;
-  margin-top: 6px;
-  padding: 8px 12px;
-  background-color: #ffca28;
-  color: #1a2634;
-  border: 2px solid #d4a017;
-  border-radius: 6px;
-  font-size: 14px;
-  font-weight: bold;
-  cursor: pointer;
-  box-shadow: 0 2px 0 #b8860b;
-}
-
-.cpu-start-btn:hover {
-  background-color: #ffd54f;
+.btn-rank-jump:active {
+  box-shadow: 0 2px 0 #1d3c5c;
 }

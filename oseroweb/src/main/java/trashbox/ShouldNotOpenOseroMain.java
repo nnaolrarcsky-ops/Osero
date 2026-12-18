@@ -1,9 +1,7 @@
-package osero.controller.Ctest;
+package trashbox;
 
 import java.util.InputMismatchException;
 import java.util.Scanner;
-
-import osero.model.Mtest.ShouldNotOpenOsero;
 
 public class ShouldNotOpenOseroMain {
 

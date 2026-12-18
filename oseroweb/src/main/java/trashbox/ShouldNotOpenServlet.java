@@ -1,4 +1,4 @@
-package osero.controller.Ctest;
+package trashbox;
 
 import java.io.IOException;
 
@@ -8,8 +8,6 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-
-import osero.model.Mtest.ShouldNotOpenOsero;
 
 /**
  * Servlet implementation class ShouldNotOpenServlet

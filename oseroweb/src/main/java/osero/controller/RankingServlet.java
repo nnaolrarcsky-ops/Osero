@@ -35,7 +35,7 @@ public class RankingServlet extends HttpServlet {
 		request.setAttribute("rankingList", rankingList);
 
 		// ランキング画面へフォワード
-		request.getRequestDispatcher("/WEB-INF/views/～～.jsp").forward(request, response);
+		request.getRequestDispatcher("/WEB-INF/views/Ranking.jsp").forward(request, response);
 		//ランキングの.jspがまだないため「～～」表記
 	}
 }
