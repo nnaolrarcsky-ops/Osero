@@ -117,8 +117,13 @@ public class CPUOseroServlet extends HttpServlet {
 		request.setAttribute("cpuStarted", true);
 		if(request.getParameter("cpu") != null) {
 			cpu = Integer.parseInt(request.getParameter("cpu"));
+			if(cpu == 0) {
+				request.setAttribute("cpuStated", false);
+			}
 		}else {
-			cpu = 3;
+			cpu = 0;
+			request.setAttribute("cpuStarted", false);
+			
 		}
 		int cpustone = -stone;
 		
