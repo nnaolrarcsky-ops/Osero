@@ -180,7 +180,7 @@ public class OseroServlet extends HttpServlet {
 				int gameId = (gameIdObj != null) ? gameIdObj : 1;
 				String userId = (String) session.getAttribute("userId");
 				if(userId == null) {
-					userId = "guest01";
+					userId = stone == 1 ? "guest01" : "guest02";
 				}
 
 				moveDao.addmove(userId, gameId, x, y);

@@ -111,7 +111,7 @@
 
 				<%-- CPU対戦タブ中身（サーブレットへ cpu, turn, x=99, y=99 等を送信） --%>
 				<div id="pane-cpu" class="mode-body" style="<%= isCpuTab ? "" : "display:none;" %>">
-					<form action="${pageContext.request.contextPath}/CPUOsero" method="post">
+					<form action="${pageContext.request.contextPath}/CPUOsero" method="get">
 						<input type="hidden" name="x" value="99">
 						<input type="hidden" name="y" value="99">
 						<input type="hidden" name="pass" value="0">
@@ -326,7 +326,7 @@
 			<div class="dialog-buttons">
 				<button type="button" id="view-board-btn" class="dialog-action-btn btn-cancel">盤面・ログを見る</button>
 				<% if (isCpuTab) { %>
-					<form action="${pageContext.request.contextPath}/CPUOsero" method="post" style="display:inline;">
+					<form action="${pageContext.request.contextPath}/CPUOsero" method="get" style="display:inline;">
 						<input type="hidden" name="x" value="0">
 						<input type="hidden" name="y" value="0">
 						<input type="hidden" name="pass" value="0">
