@@ -77,6 +77,7 @@ public class CPUOseroServlet extends HttpServlet {
 		}else {
 			stone = 1;
 		}
+		
 		int pass = 0;
 
 		// [v0.4.0] 初期盤面における先手が置ける場所・置けない場所の処理
@@ -92,27 +93,13 @@ public class CPUOseroServlet extends HttpServlet {
 		request.setAttribute("result", "");
 
 		HttpSession session = request.getSession();
+		
+		session.setAttribute("playerStone", stone);
 
 		// 盤面の設定をセッションに（ブラウザを閉じるまで）保存
 		session.setAttribute("board", Board);
-
-		// 1ゲームごとに新しい対局ID・gameIDを発行し,セッションに保存
-		try {
-			TestGameDAO gameDAO = new TestGameDAO();
-			GameLogTest glt;
-			if(session.getAttribute("UserId") == null || ((String)session.getAttribute("UserId")).isEmpty()) {
-				glt =  gameDAO.newGame("guest01", "cpu01");
-			}else {
-				String user = (String)session.getAttribute("UserId");
-			    glt = gameDAO.newGame(user, "cpu01");
-			}
-			session.setAttribute("game", glt);
-		} catch (SQLException e) {
-			e.printStackTrace();
-			session.setAttribute("game", null);
-		}
-		int moves = 0; 
-		request.setAttribute("moves", moves);
+		
+		//CPU判定をし、新着ゲームを作成
 		int cpu = 0;
 		request.setAttribute("cpuStarted", true);
 		if(request.getParameter("cpu") != null) {
@@ -125,6 +112,36 @@ public class CPUOseroServlet extends HttpServlet {
 			request.setAttribute("cpuStarted", false);
 			
 		}
+		
+		// 1ゲームごとに新しい対局ID・gameIDを発行し,セッションに保存
+		try {
+			TestGameDAO gameDAO = new TestGameDAO();
+			GameLogTest glt;
+			if(cpu != 0) {
+				//cpuなら先行後攻判定をして、新規ゲームを作成
+				if(session.getAttribute("userId") == null || ((String)session.getAttribute("userId")).isEmpty()) {
+					glt = stone == 1 ?  gameDAO.newGame("guest01", "cpu") : gameDAO.newGame("cpu", "guest02");
+				}else {
+					String user = (String)session.getAttribute("userId");
+				    glt = stone == 1 ?  gameDAO.newGame(user, "cpu") : gameDAO.newGame("cpu", user);
+				}
+			}else {
+				//交互配置なら、ログインユーザをゲスト1として新規登録
+				if(session.getAttribute("userId") == null || ((String)session.getAttribute("userId")).isEmpty()) {
+					glt = gameDAO.newGame("guest01", "guest02");
+				}else {
+					String user = (String)session.getAttribute("userId");
+				    glt = gameDAO.newGame(user, "guest02");
+				}
+			}
+			session.setAttribute("game", glt);
+			session.setAttribute("gameId", glt.getGame_id());
+		} catch (SQLException e) {
+			e.printStackTrace();
+			session.setAttribute("game", null);
+		}
+		int moves = 0; 
+		request.setAttribute("moves", moves);
 		int cpustone = -stone;
 		
 		if (stone == -1) {
@@ -164,7 +181,16 @@ public class CPUOseroServlet extends HttpServlet {
 					GameDao gameDao = new GameDao();
 					Integer gameIdObj = (Integer) session.getAttribute("gameId");
 					int gameId = (gameIdObj != null) ? gameIdObj : 1;
-					gameDao.finishGame(gameId, loginUserId, "guest", 3);
+					//CPU戦か否かで終了判定を分岐
+					if((int)session.getAttribute("cpu") == 0) {
+						gameDao.finishGame(gameId, loginUserId, "guest", 3);
+					}else {
+						if((int)session.getAttribute("playerStone") == 1){
+							gameDao.finishGame(gameId, loginUserId, "cpu", 3);
+						}else {
+							gameDao.finishGame(gameId, "cpu", loginUserId, 3);
+						}
+					}
 					//gameDao.addGameResult(gameId, loginUserId, "投了");
 					Map<String, Object> updatedInfo = userDao.getUserInfo(loginUserId);
 					session.setAttribute("userInfo", updatedInfo);
@@ -180,7 +206,7 @@ public class CPUOseroServlet extends HttpServlet {
 			request.setAttribute("passLog", "");
 			request.setAttribute("result", result);
 
-			request.getRequestDispatcher("/WEB-INF/views/PlayOsero.jsp").forward(request, response);
+			request.getRequestDispatcher("/WEB-INF/views/CPUOsero.jsp").forward(request, response);
 			return;
 		}
 
@@ -188,7 +214,7 @@ public class CPUOseroServlet extends HttpServlet {
 		int[][] Board = (int[][]) session.getAttribute("board");
 		// セッション切れや直接POSTアクセスされた場合は初期画面（doGet）へ戻す
 		if (Board == null) {
-			response.sendRedirect(request.getContextPath() + "/Osero");
+			response.sendRedirect(request.getContextPath() + "/CPUOsero");
 			return;
 		}
 
@@ -270,8 +296,35 @@ public class CPUOseroServlet extends HttpServlet {
 						// すでに1回パスしている状態で、次の手番も置けない場合（2回連続パス・または全マス埋まり）
 						if (cui.checkPass(stone) == true) {
 							// [v0.6.0] 盤面の黒石・白石をカウントして勝敗メッセージをセット
+							String judge = "引き分け";
 							result = judgeWinner(Board);
 							passLog = ""; // ゲーム終了時はパス表示を消す
+							
+							// ログイン中ならDBの戦績とセッション情報を更新
+							String loginUserId = (String) session.getAttribute("userId");
+							if (loginUserId != null && !loginUserId.isEmpty()) {
+								try {
+									UserDao userDao = new UserDao();
+									//boolean isWin = result.contains("黒"); 黒をプレイヤーとした場合
+									
+									boolean isWin = result.substring(0, 1).contains("黒");
+									
+									boolean isDraw = judge.contains("引き分け");
+									userDao.updateStats(loginUserId, isWin, isDraw);
+									GameDao gameDao = new GameDao();
+									Integer gameIdObj = (Integer) session.getAttribute("gameId");
+									int gameId = (gameIdObj != null) ? gameIdObj : 1;
+									int resultCode = isDraw ? 2 : (isWin ? 1 : -1);
+									gameDao.finishGame(gameId, loginUserId, "guest", resultCode);
+
+									// セッション内のuserInfoも最新状態に更新しておく
+									Map<String, Object> updatedInfo = userDao.getUserInfo(loginUserId);
+									session.setAttribute("userInfo", updatedInfo);
+								} catch (SQLException e) {
+									e.printStackTrace();
+								}
+							}
+							
 							break;
 						}
 					} else {
@@ -343,6 +396,36 @@ public class CPUOseroServlet extends HttpServlet {
 					// [v0.6.0] 盤面の黒石・白石をカウントして勝敗メッセージをセット
 					result = judgeWinner(Board);
 					passLog = ""; // ゲーム終了時はパス表示を消す
+					
+					// ログイン中ならDBの戦績とセッション情報を更新
+					String loginUserId = (String) session.getAttribute("userId");
+					if (loginUserId != null && !loginUserId.isEmpty()) {
+						try {
+							UserDao userDao = new UserDao();
+							//boolean isWin = result.contains("黒"); 黒をプレイヤーとした場合
+							boolean isWin = 
+									(((int)session.getAttribute("playerStone") == 1) ? result.substring(0, 1).contains("黒") : result.substring(0, 1).contains("白"));
+							boolean isDraw = result.contains("引き分け");
+							userDao.updateStats(loginUserId, isWin, isDraw);
+							GameDao gameDao = new GameDao();
+							Integer gameIdObj = (Integer) session.getAttribute("gameId");
+							int gameId = (gameIdObj != null) ? gameIdObj : 1;
+							int resultCode = isDraw ? 2 : (isWin ? 1 : -1);
+							
+							if((int)session.getAttribute("playerStone") == 1) {
+								gameDao.finishGame(gameId, loginUserId, "cpu", resultCode);
+							}else {
+								gameDao.finishGame(gameId, "cpu", loginUserId, resultCode);
+							}
+
+							// セッション内のuserInfoも最新状態に更新しておく
+							Map<String, Object> updatedInfo = userDao.getUserInfo(loginUserId);
+							session.setAttribute("userInfo", updatedInfo);
+						} catch (SQLException e) {
+							e.printStackTrace();
+						}
+					}
+					
 					break;
 				}
 
@@ -406,16 +489,19 @@ public class CPUOseroServlet extends HttpServlet {
 				}
 			}
 		}
-
+		String judge;
 		int diff = Math.abs(blackCount - whiteCount);
 		String scoreDetail = "<br><span class=\"sub-note\">黒 " + blackCount + "個 － 白 " + whiteCount + "個（" + diff + "個差）</span>";
-
+		//差分表示機能追加により勝敗保存機能が崩壊したため、勝敗判定を分割することで修正
 		if (blackCount > whiteCount) {
-			return "黒　の勝利です" + scoreDetail;
+			judge = "黒　の勝利です";
+			return judge + scoreDetail;
 		} else if (whiteCount > blackCount) {
-			return "白　の勝利です" + scoreDetail;
+			judge = "白　の勝利です";
+			return judge + scoreDetail;
 		} else {
-			return "引き分けです<br><span class=\"sub-note\">黒 " + blackCount + "個 － 白 " + whiteCount + "個</span>";
+			judge = "引き分けです";
+			return judge + "<br><span class=\"sub-note\">黒 " + blackCount + "個 － 白 " + whiteCount + "個</span>";
 		}
 	}
 
