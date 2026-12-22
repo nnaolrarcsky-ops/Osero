@@ -112,9 +112,12 @@
 						<div class="cpu-row">
 							<label for="cpu-select">CPUの強さ：</label>
 							<select id="cpu-select" name="cpu">
-								<option value="1" <%= (cpu == 1) ? "selected" : "" %>>よわい</option>
-								<option value="3" <%= (cpu == 3 || cpu == 0) ? "selected" : "" %>>ふつう</option>
-								<option value="6" <%= (cpu == 6) ? "selected" : "" %>>つよい</option>
+								<option value="1" <%= (cpu == 1) ? "selected" : "" %>>レベル1</option>
+								<option value="3" <%= (cpu == 2 || cpu == 0) ? "selected" : "" %>>レベル2</option>
+								<option value="6" <%= (cpu == 3) ? "selected" : "" %>>レベル3</option>
+								<option value="1" <%= (cpu == 4) ? "selected" : "" %>>レベル4</option>
+								<option value="3" <%= (cpu == 5) ? "selected" : "" %>>レベル5</option>
+								<option value="6" <%= (cpu == 6) ? "selected" : "" %>>レベル6</option>
 							</select>
 						</div>
 						<div class="cpu-row">
@@ -138,7 +141,7 @@
 					<a href="${pageContext.request.contextPath}/Ranking">詳細 &gt;</a>
 				</div>
 				<% if (rankingList == null || rankingList.isEmpty()) { %>
-					<p class="mini-ranking-empty">データがありません</p>
+					<p class="mini-ranking-empty">未実装です</p>
 				<% } else { %>
 					<ul class="mini-ranking-list">
 						<%
