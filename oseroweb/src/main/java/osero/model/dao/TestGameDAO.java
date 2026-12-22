@@ -60,5 +60,30 @@ public class TestGameDAO implements GameLog {
 		
 	}
 	
+	public GameLogTest getGameInfo(int game_id) throws SQLException {
+		Connection connection = DbConnection.open();
+		//生成したゲームを呼び出す
+		PreparedStatement statement = connection.prepareStatement("SELECT * FROM gamelog WHERE game_id = ?");
+		statement.setInt(1, game_id);
+		ResultSet rs = statement.executeQuery();
+		//呼び出したゲームをDTOに代入
+		GameLogTest glt = new GameLogTest();
+		while(rs.next()) {
+			glt.setGame_id(rs.getInt("game_id"));
+			glt.setTime(rs.getTimestamp("date"));
+			glt.setUser1_id(rs.getString("user1_id"));
+			glt.setUser2_id(rs.getString("user2_id"));
+			glt.setResult(rs.getInt("result"));
+		}
+		connection.close();
+		return glt;
+	}
+
+	@Override
+	public void close() throws Exception {
+		// TODO 自動生成されたメソッド・スタブ
+		DbConnection.open().close();
+		
+	}
 	
 }

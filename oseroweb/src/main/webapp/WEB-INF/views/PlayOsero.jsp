@@ -162,6 +162,9 @@
 					</ul>
 				<% } %>
 			</div>
+			<div>
+			<button onclick="location.href='${pageContext.request.contextPath}/CreateRoom'">オンライン戦へ</button>
+			</div>
 		</div>
 		<%-- 中央：8x8 盤面（上：a〜h、左：1〜8 座標付き） --%>
 		<div class="left-column">

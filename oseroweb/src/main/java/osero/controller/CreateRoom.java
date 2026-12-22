@@ -17,14 +17,14 @@ import osero.model.dto.GameLogTest;
 /**
  * Servlet implementation class TestStartOnlineBattle
  */
-@WebServlet("/TestStartOnlineBattle")
-public class TestStartOnlineBattle extends HttpServlet {
+@WebServlet("/CreateRoom")
+public class CreateRoom extends HttpServlet {
 	private static final long serialVersionUID = 1L;
        
     /**
      * @see HttpServlet#HttpServlet()
      */
-    public TestStartOnlineBattle() {
+    public CreateRoom() {
         super();
         // TODO Auto-generated constructor stub
     }
@@ -34,23 +34,7 @@ public class TestStartOnlineBattle extends HttpServlet {
 	 */
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		// TODO Auto-generated method stub
-		HttpSession session = request.getSession();
-        String playerId = (String) session.getAttribute("user_id");
-
-            if (playerId == null) {
-                playerId = "guest1";
-                session.setAttribute("user_id", playerId);
-            }
-            TestGameDAO dao = new TestGameDAO();
-            GameLogTest glt = new GameLogTest();
-            try {
-            		Random rand = new Random();
-				glt = rand.nextInt(0, 1) == 0 ? dao.newGame(playerId, "joiner") : dao.newGame("joiner", playerId);
-			} catch (SQLException e) {
-				// TODO 自動生成された catch ブロック
-				e.printStackTrace();
-			}
-         session.setAttribute("game", glt);
+         request.getRequestDispatcher("/OnlineRoom.jsp").forward(request, response);
 	}
 
 	/**
@@ -58,7 +42,27 @@ public class TestStartOnlineBattle extends HttpServlet {
 	 */
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		// TODO Auto-generated method stub
-		doGet(request, response);
+		HttpSession session = request.getSession();
+		if(session.getAttribute("userId") == null) {
+			request.getRequestDispatcher("/WEB-INF/views/Register.jsp").forward(request, response);
+			return;
+		}
+        String playerId = (String) session.getAttribute("userId");
+        
+            TestGameDAO dao = new TestGameDAO();
+            GameLogTest glt = new GameLogTest();
+            try {
+            		Random rand = new Random();
+				glt = rand.nextInt(0, 1) == 0 ? dao.newGame(playerId, "visiter") : dao.newGame("visiter", playerId);
+				dao.resultUpdate(4, glt.getGame_id());
+				glt.setResult(4);
+			} catch (SQLException e) {
+				// TODO 自動生成された catch ブロック
+				e.printStackTrace();
+			}
+         session.setAttribute("game", glt);
+         session.setAttribute("gameId", glt.getGame_id());
+         request.getRequestDispatcher("/WaitingMatch.jsp").forward(request, response);
 	}
 
 }

@@ -5,7 +5,7 @@ import java.util.List;
 
 import osero.model.dto.GameLogTest;
 
-public interface GameLog {
+public interface GameLog extends AutoCloseable {
 	//新規ゲーム開始
 	public GameLogTest newGame(String string, String string2) throws SQLException;
 	
