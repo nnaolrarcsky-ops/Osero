@@ -147,6 +147,22 @@ public class CPUOseroServlet extends HttpServlet {
 		if (stone == -1) {
 			moves++;
 			executeAI(Board, cpustone, request, moves, cpu);
+			
+			List<String> moveLog = new ArrayList<String>();
+			try {
+				TestMoveDAO moveDao = new TestMoveDAO();
+
+
+				//Integer gameIdObj = (Integer) session.getAttribute("gameId");
+				GameLogTest glt = (GameLogTest)session.getAttribute("game");
+				//int gameId = (gameIdObj != null) ? gameIdObj : 1;
+				//int userId = 1;
+
+				moveLog = moveDao.getMoveLog(glt.getGame_id());
+				session.setAttribute("moveLog", moveLog);
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
 		}
 		session.setAttribute("cpu", cpu);
 		
@@ -200,13 +216,19 @@ public class CPUOseroServlet extends HttpServlet {
 			}
 
 			// 盤面操作をロックして終了ポップアップを表示させる
+			//int[][] board = new int[8][8];
 			request.setAttribute("stone", stone);
 			request.setAttribute("pass", 0);
 			request.setAttribute("putableArea", new boolean[8][8]);
 			request.setAttribute("passLog", "");
 			request.setAttribute("result", result);
+			request.setAttribute("moves", 0);
+			//session.setAttribute("board", board);
+			
 
-			request.getRequestDispatcher("/WEB-INF/views/CPUOsero.jsp").forward(request, response);
+
+			request.getRequestDispatcher("/WEB-INF/views/PlayOsero.jsp").forward(request, response);
+			//doGet(request, response);
 			return;
 		}
 
@@ -307,9 +329,9 @@ public class CPUOseroServlet extends HttpServlet {
 									UserDao userDao = new UserDao();
 									//boolean isWin = result.contains("黒"); 黒をプレイヤーとした場合
 									
-									boolean isWin = result.substring(0, 1).contains("黒");
+									boolean isWin = result.substring(0, 2).contains("黒");
 									
-									boolean isDraw = judge.contains("引き分け");
+									boolean isDraw = result.contains("引き分け");
 									userDao.updateStats(loginUserId, isWin, isDraw);
 									GameDao gameDao = new GameDao();
 									Integer gameIdObj = (Integer) session.getAttribute("gameId");
@@ -404,7 +426,7 @@ public class CPUOseroServlet extends HttpServlet {
 							UserDao userDao = new UserDao();
 							//boolean isWin = result.contains("黒"); 黒をプレイヤーとした場合
 							boolean isWin = 
-									(((int)session.getAttribute("playerStone") == 1) ? result.substring(0, 1).contains("黒") : result.substring(0, 1).contains("白"));
+									(((int)session.getAttribute("playerStone") == 1) ? result.substring(0, 2).contains("黒") : result.substring(0, 2).contains("白"));
 							boolean isDraw = result.contains("引き分け");
 							userDao.updateStats(loginUserId, isWin, isDraw);
 							GameDao gameDao = new GameDao();
