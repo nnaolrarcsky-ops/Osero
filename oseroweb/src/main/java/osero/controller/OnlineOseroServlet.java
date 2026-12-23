@@ -26,6 +26,8 @@ import osero.model.dto.GameLogTest;
 @WebServlet("/OnlineOsero")
 public class OnlineOseroServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
+	//仮: クラス変数で勝敗データを管理
+	public static String result = "";
        
     /**
      * @see HttpServlet#HttpServlet()
