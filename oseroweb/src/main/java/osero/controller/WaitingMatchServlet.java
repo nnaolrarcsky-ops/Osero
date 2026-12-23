@@ -36,7 +36,10 @@ public class WaitingMatchServlet extends HttpServlet {
 		try(TestGameDAO dao = new TestGameDAO()){
 			GameLogTest glt = dao.getGameInfo((int)session.getAttribute("gameId"));
 			if(!glt.getUser1_id().equals("visiter") && !glt.getUser2_id().equals("visiter")) {
-				request.getRequestDispatcher("/CPUOsero?matching=true").forward(request, response);
+				session.setAttribute("gameId", glt.getGame_id());
+				session.setAttribute("game", glt);
+				
+				response.sendRedirect(request.getContextPath()+"/OnlineOsero");
 				return;
 			}
 		}catch (Exception e) {
