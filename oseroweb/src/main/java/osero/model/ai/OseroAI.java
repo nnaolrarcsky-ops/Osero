@@ -5,8 +5,14 @@ import java.util.List;
 
 import osero.model.CuiOsero;
 
-public class OthelloAI {
-
+public class OseroAI {
+	
+    // 盤面評価クラス
+    private final Evaluator evaluator = new Evaluator();
+	
+	// minmax法を使ってシミュレートする
+	
+	// 以下シミュレートに必要なメソッド
 	// 合法手を取得する
 	public List<int[]> getLegalMoves(int[][] board, int stone) {
 
@@ -66,39 +72,5 @@ public class OthelloAI {
 		cui.reverse(x, y, stone);
 
 		return nextBoard;
-	}
-	
-	public int[] selectBestMove(
-		    int[][] board,
-		    int stone
-		) {
-
-		    List<int[]> moves = getLegalMoves(board, stone);
-
-		    if (moves.isEmpty()) {
-		        return null;
-		    }
-
-		    Evaluator evaluator = new Evaluator();
-
-		    int[] bestMove = null;
-		    int bestScore = Integer.MIN_VALUE;
-
-		    for (int[] move : moves) {
-
-		        int score = evaluator.evaluateMove(
-		            move[0], move[1]
-		        );
-
-		        if (score > bestScore) {
-		            bestScore = score;
-		            bestMove = move;
-		        }
-		    }
-
-		    return bestMove;
-		}
-	
-	
-	
+	}	
 }
