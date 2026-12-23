@@ -191,8 +191,8 @@
 						<tr>
 							<%
 							for (int j = 0; j < 8; j++) {
-								boolean canPut = !isGameEnded && !isBoardLocked && (board[i][j] == 0) && (putableArea == null || putableArea[i][j]);
-								boolean showHint = !isGameEnded && !isBoardLocked && (board[i][j] == 0 && putableArea != null && putableArea[i][j]);
+								boolean canPut = !isGameEnded && !isBoardLocked && (board[i][j] == 0) && (putableArea == null || putableArea[i][j]) && (myStone == stone);
+								boolean showHint = !isGameEnded && !isBoardLocked && (board[i][j] == 0 && putableArea != null && putableArea[i][j]) && (myStone == stone);
 								boolean isLastPlaced = (lastX != null && lastY != null && lastX == i && lastY == j);
 								boolean isCpuLastPlaced = (cpuLastX != null && cpuLastY != null && cpuLastX == i && cpuLastY == j);
 							%>

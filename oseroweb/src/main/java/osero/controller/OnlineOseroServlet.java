@@ -58,45 +58,49 @@ public class OnlineOseroServlet extends HttpServlet {
 	    		if(request.getParameter("waitingput").equals("true")) {
 	    			//セッションから盤面を呼び出し
 	    			int[][] board = (int[][])session.getAttribute("board");
+	    			int myStone = (int)session.getAttribute("myStone");
+	    			int gameId = (int)session.getAttribute("gameId");
 	    			CuiOsero cui = new CuiOsero(board);
 	    			try{
 	    				MoveDao dao = new MoveDao();
 	    				//自分が最後に配置した時の手番と全体の手番が異なるか
 	    				System.out.println((int)session.getAttribute("moves"));
-	    				System.out.println(dao.getMoves((int)session.getAttribute("gameId")).size());
-	    				if((int)session.getAttribute("moves") != (dao.getMoves((int)session.getAttribute("gameId")).size())){
+	    				System.out.println(dao.getMoves(gameId).size());
+	    				
+	    				if((int)session.getAttribute("moves") != (dao.getMoves(gameId).size())){
 	    					//異なる場合、相手が配置している->棋譜を読み込み、盤面を更新する
 	    					int[] moves = dao.getMoves((int)session.getAttribute("gameId")).getLast();
 	    					cui.put(moves[0], moves[1], (int)session.getAttribute("enemyStone"));
 	    					board = cui.reverse(moves[0], moves[1], (int)session.getAttribute("enemyStone"));
 	    					session.setAttribute("board", board);
-	    					if(cui.checkPass((int)session.getAttribute("myStone"))) {
+	    					if(cui.checkPass(myStone)) {
 	    						
 	    					}else {
 	    						//石を自分の色に変更
-	    						session.setAttribute("stone", (int)session.getAttribute("myStone"));
+	    						session.setAttribute("stone", myStone);
 	    						//配置可能エリアを自分の色に変更
-	    						session.setAttribute("putableArea", cui.checkPutableArea((int)session.getAttribute("myStone")));
+	    						session.setAttribute("putableArea", cui.checkPutableArea(myStone));
 	    					}
 	    					//手番をDBの最新に合わせる
 	    					session.setAttribute("moves", dao.getMoves((int)session.getAttribute("gameId")).size());
 	    			
-	    			}
+	    				}else {
+	    					session.setAttribute("putableArea", new boolean[8][8]);
+	    				}
     				
-    	    		List<String> moveLog = new ArrayList<String>();
-    	    			TestMoveDAO moveDao = new TestMoveDAO();
+	    				List<String> moveLog = new ArrayList<String>();
+    	    				TestMoveDAO moveDao = new TestMoveDAO();
 
+    	    				//Integer gameIdObj = (Integer) session.getAttribute("gameId");
+    	    				glt = (GameLogTest)session.getAttribute("game");
+    	    				//int gameId = (gameIdObj != null) ? gameIdObj : 1;
+    	    				//int userId = 1;
 
-    	    			//Integer gameIdObj = (Integer) session.getAttribute("gameId");
-    	    			 glt = (GameLogTest)session.getAttribute("game");
-    	    			//int gameId = (gameIdObj != null) ? gameIdObj : 1;
-    	    			//int userId = 1;
-
-    	    			moveLog = moveDao.getMoveLog(glt.getGame_id());
-    	    			session.setAttribute("moveLog", moveLog);
-    			}catch (Exception e) {
+    	    				moveLog = moveDao.getMoveLog(glt.getGame_id());
+    	    				session.setAttribute("moveLog", moveLog);
+	    			}catch (Exception e) {
 					// TODO: handle exception
-    			}
+	    			}
 	    		}
     			
     			request.getRequestDispatcher("OnlineOsero.jsp").forward(request, response);
@@ -123,23 +127,21 @@ public class OnlineOseroServlet extends HttpServlet {
     		int pass = 0;
     		
     		glt = (GameLogTest)session.getAttribute("game");
-    		if(glt == null) {
-    			request.getRequestDispatcher("index.jsp").forward(request, response);
-    			return;
-    		}
+    			//ユーザ1は現在ログイン中のユーザと一致するか
     			boolean isMyStoneBlack = glt.getUser1_id().equals((String)session.getAttribute("userId"));
     			int myStone = isMyStoneBlack ? 1 : -1;
+    			//myStone, enemyStoneを設定1
     			session.setAttribute("myStone", myStone);
     			session.setAttribute("enemyStone", -myStone);
     			System.out.println((String)session.getAttribute("userId")+"の色:"+myStone);
 
     		// [v0.4.0] 初期盤面における先手が置ける場所・置けない場所の処理
-    		area = cui.checkPutableArea(stone);
+    		//area = cui.checkPutableArea(stone);
 
     		// 手番の設定をリクエストに（画面変わるまで）保存（切り替わっても残るのはJSP側にある）
     		session.setAttribute("stone", stone);
     		request.setAttribute("pass", pass);
-    		request.setAttribute("putableArea", area);
+    		//request.setAttribute("putableArea", area);
 
     		// [v0.4.0〜v0.6.0] JSP表示用の初期データ（パス時のメッセージやゲーム終了のメッセージ）をリクエストに保存する
     		request.setAttribute("passLog", "");
@@ -151,7 +153,9 @@ public class OnlineOseroServlet extends HttpServlet {
     		// 盤面の設定をセッションに（ブラウザを閉じるまで）保存
     		session.setAttribute("board", Board);
     		if(isMyStoneBlack) {
-    			request.setAttribute("putableArea", cui.checkPutableArea(stone));
+    			session.setAttribute("putableArea", cui.checkPutableArea(stone));
+    		}else {
+    			session.setAttribute("putableArea", new boolean[8][8]);
     		}
     		// JSPにフォワード
     		request.getRequestDispatcher("OnlineOsero.jsp").forward(request, response);
