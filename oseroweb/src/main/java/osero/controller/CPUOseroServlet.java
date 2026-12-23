@@ -15,14 +15,6 @@ import jakarta.servlet.http.HttpSession;
 
 import osero.model.CuiOsero;
 // TODO 追加処理のクラスをここにインポートしていく
-import osero.model.ai.OthelloAI;
-import osero.model.ai.StrongAI;
-import osero.model.ai.StrongAI2;
-import osero.model.ai.StrongAI3;
-import osero.model.ai.StrongAI4;
-import osero.model.ai.StrongAI5;
-import osero.model.ai.StrongAI6;
-import osero.model.ai.WeakAI;
 import osero.model.dao.GameDao;
 import osero.model.dao.TestGameDAO;
 import osero.model.dao.TestMoveDAO;
@@ -36,19 +28,6 @@ import osero.model.dto.GameLogTest;
 public class CPUOseroServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
 	// TODO 追加処理のクラスのインスタンス化
-	private final OthelloAI ai = new OthelloAI();
-
-	// 弱AI
-	private final WeakAI weakAI = new WeakAI();
-
-	// 強AI
-
-	private final StrongAI strongAI = new StrongAI();
-	private final StrongAI2 strongAI2 = new StrongAI2();
-	private final StrongAI3 strongAI3 = new StrongAI3();
-	private final StrongAI4 strongAI4 = new StrongAI4();
-	private final StrongAI5 strongAI5 = new StrongAI5();
-	private final StrongAI6 strongAI6 = new StrongAI6();
 
 	/**
 	 * 最初にリンクを開いたとき、または「再戦 する」を押したときに初期盤面の構築をする (初期からセッションに入れておくべき初期データはここに追加していく)
@@ -532,67 +511,6 @@ public class CPUOseroServlet extends HttpServlet {
 	 * AIの手番を実行する
 	 */
 	private boolean executeAI(int[][] board, int stone, HttpServletRequest request, int moves , int cpu) {
-		
-		int[] move = strongAI6.selectBestMove(board, stone);//とりあえず一番強いのを初期値
-		
-		switch(cpu) {
-			
-			case 1:
-				move = strongAI.selectBestMove(board, stone);
-				break;
-			case 2:
-				move = strongAI2.selectBestMove(board, stone);
-				break;
-			case 3:
-				move = strongAI3.selectBestMove(board, stone);
-				break;
-			case 4:
-				move = strongAI4.selectBestMove(board, stone);
-				break;
-			case 5:
-				move = strongAI5.selectBestMove(board, stone);
-				break;
-			case 6:
-				move = strongAI6.selectBestMove(board, stone);
-				break;
-			default:
-				move = strongAI6.selectBestMove(board, stone);
-				break;
-		
-		
-		}
-		
-		
-
-		// 置ける場所がなければパス
-		if (move == null) {
-			return false;
-		}
-
-		// AIが石を置く
-		CuiOsero cui = new CuiOsero(board);
-
-		cui.put(move[0], move[1], stone);
-		cui.reverse(move[0], move[1], stone);
-		request.setAttribute("cpuLastX", move[0]);
-		request.setAttribute("cpuLastY", move[1]);
-		
-		try {
-			TestMoveDAO moveDao = new TestMoveDAO();
-			
-			HttpSession session = request.getSession();
-
-			//Integer gameIdObj = (Integer) session.getAttribute("gameId");
-			GameLogTest glt = (GameLogTest)session.getAttribute("game");
-			//int gameId = (gameIdObj != null) ? gameIdObj : 1;
-			//int userId = 1;
-
-			moveDao.addMove((stone == 1 ? glt.getUser1_id() : glt.getUser2_id()), glt.getGame_id(), moves, move[0], move[1]);
-		} catch (SQLException e) {
-			e.printStackTrace();
-		}
-		
-
-		return true;
+	return false;
 	}
 }
