@@ -30,7 +30,7 @@ public class UserPageServlet extends HttpServlet {
 
 		// 未ログインならオセロ画面へ戻す
 		if (userId == null) {
-			response.sendRedirect(request.getContextPath() + "/Osero");
+			response.sendRedirect(request.getContextPath() + "/CPUOsero");
 			return;
 		}
 

@@ -41,7 +41,7 @@ public class RegisterServlet extends HttpServlet {
 			HttpSession session = request.getSession();
 			session.setAttribute("userId", userId);
 			session.setAttribute("userInfo", userInfo);
-			response.sendRedirect(request.getContextPath() + "/Osero");
+			response.sendRedirect(request.getContextPath() + "/CPUOsero");
 
 		} catch (SQLException e) {
 			e.printStackTrace();

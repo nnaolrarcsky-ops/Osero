@@ -11,9 +11,14 @@ public class DbConnection {
 	
 	public static Connection open() throws SQLException{
 		//String url = System.getenv("OSERO_DB_URL");
-		String url = "jdbc:postgresql://172.16.26.4:5432/OseroDB";
+		/*String url = "jdbc:postgresql://172.16.26.4:5432/OseroDB";
 		String user = "osero";
-		String password = "osero";
+		String password = "osero";*/
+		
+		//自分のローカルDBに変更
+		String url = System.getenv("OSERO_DB_URL");
+		String user = System.getenv("OSERO_DB_USER");
+		String password = System.getenv("OSERO_DB_PASSWORD");
 		
 		if(url == null || url.isBlank()
 				|| user == null || user.isBlank()
