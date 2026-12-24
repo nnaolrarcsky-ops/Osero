@@ -8,7 +8,7 @@ public interface Evaluat {
 	// *****************************************************
 	
 	// 盤面評価値 1
-	public int evaluateMove(int x, int y,int use);
+	public int evaluateMove(int x, int y,int flvl);
 	
 	// 石の数の差で評価値を返すメソッド
 	public int evaluateStoneCount(int[][] board, int stone);

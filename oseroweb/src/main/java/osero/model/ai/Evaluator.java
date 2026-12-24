@@ -1,9 +1,8 @@
 package osero.model.ai;
+import osero.model.CuiOsero;
 
 public class Evaluator implements Evaluat {
 
-	// 合法手を取得するAIクラス
-	private final OseroAI ai = new OseroAI();
 	//詳細ポジションの評価値
 	private static final int[][] POSITION_VALUE = {
 		    { 100, -20, 10,  5,  5, 10, -20, 100 },
@@ -104,10 +103,10 @@ public class Evaluator implements Evaluat {
 	// 以下評価用の使用メソッド
 	// 盤面の評価
 	@Override
-	public int evaluateMove(int x, int y, int use) {
+	public int evaluateMove(int x, int y, int flvl) {
 		
 		// useが0以下なら簡易評価
-		if (use <= 0) { 
+		if (flvl <= 0) { 
 			// 角
 			if ((x == 0 || x == 7) && (y == 0 || y == 7)) {
 				return 100;
@@ -154,13 +153,36 @@ public class Evaluator implements Evaluat {
 	public int evaluateMobility(int[][] board, int stone) {
 
 		// 自分が置ける場所の数
-		int myMoves = ai.getLegalMoves(board, stone).size();
+		int myMoves = countLegalMoves(board, stone);
 
 		// 相手が置ける場所の数
-		int opponentMoves = ai.getLegalMoves(board, -stone).size();
+		int opponentMoves = countLegalMoves(board, -stone);
 
 		// 自分と相手の合法手数の差
 		return myMoves - opponentMoves;
+	}
+	// 合法手の数を数える
+	private int countLegalMoves(int[][] board, int stone) {
+
+	    // 現在の盤面を取得
+	    CuiOsero cui = new CuiOsero(board);
+
+	    // 着手可能な場所を取得
+	    boolean[][] area = cui.checkPutableArea(stone);
+
+	    int count = 0;
+
+	    // 盤面全体を確認
+	    for (int x = 0; x < 8; x++) {
+	        for (int y = 0; y < 8; y++) {
+
+	            if (area[x][y]) {
+	                count++;
+	            }
+	        }
+	    }
+
+	    return count;
 	}
 	// 盤面の進行具合を判断するプログラム。盤面の空きをカウントする。使用する場合は残りが少ないほうが終盤になる
 	@Override
