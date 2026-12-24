@@ -21,7 +21,7 @@ public class CpuExecute {
 			cpulvl = new int[] { 1, 0, 0 };// 最弱
 			break;
 		case 1:
-			cpulvl = new int[] { 5, 1, 2 };
+			cpulvl = new int[] { 1, 1, 0 };
 			break;
 		case 2:
 			cpulvl = new int[] { 1, 2, 2 };
