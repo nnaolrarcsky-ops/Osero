@@ -124,8 +124,9 @@ public class CPUOseroServlet extends HttpServlet {
 		int cpustone = -stone;
 		
 		if (stone == -1) {
+			CpuExecute cpuExecute = new CpuExecute();
 			moves++;
-			executeAI(Board, cpustone, request, moves, cpu);
+			cpuExecute.cpuExecute(Board, cpustone, request, moves, cpu);
 			
 			List<String> moveLog = new ArrayList<String>();
 			try {
@@ -352,12 +353,19 @@ public class CPUOseroServlet extends HttpServlet {
 			// ネット対戦の場合はここに書く
 			// ********************
 		} else if (cpu != 0) {
+			CpuExecute cpuExecute = new CpuExecute();
 
 			if (cui.checkPass(cpustone) == false) {// 置ける場合はfalse
 				// CPUが石を置く処理
 				// AIがパスする必要があるか確認
 				moves++;
-				executeAI(Board, cpustone, request, moves, cpu);
+				try {
+					cpuExecute.cpuExecute(Board, cpustone, request, moves, cpu);
+				} catch (Exception e) {
+
+				    e.printStackTrace();
+
+				}
 				
 
 				// *****************
@@ -378,7 +386,7 @@ public class CPUOseroServlet extends HttpServlet {
 					// CPUが石を置く処理
 					// *****************
 					moves++;
-					executeAI(Board, cpustone, request, moves , cpu);
+					cpuExecute.cpuExecute(Board, cpustone, request, moves, cpu);
 
 					// CPUが置けたので連続パスをリセット
 					pass = 0;
@@ -504,13 +512,5 @@ public class CPUOseroServlet extends HttpServlet {
 			judge = "引き分けです";
 			return judge + "<br><span class=\"sub-note\">黒 " + blackCount + "個 － 白 " + whiteCount + "個</span>";
 		}
-	}
-
-
-	/**
-	 * AIの手番を実行する
-	 */
-	private boolean executeAI(int[][] board, int stone, HttpServletRequest request, int moves , int cpu) {
-	return false;
 	}
 }
