@@ -473,6 +473,9 @@
 	});
 	</script>
 
+	<link rel="stylesheet" href="${pageContext.request.contextPath}/zundamon/zundamon.css">
+	<script src="${pageContext.request.contextPath}/zundamon/zundamon.js" defer></script>
 </body>
+
 </html>
 		
