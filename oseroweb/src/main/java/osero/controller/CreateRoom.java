@@ -34,6 +34,10 @@ public class CreateRoom extends HttpServlet {
 	 */
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		// TODO Auto-generated method stub
+		if(request.getParameter("rematch") != null) {
+			doPost(request, response);
+			return;
+		}
          request.getRequestDispatcher("/OnlineRoom.jsp").forward(request, response);
 	}
 
@@ -53,7 +57,7 @@ public class CreateRoom extends HttpServlet {
             GameLogTest glt = new GameLogTest();
             try {
             		Random rand = new Random();
-				glt = rand.nextInt(0, 1) == 0 ? dao.newGame(playerId, "visiter") : dao.newGame("visiter", playerId);
+				glt = rand.nextInt(0, 2) == 0 ? dao.newGame(playerId, "visiter") : dao.newGame("visiter", playerId);
 				dao.resultUpdate(4, glt.getGame_id());
 				glt.setResult(4);
 			} catch (SQLException e) {

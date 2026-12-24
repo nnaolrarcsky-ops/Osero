@@ -1,6 +1,7 @@
 package osero.controller;
 
 import java.io.IOException;
+import java.sql.SQLException;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -32,6 +33,37 @@ public class JoinRoomServlet extends HttpServlet {
 	 */
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 		// TODO Auto-generated method stub
+		if(request.getParameter("rematch") != null) {
+			HttpSession session = request.getSession();
+			while(true) {
+				//再マッチング用の処理
+				GameLogTest glt = (GameLogTest)session.getAttribute("game");
+				TestGameDAO dao = new TestGameDAO();
+				try {
+					//前回先手だった人が存在し、マッチング待機中のゲームを探索
+					GameLogTest newGlt = dao.reMatchPrepare(glt.getUser1_id());
+					
+					//セッションのゲームIDとDB新規のゲームIDが異なる、かつマッチング待機中の場合
+					if(newGlt != null) {
+						if (glt.getGame_id() != newGlt.getGame_id() && newGlt.getResult() == 4){
+							//データ更新
+							dao.findMatch(newGlt.getGame_id(), (String)session.getAttribute("userId"));
+							//更新後のデータを挿入
+							newGlt = dao.getGameInfo(newGlt.getGame_id());
+							//セッション更新
+							session.setAttribute("game", newGlt);
+							session.setAttribute("gameId", newGlt.getGame_id());
+							//オンライン戦に戻る
+							response.sendRedirect(request.getContextPath()+"/OnlineOsero");
+							return;
+						}
+					}
+				} catch (SQLException e) {
+					// TODO 自動生成された catch ブロック
+					e.printStackTrace();
+				}
+			}
+		}
 		response.getWriter().append("Served at: ").append(request.getContextPath());
 	}
 
@@ -43,9 +75,11 @@ public class JoinRoomServlet extends HttpServlet {
 		int gameId;
 		HttpSession session = request.getSession();
 		String userId = "";
+		//未ログインを弾く
 		if(session.getAttribute("userId") == null) {
 			request.setAttribute("log", "ログインしてください");
 			request.getRequestDispatcher("/WEB-INF/views/Register.jsp").forward(request, response);
+			return;
 		}else {
 			userId = (String)session.getAttribute("userId");
 		}

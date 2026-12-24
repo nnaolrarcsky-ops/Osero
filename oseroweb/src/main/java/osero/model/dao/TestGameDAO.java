@@ -97,6 +97,32 @@ public class TestGameDAO implements GameLog {
         statement.setInt(2, game_id);
         statement.executeUpdate();
     }
+    
+    public GameLogTest reMatchPrepare(String user_id) throws SQLException {
+        Connection connection = DbConnection.open();
+        //生成したゲームを呼び出す
+        PreparedStatement statement = connection.prepareStatement("SELECT * FROM gamelog WHERE (user1_id = ? OR user2_id = ?) AND result = 4 ORDER BY game_id DESC LIMIT 1");
+        statement.setString(1, user_id);
+        statement.setString(2, user_id);
+        ResultSet rs = statement.executeQuery();
+        //呼び出したゲームをDTOに代入
+        GameLogTest glt = new GameLogTest();
+        if(!rs.next()) {
+        		glt = null;
+        		connection.close(); 
+        		return glt;
+        }
+         do{
+            glt.setGame_id(rs.getInt("game_id"));
+            glt.setTime(rs.getTimestamp("date"));
+            glt.setUser1_id(rs.getString("user1_id"));
+            glt.setUser2_id(rs.getString("user2_id"));
+            glt.setResult(rs.getInt("result"));
+        } while(rs.next());
+        connection.close();
+        return glt;
+    }
+
 
     @Override
     public void close() throws Exception {

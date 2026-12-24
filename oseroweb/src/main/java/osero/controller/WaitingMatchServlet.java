@@ -35,12 +35,14 @@ public class WaitingMatchServlet extends HttpServlet {
 		HttpSession session = request.getSession();
 		try(TestGameDAO dao = new TestGameDAO()){
 			GameLogTest glt = dao.getGameInfo((int)session.getAttribute("gameId"));
-			if(!glt.getUser1_id().equals("visiter") && !glt.getUser2_id().equals("visiter")) {
-				session.setAttribute("gameId", glt.getGame_id());
-				session.setAttribute("game", glt);
-				
-				response.sendRedirect(request.getContextPath()+"/OnlineOsero");
-				return;
+			if(glt != null) {
+				if(!glt.getUser1_id().equals("visiter") && !glt.getUser2_id().equals("visiter")) {
+					session.setAttribute("gameId", glt.getGame_id());
+					session.setAttribute("game", glt);
+					
+					response.sendRedirect(request.getContextPath()+"/OnlineOsero");
+					return;
+				}
 			}
 		}catch (Exception e) {
 			e.printStackTrace();// TODO: handle exception

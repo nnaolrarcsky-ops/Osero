@@ -19,7 +19,9 @@
 	int stone = (stoneObj != null) ? stoneObj : 1;
 	Integer myStoneObj = (Integer) session.getAttribute("myStone");
 	int myStone = (myStoneObj != null) ? myStoneObj : 1;
-	if(stone != myStone){
+	String result = (String) request.getAttribute("result");
+	
+	if((stone != myStone) && (result == null || result.isEmpty())){
 %>	
 <meta http-equiv="refresh" content="1;URL=${pageContext.request.contextPath }/OnlineOsero?waitingput=true">
 <%} %>
@@ -41,7 +43,7 @@
 	int[][] board = (int[][]) session.getAttribute("board");
 	if (board == null) board = new int[8][8];
 
-	Integer passObj = (Integer) request.getAttribute("pass");
+	Integer passObj = (Integer) session.getAttribute("pass");
 	int pass = (passObj != null) ? passObj : 0;
 
 	Integer movesObj = (Integer) session.getAttribute("moves");
@@ -68,7 +70,7 @@
 	Integer lastY = (Integer) request.getAttribute("lastY");
 	Integer cpuLastX = (Integer) request.getAttribute("cpuLastX");
 	Integer cpuLastY = (Integer) request.getAttribute("cpuLastY");
-	String result = (String) request.getAttribute("result");
+	//String result = (String) request.getAttribute("result");
 	boolean isGameEnded = (result != null && !result.trim().isEmpty());
 
 	// ログイン情報（SCR-01-1 / SCR-01-2）
@@ -304,9 +306,9 @@
 				<% } %>
 			</ul>
 
-			<%-- 投了ボタン（ゲーム終了後は「結果を見る」ボタンに切り替え） --%>
+			<%-- 投了ボタン（ゲーム終了後は「結果を見る」ボタンに切り替え）配置待ちの際は押せないようにする --%>
 			<div class="side-bottom">
-				<button type="button" id="resign-btn" class="resign-btn" <%= isGameEnded ? "style=\"display: none;\"" : "" %>>投了 する</button>
+				<button type="button" id="resign-btn" class="resign-btn"<%=stone != myStone ? "disabled=\"disabled\"" : "" %> <%= isGameEnded ? "style=\"display: none;\"" : "" %>>投了 する</button>
 				<button type="button" id="reopen-result-btn" class="resign-btn" <%= isGameEnded ? "" : "style=\"display: none;\"" %>>結果を見る</button>
 			</div>
 		</div>
