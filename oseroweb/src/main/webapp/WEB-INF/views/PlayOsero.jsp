@@ -11,10 +11,12 @@
 <html>
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PlayOsero</title>
-<link rel="stylesheet"
-	href="${pageContext.request.contextPath}/css/osero.css?v=2.0">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/osero.css?v=2.0">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/mobile.css?v=1.0">
 </head>
+
 <body>
 <script>
     history.pushState(null, null, location.href);

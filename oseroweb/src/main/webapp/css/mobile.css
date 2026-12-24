@@ -1,0 +1,282 @@
+@charset "UTF-8";
+
+/* =====================================================================
+   オセロWebアプリ 本体レスポンシブ（osero.css 完全対応版）
+   ※PC表示（901px以上）には一切影響を与えません
+   ===================================================================== */
+@media screen and (max-width: 900px) {
+
+    /* 1. 全体ベース */
+    html, body {
+        max-width: 100%;
+        overflow-x: hidden;
+        padding: 10px 8px 60px !important;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    /* 2. SCR-01 対局画面：3カラムを縦1列化（盤面を最上部に配置） */
+    .wireframe-wrapper {
+        flex-direction: column !important;
+        align-items: center !important;
+        width: 100% !important;
+        gap: 14px !important;
+    }
+
+    .left-column {
+        order: 1 !important;
+        width: 100% !important;
+        max-width: 374px !important;
+    }
+
+    .right-column {
+        order: 2 !important;
+        width: 100% !important;
+        max-width: 374px !important;
+        padding-top: 0 !important;
+    }
+
+    .side-left-column {
+        order: 3 !important;
+        width: 100% !important;
+        max-width: 374px !important;
+    }
+
+    .mode-panel {
+        width: 100% !important;
+    }
+
+    /* 3. 8x8 盤面 ＆ 座標（SCR-01 / SCR-04 共通） */
+    .board-with-coords {
+        width: 100% !important;
+        max-width: 374px !important;
+        padding: 4px 8px 8px 4px !important;
+        margin: 0 auto !important;
+    }
+
+    .coord-top {
+        padding-left: 20px !important;
+        width: 100% !important;
+    }
+
+    .coord-top span {
+        flex: 1 1 0% !important;
+        width: auto !important;
+        font-size: 12px !important;
+    }
+
+    .coord-left {
+        width: 20px !important;
+        padding-right: 4px !important;
+        justify-content: space-around !important;
+    }
+
+    .coord-left span {
+        height: auto !important;
+        font-size: 12px !important;
+    }
+
+    .board {
+        width: calc(100% - 20px) !important;
+        height: auto !important;
+    }
+
+    .board tr {
+        height: calc((min(100vw, 390px) - 48px) / 8) !important;
+    }
+
+    .board td {
+        width: 12.5% !important;
+        height: calc((min(100vw, 390px) - 48px) / 8) !important;
+    }
+
+    .stone {
+        width: 80% !important;
+        height: 80% !important;
+    }
+
+    .putable-btn {
+        width: 82% !important;
+        height: 82% !important;
+    }
+
+    .log-box {
+        height: 140px !important;
+    }
+	    /* 4. サブ画面共通フレーム（SCR-02 / SCR-03 / SCR-04 / Ranking） */
+	    .page,
+	    .page.wide {
+	        width: 100% !important;
+	        max-width: 100% !important;
+	        border-radius: 8px !important;
+	    }
+
+	    .page-header {
+	        padding: 12px 10px !important;
+	        font-size: 18px !important;
+	        letter-spacing: 0.15em !important;
+	        display: flex !important;
+	        flex-wrap: wrap !important;
+	        justify-content: space-between !important;
+	        align-items: center !important;
+	        gap: 8px !important;
+	    }
+
+	    .page-header .back-btn,
+	    .page-header .header-logout {
+	        position: static !important;
+	        order: 1 !important;
+	    }
+
+	    .page-header .back-btn {
+	        padding: 4px 10px !important;
+	        font-size: 12px !important;
+	    }
+
+	    .page-header .header-logout .small-btn {
+	        padding: 4px 10px !important;
+	        font-size: 12px !important;
+	    }
+
+	    .page-body {
+	        padding: 16px 12px !important;
+	    }
+
+	    /* 5. SCR-02 新規登録画面 */
+	    .form-row {
+	        flex-direction: column !important;
+	        align-items: stretch !important;
+	        margin-bottom: 14px !important;
+	    }
+
+	    .form-row label {
+	        width: 100% !important;
+	        text-align: left !important;
+	        padding-right: 0 !important;
+	        margin-bottom: 4px !important;
+	    }
+
+	    /* 6. SCR-03 情報確認画面（プロフィール ＆ 棋譜一覧） */
+	    .info-layout {
+	        flex-direction: column !important;
+	        gap: 20px !important;
+	    }
+
+	    .profile {
+	        width: 100% !important;
+	    }
+
+	    .profile dt {
+	        width: 8.5em !important;
+	    }
+
+	    .records {
+	        width: 100% !important;
+	    }
+
+	    .record-scroll {
+	        height: 260px !important;
+	        overflow-x: auto !important;
+	    }
+
+	    .record-table th,
+	    .record-table td {
+	        padding: 6px 8px !important;
+	        font-size: 12px !important;
+	        white-space: nowrap !important;
+	    }
+
+	    .records-actions {
+	        display: flex !important;
+	        flex-direction: column !important;
+	        gap: 8px !important;
+	    }
+
+	    /* 7. SCR-04 棋譜閲覧画面 */
+	    .kifu-main {
+	        flex-direction: column !important;
+	        align-items: center !important;
+	        width: 100% !important;
+	        gap: 12px !important;
+	    }
+
+	    .kifu-main .left-column {
+	        order: 1 !important;
+	    }
+
+	    .kifu-main .right-column {
+	        order: 2 !important;
+	    }
+
+	    .kifu-left {
+	        order: 3 !important;
+	        width: 100% !important;
+	        max-width: 374px !important;
+	        flex-direction: row !important;
+	        justify-content: center !important;
+	    }
+
+	    .kifu-nav {
+	        width: 100% !important;
+	        max-width: 374px !important;
+	        flex-wrap: wrap !important;
+	        padding: 8px 10px !important;
+	        gap: 6px !important;
+	        font-size: 12px !important;
+	    }
+
+	    .kifu-nav a {
+	        padding: 4px 8px !important;
+	    }
+
+	    /* 8. ランキング画面（Ranking.jsp） */
+	    .ranking-scroll {
+	        height: 360px !important;
+	        overflow-x: auto !important;
+	    }
+
+	    .ranking-table th,
+	    .ranking-table td {
+	        padding: 8px 6px !important;
+	        font-size: 12px !important;
+	        white-space: nowrap !important;
+	    }
+
+	    /* 9. モーダルポップアップ（終了 ＆ 投了確認） */
+	    #mydialog,
+	    #resign-dialog {
+	        min-width: 0 !important;
+	        width: 92vw !important;
+	        max-width: 360px !important;
+	    }
+
+	    .dialog-header {
+	        font-size: 20px !important;
+	        padding: 12px 16px !important;
+	    }
+
+	    .dialog-body {
+	        padding: 20px 16px !important;
+	    }
+
+	    .result-message {
+	        font-size: 20px !important;
+	        padding: 14px 12px !important;
+	        margin-bottom: 20px !important;
+	    }
+
+	    .confirm-message {
+	        font-size: 18px !important;
+	        margin-bottom: 20px !important;
+	    }
+
+	    .dialog-buttons {
+	        flex-direction: column !important;
+	        gap: 10px !important;
+	    }
+
+	    .dialog-action-btn {
+	        width: 100% !important;
+	        padding: 12px 16px !important;
+	        font-size: 15px !important;
+	    }
+	}
