@@ -23,7 +23,7 @@ List<Map<String, Object>> kifuList = (List<Map<String, Object>>) request.getAttr
 int played = 0, wins = 0, loses = 0;
 String userId = "", nickname = "";
 if (userInfo != null) {
-	played = num(userInfo.get("gamesPlayed"));
+	played = num(userInfo.get("games_played"));//"gamesPlayed"
 	wins = num(userInfo.get("wins"));
 	loses = num(userInfo.get("loses"));
 	userId = String.valueOf(userInfo.get("userId"));

@@ -173,7 +173,11 @@ public class CPUOseroServlet extends HttpServlet {
 				try {
 					UserDao userDao = new UserDao();
 					// isWin=false, isDraw=true にすることで総対戦数(games_played)だけ +1 する
-					userDao.updateStats(loginUserId, false, true);
+					//userDao.updateStats(loginUserId, false, true);
+					// 変更後（セッションのcpu値を取得して渡す）
+					int mode = (session.getAttribute("cpu") != null) ? (int) session.getAttribute("cpu") : 0;
+					userDao.updateStats(loginUserId, mode, false, true);
+
 					GameDao gameDao = new GameDao();
 					Integer gameIdObj = (Integer) session.getAttribute("gameId");
 					int gameId = (gameIdObj != null) ? gameIdObj : 1;
@@ -310,12 +314,15 @@ public class CPUOseroServlet extends HttpServlet {
 									//boolean isWin = result.contains("黒"); 黒をプレイヤーとした場合
 									
 									boolean isWin = result.substring(0, 2).contains("黒");
-									
 									boolean isDraw = result.contains("引き分け");
-									userDao.updateStats(loginUserId, isWin, isDraw);
+									//userDao.updateStats(loginUserId, isWin, isDraw);
+									// 変更後（交互対戦なので 0 を渡す）
+									userDao.updateStats(loginUserId, 0, isWin, isDraw);
 									GameDao gameDao = new GameDao();
 									Integer gameIdObj = (Integer) session.getAttribute("gameId");
 									int gameId = (gameIdObj != null) ? gameIdObj : 1;
+									
+									
 									int resultCode = isDraw ? 2 : (isWin ? 1 : -1);
 									gameDao.finishGame(gameId, loginUserId, "guest", resultCode);
 
@@ -415,11 +422,18 @@ public class CPUOseroServlet extends HttpServlet {
 							boolean isWin = 
 									(((int)session.getAttribute("playerStone") == 1) ? result.substring(0, 2).contains("黒") : result.substring(0, 2).contains("白"));
 							boolean isDraw = result.contains("引き分け");
-							userDao.updateStats(loginUserId, isWin, isDraw);
+							//userDao.updateStats(loginUserId, isWin, isDraw);
+							// 変更後（CPUレベル 1~6 が入った変数 cpu を渡す）
+							userDao.updateStats(loginUserId, cpu, isWin, isDraw);
 							GameDao gameDao = new GameDao();
 							Integer gameIdObj = (Integer) session.getAttribute("gameId");
 							int gameId = (gameIdObj != null) ? gameIdObj : 1;
-							int resultCode = isDraw ? 2 : (isWin ? 1 : -1);
+							//変更前：isWin が true なら無条件で 1（黒勝ち）を入れていた
+							//int resultCode = isDraw ? 2 : (isWin ? 1 : -1);
+							
+							// 修正：黒（先手）が勝ったなら 1、白（後攻）が勝ったなら -1
+							boolean isBlackWin = result.substring(0, 2).contains("黒");
+							int resultCode = isDraw ? 2 : (isBlackWin ? 1 : -1);
 							
 							if((int)session.getAttribute("playerStone") == 1) {
 								gameDao.finishGame(gameId, loginUserId, "cpu", resultCode);

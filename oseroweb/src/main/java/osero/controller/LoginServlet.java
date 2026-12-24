@@ -33,7 +33,7 @@ public class LoginServlet extends HttpServlet {
 				Map<String, Object> userInfo = userDao.getUserInfo(userId);
 				session.setAttribute("userId", userId);
 				session.setAttribute("userInfo", userInfo);
-				response.sendRedirect(request.getContextPath() + "/Osero");
+				response.sendRedirect(request.getContextPath() + "/CPUOsero");
 			} else {
 				// 認証失敗時
 				session.setAttribute("errorMessage", "IDまたはパスワードが違います");
