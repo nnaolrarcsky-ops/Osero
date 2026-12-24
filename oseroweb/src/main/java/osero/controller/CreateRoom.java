@@ -38,7 +38,7 @@ public class CreateRoom extends HttpServlet {
 			doPost(request, response);
 			return;
 		}
-         request.getRequestDispatcher("/OnlineRoom.jsp").forward(request, response);
+         request.getRequestDispatcher("/WEB-INF/views/OnlineRoom.jsp").forward(request, response);
 	}
 
 	/**
@@ -66,7 +66,7 @@ public class CreateRoom extends HttpServlet {
 			}
          session.setAttribute("game", glt);
          session.setAttribute("gameId", glt.getGame_id());
-         request.getRequestDispatcher("/WaitingMatch.jsp").forward(request, response);
+         request.getRequestDispatcher("/WEB-INF/views/WaitingMatch.jsp").forward(request, response);
 	}
 
 }

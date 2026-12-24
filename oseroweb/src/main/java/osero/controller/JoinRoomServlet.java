@@ -87,7 +87,7 @@ public class JoinRoomServlet extends HttpServlet {
 		//万が一数値が入力されていない場合、はじき返す(formとの二重チェック)
 		if(request.getParameter("number") == null || request.getParameter("number").isEmpty()) {
 			request.setAttribute("log", "数値を入力してください");
-			request.getRequestDispatcher("OnlineRoom.jsp").forward(request, response);
+			request.getRequestDispatcher("/WEB-INF/views/OnlineRoom.jsp").forward(request, response);
 			return;
 		}else {
 			gameId = Integer.parseInt(request.getParameter("number"));
@@ -98,13 +98,13 @@ public class JoinRoomServlet extends HttpServlet {
 			//合言葉の不一致(glt = null)
 			if(glt == null) {
 				request.setAttribute("log", "選択した部屋は存在しません 別の合言葉を入力してください");
-				request.getRequestDispatcher("OnlineRoom.jsp").forward(request, response);
+				request.getRequestDispatcher("/WEB-INF/views/OnlineRoom.jsp").forward(request, response);
 				return;
 			}
 			//ユーザIDが参加待ち用のものでない、またはゲーム状態がマッチング待機でない場合、ログを出してフォームに戻る
 			if((!glt.getUser1_id().equals("visiter") && !glt.getUser2_id().equals("visiter")) || glt.getResult() != 4) {
 				request.setAttribute("log", "選択した部屋のマッチングは終了しています。別の合言葉を入力してください");
-				request.getRequestDispatcher("OnlineRoom.jsp").forward(request, response);
+				request.getRequestDispatcher("/WEB-INF/views/OnlineRoom.jsp").forward(request, response);
 				return;
 			}
 			

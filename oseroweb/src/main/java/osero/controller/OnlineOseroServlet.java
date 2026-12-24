@@ -145,7 +145,7 @@ public class OnlineOseroServlet extends HttpServlet {
 	    			}
 	    		}
     			
-    			request.getRequestDispatcher("OnlineOsero.jsp").forward(request, response);
+    			request.getRequestDispatcher("/WEB-INF/views/OnlineOsero.jsp").forward(request, response);
     			return;
     		}
     		// 8*8のボードの設置（int型の8個入りの箱を8セット用意する）
@@ -200,7 +200,7 @@ public class OnlineOseroServlet extends HttpServlet {
     			session.setAttribute("putableArea", new boolean[8][8]);
     		}
     		// JSPにフォワード
-    		request.getRequestDispatcher("OnlineOsero.jsp").forward(request, response);
+    		request.getRequestDispatcher("/WEB-INF/views/OnlineOsero.jsp").forward(request, response);
     	}
 
     	/**
@@ -254,7 +254,7 @@ public class OnlineOseroServlet extends HttpServlet {
     			
 
 
-    			request.getRequestDispatcher("OnlineOsero.jsp").forward(request, response);
+    			request.getRequestDispatcher("/WEB-INF/views/OnlineOsero.jsp").forward(request, response);
     			//doGet(request, response);
     			return;
     		}
@@ -412,7 +412,7 @@ public class OnlineOseroServlet extends HttpServlet {
     		request.setAttribute("result", result);
 
     		// JSPにフォワードする
-    		request.getRequestDispatcher("OnlineOsero.jsp").forward(request, response);
+    		request.getRequestDispatcher("/WEB-INF/views/OnlineOsero.jsp").forward(request, response);
     	}
 
     	/**
