@@ -15,20 +15,40 @@
 	List<Map<String, Object>> rankingList = (List<Map<String, Object>>) request.getAttribute("rankingList");
 	String errorMessage = (String) request.getAttribute("errorMessage");
 	String loginUserId = (String) session.getAttribute("userId");
+
+	// 現在選択中のランキング種別（all / online / cpu / local）
+	String currentMode = request.getParameter("mode");
+	if (currentMode == null || currentMode.isEmpty()) {
+		Object attrMode = request.getAttribute("mode");
+		currentMode = (attrMode != null) ? String.valueOf(attrMode) : "all";
+	}
 %>
 <!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>全体ランキング</title>
-<link rel="stylesheet"
-	href="${pageContext.request.contextPath}/css/osero.css?v=2.0">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/osero.css?v=2.0">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/mobile.css?v=1.0">
 </head>
 <body>
 	<div class="page">
 		<jsp:include page="/WEB-INF/views/common/PageHeader.jsp">
 			<jsp:param name="title" value="ラ　ン　キ　ン　グ" />
 		</jsp:include>
+
+		<%-- ★ヘッダー直下・スクロール部分の上のランキング切替タブ --%>
+		<div class="ranking-mode-tabs">
+			<a href="${pageContext.request.contextPath}/Ranking?mode=all"
+			   class="rank-tab <%= "all".equals(currentMode) ? "active" : "" %>">総合ランキング</a>
+			<a href="${pageContext.request.contextPath}/Ranking?mode=online"
+			   class="rank-tab <%= "online".equals(currentMode) ? "active" : "" %>">🌐 オンライン対戦</a>
+			<a href="${pageContext.request.contextPath}/Ranking?mode=cpu"
+			   class="rank-tab <%= "cpu".equals(currentMode) ? "active" : "" %>">🤖 CPU対戦</a>
+			<a href="${pageContext.request.contextPath}/Ranking?mode=local"
+			   class="rank-tab <%= "local".equals(currentMode) ? "active" : "" %>">👥 ローカル対戦</a>
+		</div>
 
 		<div class="page-body">
 			<% if (errorMessage != null) { %>
@@ -66,7 +86,6 @@
 								String rankClass = (rank == 1) ? "rank-1" : (rank == 2) ? "rank-2" : (rank == 3) ? "rank-3" : "";
 						%>
 							<tr <%= isMe ? "id=\"my-rank\" class=\"my-rank-row\"" : "" %>>
-
 								<td><span class="rank-badge <%= rankClass %>"><%= rank %>位</span></td>
 								<td>
 									<strong><%= esc(nick) %></strong>

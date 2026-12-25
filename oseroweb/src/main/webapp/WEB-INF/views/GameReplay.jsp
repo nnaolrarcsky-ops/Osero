@@ -8,17 +8,12 @@
 	}
 %>
 <%
-	// ---- GameReplay（TestReplay.jsp と同じ受け渡し）----
-	// session : board（表示する盤面 int[][]）, boardHistory（手ごとの盤面 List<int[][]>。0番目=初期配置）
-	// request : nextMove, stone, lastX, lastY, passLog, textArea（ログ全文・改行区切り）
-	// ※以下は任意。あれば表示に使う: userInfo(Map), kifuInfo(String), gameId
 	int[][] board = (int[][]) session.getAttribute("board");
 	if (board == null) {
 		board = new int[8][8];
 	}
 	List<int[][]> boardHistory = (List<int[][]>) session.getAttribute("boardHistory");
 
-	// 現在表示中の手数。TestReplay.jsp では <option> を (i == nextMove + 1) で選択状態にしているため同じ扱い
 	Integer nextMoveObj = (Integer) request.getAttribute("nextMove");
 	int current = (nextMoveObj != null) ? nextMoveObj + 1 : 0;
 	int last = (boardHistory != null && boardHistory.size() > 0) ? boardHistory.size() - 1 : 0;
@@ -35,25 +30,46 @@
 	Map<String, Object> userInfo = (Map<String, Object>) request.getAttribute("userInfo");
 	Object gameId = request.getAttribute("gameId");
 
-	// 手数移動のリンク先（GameReplay?move=n）。gameId があれば付ける
+	// ★対戦の種類を判別（Servlet側から modeName または cpu が渡されていれば判定、未設定時はローカル）
+	String rawMode = (request.getAttribute("modeName") != null) ? String.valueOf(request.getAttribute("modeName")) : "";
+	Object cpuObj = request.getAttribute("cpu");
+	int kCpu = (cpuObj instanceof Number) ? ((Number) cpuObj).intValue() : 0;
+	String modeBadge = "ローカル";
+	if (!rawMode.isEmpty()) {
+		modeBadge = rawMode;
+	} else if (kCpu == 99) {
+		modeBadge = "オンライン";
+	} else if (kCpu > 0) {
+		modeBadge = "CPU Lv." + kCpu;
+	}
+
+	// 現局面の黒・白石数カウント
+	int blackCount = 0, whiteCount = 0;
+	for (int i = 0; i < 8; i++) {
+		for (int j = 0; j < 8; j++) {
+			if (board[i][j] == 1) blackCount++;
+			else if (board[i][j] == -1) whiteCount++;
+		}
+	}
+
 	String base = request.getContextPath() + "/GameReplayView?"
 			+ (gameId != null ? "gameId=" + gameId + "&" : "") + "move=";
 	boolean atFirst = (current <= 0);
 	boolean atLast = (current >= last);
 
-	// ログ欄の行（passLog が textArea に含まれていなければ末尾に足す）
 	String[] logLines = (textArea != null && !textArea.trim().isEmpty()) ? textArea.split("\\r?\\n") : new String[0];
 %>
 <!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>棋譜閲覧</title>
-<link rel="stylesheet"
-	href="${pageContext.request.contextPath}/css/osero.css?v=2.0">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/osero.css?v=2.0">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/mobile.css?v=1.0">
 </head>
 <body>
-	<%-- SCR-04：棋譜閲覧画面（基本は対局画面と同じ外観。盤面は操作不可） --%>
+	<%-- SCR-04：棋譜閲覧画面 --%>
 	<div class="page wide">
 		<jsp:include page="/WEB-INF/views/common/PageHeader.jsp">
 			<jsp:param name="title" value="棋　譜　閲　覧" />
@@ -62,7 +78,7 @@
 	<div class="kifu-wrapper">
 		<div class="kifu-main">
 
-			<%-- 左：情報確認画面へ戻る（SCR-01へ戻るボタンは共通ヘッダ） --%>
+			<%-- 左：情報確認画面へ戻る --%>
 			<div class="kifu-left">
 				<a class="back-btn" href="${pageContext.request.contextPath}/UserPage">情報確認<br>画面に戻る</a>
 			</div>
@@ -80,9 +96,7 @@
 							<span>5</span><span>6</span><span>7</span><span>8</span>
 						</div>
 						<table class="board">
-							<%
-							for (int i = 0; i < 8; i++) {
-							%>
+							<% for (int i = 0; i < 8; i++) { %>
 							<tr>
 								<%
 								for (int j = 0; j < 8; j++) {
@@ -96,20 +110,15 @@
 										<span class="stone white <%= isLast ? "last-placed" : "" %>"></span>
 									<% } %>
 								</td>
-								<%
-								}
-								%>
+								<% } %>
 							</tr>
-							<%
-							}
-							%>
+							<% } %>
 						</table>
 					</div>
 				</div>
 			</div>
 
-
-			<%-- 右：UIエリア（対局画面と同じ並び：情報欄 → 手番 → ログ） --%>
+			<%-- 右：UIエリア（情報欄＋対戦種別バッジ → 手番 → 石数 → ログ） --%>
 			<div class="right-column">
 				<div class="user-frame">
 					<dl>
@@ -118,11 +127,21 @@
 						<dt>ニックネーム</dt>
 						<dd><%= (userInfo != null) ? esc(String.valueOf(userInfo.get("nickname"))) : "-" %></dd>
 					</dl>
-					<p class="kifu-info"><%= esc(kifuInfo) %></p>
+					<p class="kifu-info">
+						<%= esc(kifuInfo) %>
+						<span class="game-mode-badge"><%= esc(modeBadge) %></span>
+					</p>
 				</div>
 
 				<div class="turn-display">
 					<span class="turn-color"><%= (stone == 1) ? "黒" : "白" %></span> の手番です
+				</div>
+
+				<div class="stone-counter-box">
+					<div class="stone-counts">
+						<span class="count-black">● 黒：<strong><%= blackCount %></strong></span>
+						<span class="count-white">○ 白：<strong><%= whiteCount %></strong></span>
+					</div>
 				</div>
 
 				<ul class="log-box" id="log-box">
@@ -149,7 +168,7 @@
 			</div>
 		</div>
 
-		<%-- 手番操作バー：盤面を boardHistory の手数に合わせて動かす --%>
+		<%-- 手番操作バー --%>
 		<div class="kifu-nav">
 			<a href="<%= base %>0" class="<%= atFirst ? "disabled" : "" %>">&lt;&lt; 最初</a>
 			<a href="<%= base + (current - 1) %>" class="<%= atFirst ? "disabled" : "" %>">&lt; 1手前</a>
@@ -169,13 +188,10 @@
 	</div>
 
 	<script>
-	// ログ欄は最新行までスクロール
 	(function () {
 		var box = document.getElementById("log-box");
 		if (box) { box.scrollTop = box.scrollHeight; }
 	})();
 	</script>
-
-	
 </body>
 </html>
