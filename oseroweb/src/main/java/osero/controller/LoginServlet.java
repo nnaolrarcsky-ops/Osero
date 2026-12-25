@@ -37,12 +37,12 @@ public class LoginServlet extends HttpServlet {
 			} else {
 				// 認証失敗時
 				session.setAttribute("errorMessage", "IDまたはパスワードが違います");
-				response.sendRedirect(request.getContextPath() + "/Osero");
+				response.sendRedirect(request.getContextPath() + "/CPUOsero");
 			}
 		} catch (SQLException e) {
 			e.printStackTrace();
 			session.setAttribute("errorMessage", "データベースエラーが発生しました");
-			response.sendRedirect(request.getContextPath() + "/Osero");
+			response.sendRedirect(request.getContextPath() + "/CPUOsero");
 		}
 	}
 }

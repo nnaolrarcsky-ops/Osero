@@ -126,6 +126,7 @@ public class OnlineOseroServlet extends HttpServlet {
 	    						request.setAttribute("passLog", "");
 	    						//盤面ロック
 	    						session.setAttribute("putableArea", new boolean[8][8]);
+	    						gDao.close();
 	    						break;
 	    					}
 
@@ -137,7 +138,7 @@ public class OnlineOseroServlet extends HttpServlet {
     	    				//glt = (GameLogTest)session.getAttribute("game");
     	    				//int gameId = (gameIdObj != null) ? gameIdObj : 1;
     	    				//int userId = 1;
-
+    	    				gDao.close();
     	    				moveLog = moveDao.getMoveLog(glt.getGame_id());
     	    				session.setAttribute("moveLog", moveLog);
 	    			}catch (Exception e) {
@@ -225,14 +226,17 @@ public class OnlineOseroServlet extends HttpServlet {
     				try {
     					UserDao userDao = new UserDao();
     					// isWin=false, isDraw=true にすることで総対戦数(games_played)だけ +1 する
-    					userDao.updateStats(loginUserId, false, true);
+					GameLogTest glt = new GameLogTest();
+					boolean isBlackWin = stone == 1 ? false : true;	
+					glt = (GameLogTest)session.getAttribute("game");
+					userDao.updateStats(glt.getUser1_id(), 99, isBlackWin, false);
+					userDao.updateStats(glt.getUser2_id(), 99, !isBlackWin,  false);
     					GameDao gameDao = new GameDao();
     					Integer gameIdObj = (Integer) session.getAttribute("gameId");
     					int gameId = (gameIdObj != null) ? gameIdObj : 1;
     					
     					//ゲーム終了
     					
-    					GameLogTest glt = (GameLogTest)session.getAttribute("game");
     					gameDao.finishGame(gameId, glt.getUser1_id(), glt.getUser2_id(), 3);
     					//gameDao.addGameResult(gameId, loginUserId, "投了");
     					Map<String, Object> updatedInfo = userDao.getUserInfo(loginUserId);
@@ -336,15 +340,17 @@ public class OnlineOseroServlet extends HttpServlet {
 					if (loginUserId != null && !loginUserId.isEmpty()) {
 						try {
 							UserDao userDao = new UserDao();
+							GameLogTest glt = new GameLogTest();
 							boolean isBlackWin = result.substring(0, 2).contains("黒");
 							
+							glt = (GameLogTest)session.getAttribute("game");
 							boolean isDraw = result.contains("引き分け");
-							userDao.updateStats(loginUserId, isBlackWin, isDraw);
+							userDao.updateStats(glt.getUser1_id(), 99, isBlackWin, isDraw);
+							userDao.updateStats(glt.getUser2_id(), 99, !isBlackWin,  isDraw);
 							GameDao gameDao = new GameDao();
 							Integer gameIdObj = (Integer) session.getAttribute("gameId");
 							int gameId = (gameIdObj != null) ? gameIdObj : 1;
 							int resultCode = isDraw ? 2 : (isBlackWin ? 1 : -1);
-							GameLogTest glt = (GameLogTest)session.getAttribute("game");
 							gameDao.finishGame(gameId, glt.getUser1_id(), glt.getUser2_id(), resultCode);
 							// セッション内のuserInfoも最新状態に更新しておく
 							Map<String, Object> updatedInfo = userDao.getUserInfo(loginUserId);
