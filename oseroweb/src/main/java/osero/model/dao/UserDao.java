@@ -18,8 +18,13 @@ public class UserDao {
 		String sql = "INSERT INTO users (\"UserID\", password, nickname, wins, loses, games_played, "
 				+ "pc1_wins, pc1_plays, pc2_wins, pc2_plays, pc3_wins, pc3_plays, "
 				+ "pc4_wins, pc4_plays, pc5_wins, pc5_plays, pc6_wins, pc6_plays, "
+				+ "pc7_wins, pc7_plays, pc8_wins, pc8_plays, pc9_wins, pc9_plays, "
+				+ "pc10_wins, pc10_plays, pc11_wins, pc11_plays, pc12_wins, pc12_plays, "
 				+ "online_wins, online_plays) "
-				+ "VALUES (?, ?, ?, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)";
+				+ "VALUES (?, ?, ?, 0, 0, 0, "
+				+ "0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "
+				+ "0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "
+				+ "0, 0)";
 
 		try (Connection con = DbConnection.open();
 				PreparedStatement ps = con.prepareStatement(sql)) {
@@ -68,17 +73,18 @@ public class UserDao {
 			}
 		}
 	}
+
 	// 既存コードとの互換用：3引数版(オーバーロード)
 	public void updateStats(String userId, boolean isWin, boolean isDraw) throws SQLException {
 		updateStats(userId, 0, isWin, isDraw);
 	}
 
-	// 4：戦績の更新（mode: 0=交互対戦, 1〜6=CPU Lv1〜6, 99=オンライン対戦）
+	// 4：戦績の更新（mode: 0=交互対戦, 1〜12=CPU Lv1〜12, 99=オンライン対戦）
 	public void updateStats(String userId, int mode, boolean isWin, boolean isDraw) throws SQLException {
 		String sql;
 
-		if (mode >= 1 && mode <= 6) {
-			// CPU対戦（Lv1〜Lv6）：COALESCEで万が一NULLでも0として加算
+		if (mode >= 1 && mode <= 12) {
+			// CPU対戦（Lv1〜Lv12）：COALESCEで万が一NULLでも0として加算
 			String winCol = "pc" + mode + "_wins";
 			String playCol = "pc" + mode + "_plays";
 			if (isWin) {//勝ったら勝利数と対局数に+1
@@ -89,10 +95,10 @@ public class UserDao {
 			}
 		} else if (mode == 99) {
 			// オンライン対戦
-			if (isWin) {//勝ったら勝利数と対局数に+1
+			if (isWin) {
 				sql = "UPDATE users SET online_plays = COALESCE(online_plays, 0) + 1, "
 						+ "online_wins = COALESCE(online_wins, 0) + 1 WHERE \"UserID\" = ?";
-			} else {//負けや引き分けなどは対局数のみに+1
+			} else {
 				sql = "UPDATE users SET online_plays = COALESCE(online_plays, 0) + 1 WHERE \"UserID\" = ?";
 			}
 		} else {
@@ -105,65 +111,70 @@ public class UserDao {
 				sql = "UPDATE users SET games_played = COALESCE(games_played, 0) + 1, loses = COALESCE(loses, 0) + 1 WHERE \"UserID\" = ?";
 			}
 		}
-
-		try (Connection con = DbConnection.open();
-				PreparedStatement ps = con.prepareStatement(sql)) {
-			ps.setString(1, userId);
-			ps.executeUpdate();
-		}
 	}
 
-	// 5：ランキング集計・取得（type: "cpu"=CPU対戦合計, "online"=オンライン対戦, "local"=交互対戦）
+	// 5：ランキング集計・取得（"pc1"〜"pc12", "cpu", "online", "local"）
 	public List<Map<String, Object>> getRankingList(String type) throws SQLException {
-	    List<Map<String, Object>> rankingList = new ArrayList<>();
-	    String winExpr;
-	    String playExpr;
+		List<Map<String, Object>> rankingList = new ArrayList<>();
+		String winExpr;
+		String playExpr;
 
-	    if ("cpu".equals(type)) {
-	        // CPU対戦（Lv1〜Lv6の合算）
-	        winExpr = "(COALESCE(pc1_wins,0) + COALESCE(pc2_wins,0) + COALESCE(pc3_wins,0) + "
-	                + "COALESCE(pc4_wins,0) + COALESCE(pc5_wins,0) + COALESCE(pc6_wins,0))";
-	        playExpr = "(COALESCE(pc1_plays,0) + COALESCE(pc2_plays,0) + COALESCE(pc3_plays,0) + "
-	                 + "COALESCE(pc4_plays,0) + COALESCE(pc5_plays,0) + COALESCE(pc6_plays,0))";
-	    } else if ("online".equals(type)) {
-	        // オンライン対戦
-	        winExpr = "COALESCE(online_wins, 0)";
-	        playExpr = "COALESCE(online_plays, 0)";
-	    } else {
-	        // 交互対戦（デフォルト）
-	        winExpr = "COALESCE(wins, 0)";
-	        playExpr = "COALESCE(games_played, 0)";
-	    }
+		if (type != null && type.matches("pc([1-9]|1[0-2])")) {
+			// CPUレベル別（pc1〜pc12）
+			winExpr = "COALESCE(" + type + "_wins, 0)";
+			playExpr = "COALESCE(" + type + "_plays, 0)";
+		} else if ("cpu".equals(type)) {
+			// CPU対戦（Lv1〜Lv12の全合計をループで組み立て）
+			StringBuilder w = new StringBuilder("(");
+			StringBuilder p = new StringBuilder("(");
+			for (int i = 1; i <= 12; i++) {
+				if (i > 1) {
+					w.append(" + ");
+					p.append(" + ");
+				}
+				w.append("COALESCE(pc").append(i).append("_wins, 0)");
+				p.append("COALESCE(pc").append(i).append("_plays, 0)");
+			}
+			winExpr = w.append(")").toString();
+			playExpr = p.append(")").toString();
+		} else if ("online".equals(type)) {
+			// オンライン対戦
+			winExpr = "COALESCE(online_wins, 0)";
+			playExpr = "COALESCE(online_plays, 0)";
+		} else {
+			// 交互対戦（デフォルト: "local"）
+			winExpr = "COALESCE(wins, 0)";
+			playExpr = "COALESCE(games_played, 0)";
+		}
 
-	    String sql = "SELECT \"UserID\", nickname, " + winExpr + " AS target_wins, " + playExpr + " AS target_plays "
-	               + "FROM users "
-	               + "WHERE \"UserID\" NOT IN ('guest', 'guest01', 'guest02', 'cpu') "
-	               + "ORDER BY target_wins DESC, target_plays ASC, \"UserID\" ASC";
+		String sql = "SELECT \"UserID\", nickname, " + winExpr + " AS target_wins, " + playExpr + " AS target_plays "
+				+ "FROM users "
+				+ "WHERE \"UserID\" NOT IN ('guest', 'guest01', 'guest02', 'cpu') "
+				+ "ORDER BY target_wins DESC, target_plays ASC, \"UserID\" ASC";
 
-	    try (Connection con = DbConnection.open();
-	            PreparedStatement ps = con.prepareStatement(sql);
-	            ResultSet rs = ps.executeQuery()) {
+		try (Connection con = DbConnection.open();
+				PreparedStatement ps = con.prepareStatement(sql);
+				ResultSet rs = ps.executeQuery()) {
 
-	        int rank = 1;
-	        while (rs.next()) {
-	            Map<String, Object> user = new HashMap<>();
-	            int wins = rs.getInt("target_wins");
-	            int gamesPlayed = rs.getInt("target_plays");
-	            int loses = Math.max(0, gamesPlayed - wins); // 引分を含まない概算敗北数
+			int rank = 1;
+			while (rs.next()) {
+				Map<String, Object> user = new HashMap<>();
+				int wins = rs.getInt("target_wins");
+				int gamesPlayed = rs.getInt("target_plays");
+				int loses = Math.max(0, gamesPlayed - wins);
+				double winRate = (gamesPlayed > 0) ? ((double) wins / gamesPlayed * 100.0) : 0.0;
 
-	            double winRate = (gamesPlayed > 0) ? ((double) wins / gamesPlayed * 100.0) : 0.0;
+				user.put("rank", rank++);
+				user.put("userId", rs.getString("UserID"));
+				user.put("nickname", rs.getString("nickname"));
+				user.put("wins", wins);
+				user.put("loses", loses);
+				user.put("gamesPlayed", gamesPlayed);
+				user.put("winRate", String.format("%.1f", winRate));
 
-	            user.put("rank", rank++);
-	            user.put("userId", rs.getString("UserID"));
-	            user.put("nickname", rs.getString("nickname"));
-	            user.put("wins", wins);
-	            user.put("loses", loses);
-	            user.put("gamesPlayed", gamesPlayed);
-	            user.put("winRate", String.format("%.1f", winRate));
-
-	            rankingList.add(user);
-	        }
-	    }
-	    return rankingList;
+				rankingList.add(user);
+			}
+		}
+		return rankingList;
 	}
 }
