@@ -17,7 +17,7 @@
 <title>CssTester - スマホ表示確認 (390px)</title>
 <style>
 	body {
-		margin: 0; padding: 20px 0 70px; background: #2c353f;
+		margin: 0; padding: 20px 0 75px; background: #2c353f;
 		display: flex; flex-direction: column; align-items: center;
 		font-family: "Meiryo", sans-serif;
 	}
@@ -57,6 +57,7 @@
 		<strong style="margin-left:8px;">画面:</strong>
 		<a href="CssTester.jsp?view=play&device=mobile" class="<%= "play".equals(view) ? "active" : "" %>">SCR-01-1 交互/未ログイン</a>
 		<a href="CssTester.jsp?view=login&device=mobile" class="<%= "login".equals(view) ? "active" : "" %>">SCR-01-2 ログイン後</a>
+		<a href="CssTester.jsp?view=net_play&device=mobile" class="<%= "net_play".equals(view) ? "active" : "" %>">🌐 ネット対戦中</a>
 		<a href="CssTester.jsp?view=cpu_init&device=mobile" class="<%= "cpu_init".equals(view) ? "active" : "" %>">SCR-01-3 CPU開始前</a>
 		<a href="CssTester.jsp?view=cpu_play&device=mobile" class="<%= "cpu_play".equals(view) ? "active" : "" %>">SCR-01-3 CPU対局中</a>
 		<a href="CssTester.jsp?view=end&device=mobile" class="<%= "end".equals(view) ? "active" : "" %>">SCR-01 終了POP</a>
@@ -85,6 +86,13 @@
 	userInfo.put("wins", 7);
 	userInfo.put("loses", 5);
 
+	// ネット対戦用の対戦相手ダミーデータ
+	Map<String, Object> opponentInfo = new HashMap<>();
+	opponentInfo.put("userId", "king99");
+	opponentInfo.put("nickname", "オセロ王");
+	opponentInfo.put("wins", 25);
+	opponentInfo.put("loses", 3);
+
 	List<Map<String, Object>> rankingList = new ArrayList<>();
 	String[][] rankSeeds = {
 		{"king99", "オセロ王", "25", "3", "28"},
@@ -110,7 +118,7 @@
 		"-（3手目）白 がc5に置きました"
 	);
 
-	if ("login".equals(view) || "cpu_play".equals(view) || "end".equals(view) || "ranking".equals(view)) {
+	if ("login".equals(view) || "net_play".equals(view) || "cpu_play".equals(view) || "end".equals(view) || "ranking".equals(view)) {
 		session.setAttribute("userId", "user01");
 		session.setAttribute("userInfo", userInfo);
 		request.setAttribute("userInfo", userInfo);
@@ -119,19 +127,26 @@
 		session.removeAttribute("userInfo");
 	}
 
-	if ("play".equals(view) || "login".equals(view) || "cpu_init".equals(view) || "cpu_play".equals(view) || "end".equals(view)) {
+	if ("play".equals(view) || "login".equals(view) || "net_play".equals(view) || "cpu_init".equals(view) || "cpu_play".equals(view) || "end".equals(view)) {
 		boolean[][] putable = new boolean[8][8];
 		putable[2][2] = true; putable[2][4] = true; putable[4][2] = true;
 
+		boolean isNet = "net_play".equals(view);
 		boolean isCpu = "cpu_init".equals(view) || "cpu_play".equals(view) || "end".equals(view);
-		boolean isStarted = "cpu_play".equals(view) || "end".equals(view);
+		boolean isStarted = isNet || "cpu_play".equals(view) || "end".equals(view);
+		int cpuVal = isNet ? 99 : (isCpu ? 3 : 0);
 
 		session.setAttribute("board", board);
-		session.setAttribute("cpu", isCpu ? 3 : 0);
+		session.setAttribute("cpu", cpuVal);
 		session.setAttribute("playerTurn", 1);
 		session.setAttribute("cpuStarted", isStarted);
 
-		request.setAttribute("cpu", isCpu ? 3 : 0);
+		if (isNet) {
+			request.setAttribute("opponentInfo", opponentInfo);
+			session.setAttribute("opponentInfo", opponentInfo);
+		}
+
+		request.setAttribute("cpu", cpuVal);
 		request.setAttribute("playerTurn", 1);
 		request.setAttribute("cpuStarted", isStarted);
 		request.setAttribute("stone", -1);
@@ -218,13 +233,14 @@
 	<strong style="margin-left:8px;">画面:</strong>
 	<a href="CssTester.jsp?view=play&device=pc" class="<%= "play".equals(view) ? "active" : "" %>">SCR-01-1 交互/未ログイン</a>
 	<a href="CssTester.jsp?view=login&device=pc" class="<%= "login".equals(view) ? "active" : "" %>">SCR-01-2 ログイン後</a>
+	<a href="CssTester.jsp?view=net_play&device=pc" class="<%= "net_play".equals(view) ? "active" : "" %>">🌐 ネット対戦中</a>
 	<a href="CssTester.jsp?view=cpu_init&device=pc" class="<%= "cpu_init".equals(view) ? "active" : "" %>">SCR-01-3 CPU開始前</a>
 	<a href="CssTester.jsp?view=cpu_play&device=pc" class="<%= "cpu_play".equals(view) ? "active" : "" %>">SCR-01-3 CPU対局中</a>
 	<a href="CssTester.jsp?view=end&device=pc" class="<%= "end".equals(view) ? "active" : "" %>">SCR-01 終了POP</a>
 	<a href="CssTester.jsp?view=register&device=pc" class="<%= "register".equals(view) ? "active" : "" %>">SCR-02 新規登録</a>
 	<a href="CssTester.jsp?view=user&device=pc" class="<%= "user".equals(view) ? "active" : "" %>">SCR-03 情報確認</a>
 	<a href="CssTester.jsp?view=replay&device=pc" class="<%= "replay".equals(view) ? "active" : "" %>">SCR-04 棋譜閲覧</a>
-	<a href="CssTester.jsp?view=ranking&device=pc" class="<%= "ranking".equals(view) ? "active" : "" %>">ランキング</a>
+	<a href="CssTester.jsp?view=ranking&device=pc" class="<%= "ranking".equals(view) ? "active" : "" %>">SCR-05 ランキング</a>
 </div>
 <% } %>
 	

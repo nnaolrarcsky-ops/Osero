@@ -6,12 +6,13 @@
    2. SCR-01 左カラム（SCR-01-3 対戦モード切替 ＆ 簡易ランキング）
    3. SCR-01 中央エリア（8x8 盤面 ＆ a〜h / 1〜8 座標枠 ＆ 石・ヒント）
    4. SCR-01 右カラム（SCR-01-1/2 ログイン小窓・手番表示・ログ・投了ボタン）
-   5. サブ画面共通フレーム（SCR-02 / SCR-03 / SCR-04 / ランキング）
-   6. SCR-02 新規登録画面
-   7. SCR-03 情報確認画面
-   8. SCR-04 棋譜閲覧画面
-   9. ランキング画面（Ranking.jsp）
+   5. サブ画面共通フレーム（SCR-02 / SCR-03 / SCR-04 / SCR-05）
+   6. SCR-02 新規登録画面（Register.jsp）
+   7. SCR-03 情報確認画面（UserPage.jsp）
+   8. SCR-04 棋譜閲覧画面（GameReplay.jsp）
+   9. SCR-05 ランキング画面（Ranking.jsp）
    10. モーダルポップアップ（ゲーム終了 ＆ 投了確認）
+   11. ネット対戦UI（ボタン・警告ツールチップ・相手情報）＆ 石数カウンター
    ========================================================================== */
 
 
@@ -1159,4 +1160,152 @@ body {
 
 .btn-rank-jump:active {
   box-shadow: 0 2px 0 #1d3c5c;
+}
+/* ==========================================================================
+   11. ネット対戦UI（ボタン・警告ツールチップ・相手情報）＆ 石数カウンター
+   ========================================================================== */
+
+/* 交互対戦タブ内の「ネット対戦」ボタン */
+.net-match-btn {
+  width: 100%;
+  padding: 8px 12px;
+  background-color: #1976d2;
+  color: #ffffff;
+  border: 2px solid #0d47a1;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #0d47a1;
+  transition: background-color 0.15s;
+}
+
+.net-match-btn:hover {
+  background-color: #2196f3;
+}
+
+.net-match-btn.locked {
+  background-color: #90a4ae;
+  border-color: #607d8b;
+  box-shadow: 0 2px 0 #607d8b;
+  cursor: not-allowed;
+}
+
+/* 未ログイン押下時に浮かび上がる「ログインが必要です」ツールチップ */
+.net-login-tooltip {
+  position: absolute;
+  bottom: 115%;
+  left: 50%;
+  transform: translateX(-50%) translateY(6px);
+  background-color: #c62828;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: bold;
+  padding: 5px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 100;
+}
+
+.net-login-tooltip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -5px;
+  border-width: 5px;
+  border-style: solid;
+  border-color: #c62828 transparent transparent transparent;
+}
+
+.net-login-tooltip.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* 左カラム中間：ネット対戦時の対戦相手情報パネル */
+.opponent-panel {
+  background-color: #ffffff;
+  border: 1px solid #90caf9;
+  border-radius: 12px;
+  overflow: hidden;
+  font-size: 12px;
+  box-shadow: 0 2px 4px rgba(27, 54, 93, 0.08);
+}
+
+.opponent-header {
+  background-color: #1976d2;
+  color: #ffffff;
+  font-weight: bold;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.opponent-dl {
+  margin: 0;
+  padding: 8px 12px;
+  display: grid;
+  grid-template-columns: 3.2em 1fr;
+  row-gap: 4px;
+}
+
+.opponent-dl dt {
+  font-weight: bold;
+  color: #4a627c;
+}
+
+.opponent-dl dd {
+  margin: 0;
+  font-weight: bold;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+/* 右カラム（手番とログの間）：現在の黒・白の石数＆優勢カウンター */
+.stone-counter-box {
+  width: 100%;
+  box-sizing: border-box;
+  background-color: #ffffff;
+  border: 1px solid #b8cce0;
+  border-radius: 8px;
+  padding: 8px 12px;
+  box-shadow: 0 2px 4px rgba(27, 54, 93, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+
+.stone-counts {
+  display: flex;
+  justify-content: space-around;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.stone-advantage {
+  text-align: center;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background-color: #e6eff7;
+  color: #1a2634;
+}
+
+.stone-advantage.adv-black {
+  background-color: #263238;
+  color: #ffffff;
+}
+
+.stone-advantage.adv-white {
+  background-color: #fff9c4;
+  color: #1a2634;
+  border: 1px solid #fbc02d;
 }

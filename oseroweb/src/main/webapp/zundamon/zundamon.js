@@ -6,12 +6,13 @@
         : "./zundamon";
 
     document.addEventListener("DOMContentLoaded", () => {
-        // 2. CPU対戦モード判定（交互対戦 cpu=0 の場合は何も表示しない）
-        const cpuInput = document.querySelector('.cell-form input[name="cpu"]') || document.querySelector('input[name="cpu"]');
-        const cpuLevel = cpuInput ? parseInt(cpuInput.value, 10) : 0;
-        if (!cpuLevel || cpuLevel === 0) {
-            return;
-        }
+		// 2. CPU対戦モード判定（交互対戦 cpu=0 や ネット対戦 cpu=99 の場合は表示しない）
+		const cpuInput = document.querySelector('.cell-form input[name="cpu"]') || document.querySelector('input[name="cpu"]');
+		const cpuLevel = cpuInput ? parseInt(cpuInput.value, 10) : 0;
+		if (!cpuLevel || cpuLevel === 0 || cpuLevel === 99) {
+		    return;
+		}
+
 
         // 3. localStorage から音声設定（ミュート・音量）を復元
         let isVoiceOn = localStorage.getItem("zundaVoice") !== "false";
@@ -39,33 +40,36 @@
             }
         }
 
-        // 5. 中央盤面（.board-with-coords）の直下にセリフ吹き出し＋音声操作＋クレジットを挿入
-        const boardWrapper = document.querySelector(".board-with-coords");
-        if (boardWrapper) {
-            const speechBox = document.createElement("div");
-            speechBox.id = "zundamon-speech-box";
-            speechBox.innerHTML = `
-                <div class="zunda-speech-main">
-                    <span class="zunda-name-badge">ずんだもん</span>
-                    <p id="zunda-speech-text">対局よろしくなのだ！</p>
-                </div>
-                <div class="zunda-speech-footer">
-                    <div class="zunda-audio-controls">
-                        <button type="button" id="zunda-mute-btn" class="${isVoiceOn ? "" : "muted"}">
-                            ${isVoiceOn ? "🔊 ボイスON" : "🔇 ミュート"}
-                        </button>
-                        <div class="zunda-vol-row">
-                            <span>音量</span>
-                            <input type="range" id="zunda-volume" min="0" max="100" value="${Math.round(savedVol * 100)}">
-                        </div>
-                    </div>
-                    <div class="zunda-credits">
-                        VOICEVOX:ずんだもん ／ 立ち絵：<a href="https://nicovideo.jp" target="_blank" rel="noopener noreferrer">坂本アヒル</a> ／ <a href="https://zunko.jp" target="_blank" rel="noopener noreferrer">利用ガイドライン</a>
-                    </div>
-                </div>
-            `;
-            boardWrapper.insertAdjacentElement("afterend", speechBox);
-        }
+		// 5. 中央盤面の直下に「セリフ吹き出し」とそのさらに下に「ライセンス枠」を挿入
+		const boardWrapper = document.querySelector(".board-with-coords");
+		if (boardWrapper) {
+		    const speechBox = document.createElement("div");
+		    speechBox.id = "zundamon-speech-box";
+		    speechBox.innerHTML = `
+		        <div class="zunda-speech-main">
+		            <span class="zunda-name-badge">ずんだもん</span>
+		            <p id="zunda-speech-text">対局よろしくなのだ！</p>
+		        </div>
+		        <div class="zunda-audio-bar">
+		            <button type="button" id="zunda-mute-btn" class="${isVoiceOn ? "" : "muted"}">
+		                ${isVoiceOn ? "🔊 ボイスON" : "🔇 ミュート"}
+		            </button>
+		            <div class="zunda-vol-row">
+		                <span>音量</span>
+		                <input type="range" id="zunda-volume" min="0" max="100" value="${Math.round(savedVol * 100)}">
+		            </div>
+		        </div>
+		    `;
+
+		    const licenseBox = document.createElement("div");
+		    licenseBox.id = "zundamon-license-box";
+		    licenseBox.innerHTML = `
+		        VOICEVOX:ずんだもん ／ 立ち絵：<a href="https://nicovideo.jp" target="_blank" rel="noopener noreferrer">坂本アヒル</a> ／ <a href="https://zunko.jp" target="_blank" rel="noopener noreferrer">キャラクター利用ガイドライン</a>
+		    `;
+
+		    boardWrapper.insertAdjacentElement("afterend", speechBox);
+		    speechBox.insertAdjacentElement("afterend", licenseBox);
+		}
 
         // 6. 戦況解析ロジック
         const resultTextEl = document.getElementById("result-text");
