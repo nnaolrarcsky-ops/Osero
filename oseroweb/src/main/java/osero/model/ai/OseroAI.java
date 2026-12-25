@@ -16,7 +16,11 @@ public class OseroAI {
             int aiStone,
             int depth,
             int flvl,
-            int wlvl) {
+            int wlvl
+            ) {
+    	
+    	int alpha = Integer.MIN_VALUE;
+    	int beta = Integer.MAX_VALUE;
 
         // 探索深度は1以上にする
         if (depth < 1) {
@@ -56,7 +60,10 @@ public class OseroAI {
                     aiStone,
                     false,
                     flvl,
-                    wlvl
+                    wlvl,
+                    1,
+                    alpha,
+                    beta
             );
 
             // より高い評価値なら最善手を更新
@@ -65,6 +72,7 @@ public class OseroAI {
                 bestScore = score;
                 bestMove = move;
             }
+            alpha = Math.max(alpha, bestScore);
         }
 
         return bestMove;
@@ -74,13 +82,16 @@ public class OseroAI {
 	// Minimax法  
     @SuppressWarnings("unused")
     private int minimax(
-            int[][] board, 
+            int[][] board,
             int depth,
             int currentStone,
             int aiStone,
             boolean maximizing,
             int flvl,
-            int wlvl) {
+            int wlvl,
+            int level,
+            int alpha,
+            int beta) {
 
         // 現在の手番の合法手を取得
         List<int[]> moves = getLegalMoves(board, currentStone);
@@ -117,19 +128,25 @@ public class OseroAI {
                     aiStone,
                     !maximizing,
                     flvl,
-                    wlvl
+                    wlvl,
+                    level + 1,
+                    alpha,
+                    beta
             );
         }
 
         // 深度が0なら盤面を評価
         if (depth <= 0) {
 
-            return evaluator.evaluateBoard(
+            int score = evaluator.evaluateBoard(
                     board,
                     aiStone,
                     flvl,
                     wlvl
             );
+
+
+            return score;
         }
 
         // MAX・MINの初期値
@@ -156,17 +173,35 @@ public class OseroAI {
                     aiStone,
                     !maximizing,
                     flvl,
-                    wlvl
+                    wlvl,
+                    level + 1,
+                    alpha,
+                    beta
             );
 
-            // MAXの場合は最大値を選ぶ
+            // MAXの場合
             if (maximizing) {
+
                 bestScore = Math.max(bestScore, score);
+
+                // αを更新
+                alpha = Math.max(alpha, bestScore);
+
             }
 
-            // MINの場合は最小値を選ぶ
+            // MINの場合
             else {
+
                 bestScore = Math.min(bestScore, score);
+
+                // βを更新
+                beta = Math.min(beta, bestScore);
+            }
+
+            // αβ枝刈り
+            if (alpha >= beta) {
+
+                break;
             }
         }
 

@@ -62,7 +62,10 @@ public class GameDao {
 					Map<String, Object> row = new HashMap<>();
 					row.put("gameId", rs.getInt("game_id"));
 					row.put("playedAt", sdf.format(rs.getTimestamp("date")));
-
+					
+					//日時を正常に取得できなかった表示
+					java.sql.Timestamp ts = rs.getTimestamp("date");
+					row.put("playedAt", (ts != null) ? sdf.format(ts) : "日時不明");
 					// 数値コードをUserPage.jsp表示用の文字列に変換
 					int resCode = rs.getInt("result");
 					String u1 = rs.getString("user1_id");
