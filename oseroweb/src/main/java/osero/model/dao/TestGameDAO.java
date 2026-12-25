@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 
 import osero.model.db.DbConnection;
@@ -121,6 +122,40 @@ public class TestGameDAO implements GameLog {
         } while(rs.next());
         connection.close();
         return glt;
+    }
+    
+    public List<GameLogTest> RandomPrepare() throws SQLException {
+        Connection connection = DbConnection.open();
+        //生成したゲームを呼び出す(result = 5: ランダムマッチ)
+        PreparedStatement statement = connection.prepareStatement("SELECT * FROM gamelog WHERE result = 5");
+
+        ResultSet rs = statement.executeQuery();
+        //呼び出したゲームをDTOに代入
+        GameLogTest glt = new GameLogTest();
+        if(!rs.next()) {
+        		glt = null;
+        		connection.close(); 
+        		return null;
+        }
+        List<GameLogTest> waitingMatchList = new ArrayList<GameLogTest>();
+         do{
+            glt.setGame_id(rs.getInt("game_id"));
+            glt.setTime(rs.getTimestamp("date"));
+            glt.setUser1_id(rs.getString("user1_id"));
+            glt.setUser2_id(rs.getString("user2_id"));
+            glt.setResult(rs.getInt("result"));
+            waitingMatchList.add(glt);
+        } while(rs.next());
+        connection.close();
+        return waitingMatchList;
+    }
+    
+    public void closeOldMatching(String user_id) throws SQLException {
+    		Connection connection = DbConnection.open();
+    		PreparedStatement statement = connection.prepareStatement("UPDATE gamelog SET result = 0 WHERE (user1_id = ? OR user2_id = ?) AND (result = 4 OR result = 5)");
+    		statement.setString(1, user_id);
+    		statement.setString(2, user_id);
+    		statement.executeUpdate();
     }
 
 
