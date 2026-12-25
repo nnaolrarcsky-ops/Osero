@@ -1,7 +1,7 @@
 @charset "UTF-8";
 
 /* ===================================================
-   1. 左カラム中間：ずんだもん立ち絵枠
+   1. 左カラム中間：ずんだもん立ち絵枠（途切れ防止・ほどよい縦長版）
    =================================================== */
 #zundamon-char-box {
     background: #f3fbf1;
@@ -12,27 +12,32 @@
     font-family: "Meiryo", "Hiragino Kaku Gothic ProN", sans-serif;
     text-align: center;
     width: 100%;
+    height: 185px;             /* 左カラムに自然になじむ高さ（155px→185px） */
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
 }
 
 .zunda-char-header {
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: bold;
     color: #2b661e;
     border-bottom: 1px dashed #9cd48f;
     padding-bottom: 3px;
-    margin-bottom: 5px;
+    margin-bottom: 4px;
+    flex-shrink: 0;
 }
 
 #zunda-img {
-    width: 96px;
-    height: 112px;
-    object-fit: contain;
-    background: #ffffff;
-    border: 1px solid #cce8c5;
-    border-radius: 8px;
+    width: 185px;              /* 横幅を広げて拡大しすぎ（途切れ）を防止 */
+    height: 215px;             /* 高さも自然に収まるサイズに調整 */
+    object-fit: cover;
+    object-position: 48% 5%;   /* 枝豆カチューシャの先端〜胸元まで綺麗に収める位置 */
     display: block;
     margin: 0 auto;
 }
+
 
 /* ===================================================
    2. 盤面下：セリフ吹き出し枠 ＆ ライセンス独立枠

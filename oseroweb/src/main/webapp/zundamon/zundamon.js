@@ -28,10 +28,13 @@
         if (sideLeft) {
             const charBox = document.createElement("div");
             charBox.id = "zundamon-char-box";
-            charBox.innerHTML = `
-                <div class="zunda-char-header">ずんだもん（CPU Lv.${cpuLevel}）</div>
-                <img id="zunda-img" src="${baseDir}/img/normal.png" alt="ずんだもん">
-            `;
+			charBox.innerHTML = `
+			    <div class="zunda-char-header">ずんだもん（CPU Lv.${cpuLevel}${cpuLevel === 12 ? "・非推奨" : ""}）</div>
+			    <div class="zunda-img-wrap">
+			        <img id="zunda-img" src="${baseDir}/img/normal.png" alt="ずんだもん">
+			    </div>
+			`;
+
 
             if (miniRanking) {
                 sideLeft.insertBefore(charBox, miniRanking);
