@@ -11,9 +11,10 @@
 <html>
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PlayOsero</title>
-<link rel="stylesheet"
-	href="${pageContext.request.contextPath}/css/osero.css?v=2.0">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/osero.css?v=2.0">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/mobile.css?v=1.0">
 <% 
 	Integer stoneObj = (Integer) session.getAttribute("stone");
 	int stone = (stoneObj != null) ? stoneObj : 1;
@@ -120,12 +121,16 @@
 						<div class="cpu-row">
 							<label for="cpu-select">CPUの強さ：</label>
 							<select id="cpu-select" name="cpu">
-								<option value="1" <%= (cpu == 1) ? "selected" : "" %>>レベル1</option>
-								<option value="3" <%= (cpu == 2 || cpu == 0) ? "selected" : "" %>>レベル2</option>
-								<option value="6" <%= (cpu == 3) ? "selected" : "" %>>レベル3</option>
-								<option value="1" <%= (cpu == 4) ? "selected" : "" %>>レベル4</option>
-								<option value="3" <%= (cpu == 5) ? "selected" : "" %>>レベル5</option>
-								<option value="6" <%= (cpu == 6) ? "selected" : "" %>>レベル6</option>
+								<option value="1" <%= (cpu == 1 && isCpuTab) ? "selected" : "" %>>Lv.1（最弱）</option>
+								<option value="2" <%= (cpu == 2) ? "selected" : "" %>>Lv.2</option>
+								<option value="3" <%= (cpu == 3) ? "selected" : "" %>>Lv.3</option>
+								<option value="4" <%= (cpu == 4) ? "selected" : "" %>>Lv.4</option>
+								<option value="5" <%= (cpu == 5) ? "selected" : "" %>>Lv.5</option>
+								<option value="6" <%= (cpu == 6 || !isCpuTab) ? "selected" : "" %>>Lv.6（ふつう）</option>
+								<option value="7" <%= (cpu == 7) ? "selected" : "" %>>Lv.7</option>
+								<option value="8" <%= (cpu == 8) ? "selected" : "" %>>Lv.8</option>
+								<option value="9" <%= (cpu == 9) ? "selected" : "" %>>Lv.9</option>
+								<option value="10" <%= (cpu == 10) ? "selected" : "" %>>Lv.10（最強）</option>
 							</select>
 						</div>
 						<div class="cpu-row">

@@ -123,7 +123,7 @@ public class CPUOseroServlet extends HttpServlet {
 		request.setAttribute("moves", moves);
 		int cpustone = -stone;
 		
-		if (stone == -1) {
+		if (stone == -1 && cpu != 0) {
 			CpuExecute cpuExecute = new CpuExecute();
 			moves++;
 			cpuExecute.cpuExecute(Board, cpustone, request, moves, cpu);
