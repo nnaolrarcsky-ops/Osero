@@ -43,16 +43,19 @@ public class JoinRoomServlet extends HttpServlet {
 					//前回先手だった人が存在し、マッチング待機中のゲームを探索
 					GameLogTest newGlt = dao.reMatchPrepare(glt.getUser1_id());
 					
-					//セッションのゲームIDとDB新規のゲームIDが異なる、かつマッチング待機中の場合
+					//セッションのゲームIDよりDB新規のゲームIDが大きい、かつマッチング待機中の場合 
 					if(newGlt != null) {
-						if (glt.getGame_id() != newGlt.getGame_id() && newGlt.getResult() == 4){
+						if (glt.getGame_id() < newGlt.getGame_id() && newGlt.getResult() == 4){
 							//データ更新
 							dao.findMatch(newGlt.getGame_id(), (String)session.getAttribute("userId"));
 							//更新後のデータを挿入
 							newGlt = dao.getGameInfo(newGlt.getGame_id());
+							//過去のオンライン戦を閉じる
+							dao.closeOldMatching((String)session.getAttribute("userId"));
 							//セッション更新
 							session.setAttribute("game", newGlt);
 							session.setAttribute("gameId", newGlt.getGame_id());
+							System.out.println(newGlt.getGame_id()+"で再戦");
 							//オンライン戦に戻る
 							response.sendRedirect(request.getContextPath()+"/OnlineOsero");
 							return;
@@ -86,9 +89,13 @@ public class JoinRoomServlet extends HttpServlet {
 		
 		//万が一数値が入力されていない場合、はじき返す(formとの二重チェック)
 		if(request.getParameter("number") == null || request.getParameter("number").isEmpty()) {
-			request.setAttribute("log", "数値を入力してください");
-			request.getRequestDispatcher("/WEB-INF/views/OnlineRoom.jsp").forward(request, response);
-			return;
+			if(request.getAttribute("randomJoin") != null) {
+				gameId = (int)request.getAttribute("randomJoin");
+			}else {
+				request.setAttribute("log", "数値を入力してください");
+				request.getRequestDispatcher("/WEB-INF/views/OnlineRoom.jsp").forward(request, response);
+				return;
+			}
 		}else {
 			gameId = Integer.parseInt(request.getParameter("number"));
 		}
@@ -102,7 +109,7 @@ public class JoinRoomServlet extends HttpServlet {
 				return;
 			}
 			//ユーザIDが参加待ち用のものでない、またはゲーム状態がマッチング待機でない場合、ログを出してフォームに戻る
-			if((!glt.getUser1_id().equals("visiter") && !glt.getUser2_id().equals("visiter")) || glt.getResult() != 4) {
+			if((!glt.getUser1_id().equals("visiter") && !glt.getUser2_id().equals("visiter")) || (glt.getResult() != 4 && glt.getResult() != 5)) {
 				request.setAttribute("log", "選択した部屋のマッチングは終了しています。別の合言葉を入力してください");
 				request.getRequestDispatcher("/WEB-INF/views/OnlineRoom.jsp").forward(request, response);
 				return;
@@ -111,11 +118,15 @@ public class JoinRoomServlet extends HttpServlet {
 			//ゲーム情報更新 visiter->userID, result:4(マッチング待機中)->0(試合中)
 			dao.findMatch(gameId, userId);
 			session.setAttribute("gameId", gameId);
+			//過去のオンライン戦を閉じる
+			dao.closeOldMatching((String)session.getAttribute("userId"));
+			
 			glt = dao.getGameInfo(gameId);
 			session.setAttribute("game", glt);
 			
 			//response.sendRedirect("/CPUOsero?matching=true");
 			response.sendRedirect(request.getContextPath()+"/OnlineOsero");
+			return;
 			
 			
 		} catch (Exception e) {

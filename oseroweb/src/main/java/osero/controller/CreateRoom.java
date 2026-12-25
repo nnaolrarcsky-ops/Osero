@@ -58,8 +58,21 @@ public class CreateRoom extends HttpServlet {
             try {
             		Random rand = new Random();
 				glt = rand.nextInt(0, 2) == 0 ? dao.newGame(playerId, "visiter") : dao.newGame("visiter", playerId);
-				dao.resultUpdate(4, glt.getGame_id());
-				glt.setResult(4);
+				dao.closeOldMatching(playerId);
+				if(request.getAttribute("randomCreate") != null) {
+					if((int)request.getAttribute("randomCreate") == 5) {
+						dao.resultUpdate(5, glt.getGame_id());
+						glt.setResult(5);
+						request.setAttribute("randomCreate", null);
+					}else {
+						dao.resultUpdate(4, glt.getGame_id());
+						glt.setResult(4);
+					}
+				}else {
+					dao.resultUpdate(4, glt.getGame_id());
+					glt.setResult(4);
+				}
+				System.out.println("新規ゲームを作成");
 			} catch (SQLException e) {
 				// TODO 自動生成された catch ブロック
 				e.printStackTrace();

@@ -117,9 +117,9 @@ public class OnlineOseroServlet extends HttpServlet {
 		    				//ゲスト側: 勝敗判定を自動チェックして、文字列のみ出力
 	    					if(cui.checkPass(myStone) && cui.checkPass(enemyStone) || glt.getResult() == 3) {
 	    						//投了なら投了ポップ、正常終了なら判定ポップを出力
-	    						String result = glt.getResult() == 3 ? myStone == 1 ? "黒" : "白"
+	    						String result = glt.getResult() == 3 ? ((myStone == 1 ? "黒" : "白")
 	    								+ "　の勝利です<br><span class=\"sub-note\">"
-	    								+ "（" + (enemyStone == 1 ? "黒" : "白") + "が投了しました）</span>" 
+	    								+ "（" + (enemyStone == 1 ? "黒" : "白") + "が投了しました）</span>" )
 	    								: judgeWinner(board);
 	    						
 	    						request.setAttribute("result", result);
