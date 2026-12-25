@@ -19,6 +19,18 @@ entity "usersテーブル" as User {
   cp5_plays  integer
   cp6_win    integer
   cp6_plays  integer
+  cp7_win    integer
+  cp7_plays  integer
+  cp8_win    integer
+  cp8_plays  integer
+  cp9_win    integer
+  cp9_plays  integer
+  cp10_win    integer
+  cp10_plays  integer
+  cp11_win    integer
+  cp11_plays  integer
+  cp12_win    integer
+  cp12_plays  integer
   online_win integer
   online_plays integer
 }
