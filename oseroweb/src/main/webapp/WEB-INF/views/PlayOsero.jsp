@@ -114,16 +114,16 @@
 												<div class="cpu-row">
 							<label for="cpu-select">CPUの強さ：</label>
 							<select id="cpu-select" name="cpu">
-								<option value="0" <%= (cpu == 0 && isCpuTab) ? "selected" : "" %>>Lv.1（最弱）</option>
-								<option value="1" <%= (cpu == 1) ? "selected" : "" %>>Lv.2</option>
-								<option value="2" <%= (cpu == 2) ? "selected" : "" %>>Lv.3</option>
-								<option value="3" <%= (cpu == 3) ? "selected" : "" %>>Lv.4</option>
-								<option value="4" <%= (cpu == 4) ? "selected" : "" %>>Lv.5</option>
-								<option value="5" <%= (cpu == 5 || !isCpuTab) ? "selected" : "" %>>Lv.6（ふつう）</option>
-								<option value="6" <%= (cpu == 6) ? "selected" : "" %>>Lv.7</option>
-								<option value="7" <%= (cpu == 7) ? "selected" : "" %>>Lv.8</option>
-								<option value="8" <%= (cpu == 8) ? "selected" : "" %>>Lv.9</option>
-								<option value="9" <%= (cpu == 9) ? "selected" : "" %>>Lv.10（最強）</option>
+								<option value="1" <%= (cpu == 1 && isCpuTab) ? "selected" : "" %>>Lv.1（最弱）</option>
+								<option value="2" <%= (cpu == 2) ? "selected" : "" %>>Lv.2</option>
+								<option value="3" <%= (cpu == 3) ? "selected" : "" %>>Lv.3</option>
+								<option value="4" <%= (cpu == 4) ? "selected" : "" %>>Lv.4</option>
+								<option value="5" <%= (cpu == 5) ? "selected" : "" %>>Lv.5</option>
+								<option value="6" <%= (cpu == 6 || !isCpuTab) ? "selected" : "" %>>Lv.6（ふつう）</option>
+								<option value="7" <%= (cpu == 7) ? "selected" : "" %>>Lv.7</option>
+								<option value="8" <%= (cpu == 8) ? "selected" : "" %>>Lv.8</option>
+								<option value="9" <%= (cpu == 9) ? "selected" : "" %>>Lv.9</option>
+								<option value="10" <%= (cpu == 10) ? "selected" : "" %>>Lv.10（最強）</option>
 							</select>
 						</div>
 

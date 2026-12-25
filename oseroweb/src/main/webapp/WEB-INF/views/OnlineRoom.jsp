@@ -12,7 +12,7 @@ ${log }<br>
 <input type="submit" value="部屋を作成">
 </form>
 <form action="${pageContext.request.contextPath }/JoinRoom" method="post">
-<input type="number" name="number" placeholder="合言葉をを入力" required="required">
+<input type="number" name="number" placeholder="合言葉をを入力" step="1" min="0", max="2147483647" required="required">
 <input type="submit" value="部屋に参加">
 </form>
 </body>
