@@ -48,7 +48,7 @@ public class WaitingMatchServlet extends HttpServlet {
 			e.printStackTrace();// TODO: handle exception
 		}
 		request.setAttribute("log", "マッチング中...");
-		request.getRequestDispatcher("WaitingMatch.jsp").forward(request, response);
+		request.getRequestDispatcher("/WEB-INF/views/WaitingMatch.jsp").forward(request, response);
 	}
 
 	/**
