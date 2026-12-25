@@ -125,7 +125,7 @@
 						<p class="mode-note">ログイン中の他プレイヤーと通信でリアルタイム対戦するモードです。</p>
 						<div class="net-match-wrap" style="margin-top: 6px; position: relative;">
 							<% if (loginUserId != null && !loginUserId.isEmpty()) { %>
-								<form action="${pageContext.request.contextPath}/CPUOsero" method="get" style="margin: 0;">
+								<form action="${pageContext.request.contextPath}/CreateRoom" method="get" style="margin: 0;">
 									<input type="hidden" name="cpu" value="99">
 									<input type="hidden" name="turn" value="1">
 									<button type="submit" class="net-match-btn">オンライン対戦を開始</button>

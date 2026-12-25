@@ -172,6 +172,17 @@ public class OnlineOseroServlet extends HttpServlet {
     		glt = (GameLogTest)session.getAttribute("game");
     			//ユーザ1は現在ログイン中のユーザと一致するか
     			boolean isMyStoneBlack = glt.getUser1_id().equals((String)session.getAttribute("userId"));
+    			UserDao udao = new UserDao();
+    			try {
+    				if(isMyStoneBlack) {
+    					session.setAttribute("opponentInfo", udao.getUserInfo(glt.getUser2_id()));
+    				}else {
+    					session.setAttribute("opponentInfo", udao.getUserInfo(glt.getUser1_id()));
+    				}
+			} catch (SQLException e) {
+				// TODO 自動生成された catch ブロック
+				e.printStackTrace();
+			}
     			int myStone = isMyStoneBlack ? 1 : -1;
     			//myStone, enemyStoneを設定1
     			session.setAttribute("myStone", myStone);
