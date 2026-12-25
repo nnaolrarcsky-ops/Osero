@@ -78,7 +78,7 @@ public class TestMoveDAO implements MoveLog {
 					int y = rs.getInt("y");
 					String[] alphabet = {"a", "b", "c", "d", "e", "f", "g", "h"};
 					String user_id = rs.getString("user_id");
-					logList.add("(" + y + ", " + alphabet[x] + ")に"+ user_id +"が配置しました");
+					logList.add("(" + (y + 1) + ", " + alphabet[x] + ")に"+ user_id +"が配置しました");
 				}
 			}
 		}
