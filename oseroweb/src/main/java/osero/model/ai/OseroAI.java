@@ -80,7 +80,6 @@ public class OseroAI {
 	// minmax法を使ってシミュレートする
     
 	// Minimax法  
-    // 今ここ弄ってるよぉ*************
     @SuppressWarnings("unused")
     private int minimax(
             int[][] board,
